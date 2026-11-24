@@ -1,0 +1,151 @@
+{
+ "corpora": {
+  "ffmpeg-6.1.1": "rag\\corpus\\ffmpeg-6.1.1",
+  "ffmpeg-9.0.2": "rag\\corpus\\ffmpeg-9.0.2"
+ },
+ "counts": {
+  "exact": 121,
+  "insufficient": 5,
+  "mismatch": 10,
+  "nl": 62,
+  "option": 116
+ },
+ "findings": {
+  "contract_shape_violations": 0,
+  "evidence_status_by_category": {
+   "exact": {
+    "supported": 121
+   },
+   "insufficient": {
+    "supported": 5
+   },
+   "mismatch": {
+    "insufficient": 4,
+    "supported": 6
+   },
+   "nl": {
+    "supported": 62
+   },
+   "option": {
+    "supported": 116
+   }
+  },
+  "exact_top1_misses": [
+   "exact-902-blackdetect_vulkan",
+   "exact-902-ssim"
+  ],
+  "mismatch_leaks": [],
+  "notes": [
+   "parsing-fixture 100% gate is covered by the existing parser test suite (tests/test_rag_parser.py), not re-run here",
+   "evidence_status 'supported' over-claiming on out-of-domain queries is recorded, not gated \u2014 no lexical threshold can separate (see dataset.json notes)"
+  ],
+  "recall8_misses": [
+   "nl-018",
+   "nl-034",
+   "nl-035",
+   "nl-039"
+  ],
+  "unverified_exact_matches": [],
+  "version_labeling_violations": []
+ },
+ "gates": {
+  "citation_traceability_min": {
+   "actual": 1.0,
+   "pass": true,
+   "threshold": 1.0
+  },
+  "cold_first_ms_max": {
+   "actual": 16.28,
+   "pass": true,
+   "threshold": 1000
+  },
+  "exact_top1_min": {
+   "actual": 0.9835,
+   "pass": true,
+   "threshold": 0.95
+  },
+  "mismatch_no_leak": {
+   "actual": 1.0,
+   "pass": true,
+   "threshold": 1.0
+  },
+  "no_fabricated_syntax": {
+   "actual": 1.0,
+   "pass": true,
+   "threshold": 1.0
+  },
+  "persistence": {
+   "actual": 1,
+   "pass": true,
+   "threshold": "identical"
+  },
+  "recall8_min": {
+   "actual": 0.9868,
+   "pass": true,
+   "threshold": 0.9
+  },
+  "version_labeling_min": {
+   "actual": 1.0,
+   "pass": true,
+   "threshold": 1.0
+  },
+  "warm_p95_ms_max": {
+   "actual": 25.43,
+   "pass": true,
+   "threshold": 300
+  }
+ },
+ "generated_by": "rag/benchmark/run_benchmark.py",
+ "index_build_ms": {
+  "ffmpeg-6.1.1": 94,
+  "ffmpeg-9.0.2": 184
+ },
+ "latency_ms": {
+  "ffmpeg-6.1.1": {
+   "cold_first_ms": 8.48,
+   "warm_max_ms": 19.22,
+   "warm_n": 9,
+   "warm_p95_ms": 19.22
+  },
+  "ffmpeg-9.0.2": {
+   "cold_first_ms": 16.28,
+   "warm_max_ms": 40.95,
+   "warm_n": 303,
+   "warm_p95_ms": 25.43
+  }
+ },
+ "persistence": {
+  "boot_1": {
+   "corpus_id": "ffmpeg-9.0.2",
+   "kinds": {
+    "build-help": {
+     "active_generation": 1,
+     "chunks": 3214
+    },
+    "manual": {
+     "active_generation": 3,
+     "chunks": 1931
+    }
+   },
+   "version_status": "live-site"
+  },
+  "boot_2": {
+   "corpus_id": "ffmpeg-9.0.2",
+   "kinds": {
+    "build-help": {
+     "active_generation": 1,
+     "chunks": 3214
+    },
+    "manual": {
+     "active_generation": 3,
+     "chunks": 1931
+    }
+   },
+   "version_status": "live-site"
+  },
+  "identical": true
+ },
+ "prd": "ffmpeg-assistant-rag-prd.md section 9.1",
+ "queries": "rag\\benchmark\\queries.jsonl",
+ "total": 314
+}
