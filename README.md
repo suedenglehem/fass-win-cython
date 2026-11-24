@@ -1198,6 +1198,11 @@ command order, as a standalone analysis:
 
 ## play2 — live side-by-side (SBS) HLS
 
+> *Container-deployment feature — on this native Windows distribution
+> play2 is disabled (the endpoint answers a graceful 503; see
+> [Windows deployment](#windows-deployment)). The `tests/double_view/`
+> scripts named below live in the source project.*
+
 The FFmpeg tab's **play2** button (next to **vmaf 1.0**) is a live
 visual comparison: the current **Input** file on the **left** (the
 source) and the current **Output** file on the **right** (the derived /
