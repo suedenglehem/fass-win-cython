@@ -1,0 +1,41 @@
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+  built with gcc 13 (Ubuntu 13.2.0-23ubuntu3)
+  configuration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared
+  libavutil      58. 29.100 / 58. 29.100
+  libavcodec     60. 31.102 / 60. 31.102
+  libavformat    60. 16.100 / 60. 16.100
+  libavdevice    60.  3.100 / 60.  3.100
+  libavfilter     9. 12.100 /  9. 12.100
+  libswscale      7.  5.100 /  7.  5.100
+  libswresample   4. 12.100 /  4. 12.100
+  libpostproc    57.  3.100 / 57.  3.100
+Filter showvolume
+  Convert input audio volume to video output.
+    Inputs:
+       #0: default (audio)
+    Outputs:
+       #0: default (video)
+showvolume AVOptions:
+   rate              <video_rate> ..FV....... set video rate (default "25")
+   r                 <video_rate> ..FV....... set video rate (default "25")
+   b                 <int>        ..FV....... set border width (from 0 to 5) (default 1)
+   w                 <int>        ..FV....... set channel width (from 80 to 8192) (default 400)
+   h                 <int>        ..FV....... set channel height (from 1 to 900) (default 20)
+   f                 <double>     ..FV....... set fade (from 0 to 1) (default 0.95)
+   c                 <string>     ..FV....... set volume color expression (default "PEAK*255+floor((1-PEAK)*255)*256+0xff000000")
+   t                 <boolean>    ..FV....... display channel names (default true)
+   v                 <boolean>    ..FV....... display volume value (default true)
+   dm                <double>     ..FV....... duration for max value display (from 0 to 9000) (default 0)
+   dmc               <color>      ..FV....... set color of the max value line (default "orange")
+   o                 <int>        ..FV....... set orientation (from 0 to 1) (default h)
+     h               0            ..FV....... horizontal
+     v               1            ..FV....... vertical
+   s                 <int>        ..FV....... set step size (from 0 to 5) (default 0)
+   p                 <float>      ..FV....... set background opacity (from 0 to 1) (default 0)
+   m                 <int>        ..FV....... set mode (from 0 to 1) (default p)
+     p               0            ..FV....... peak
+     r               1            ..FV....... rms
+   ds                <int>        ..FV....... set display scale (from 0 to 1) (default lin)
+     lin             0            ..FV....... linear
+     log             1            ..FV....... log
+

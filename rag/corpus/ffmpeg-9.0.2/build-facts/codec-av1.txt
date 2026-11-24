@@ -1,0 +1,1 @@
+ DEV.LS av1                  Alliance for Open Media AV1 (decoders: libdav1d libaom-av1 av1 av1_cuvid av1_qsv av1_amf) (encoders: libaom-av1 librav1e libsvtav1 av1_d3d12va av1_nvenc av1_qsv av1_amf av1_mf av1_vaapi)

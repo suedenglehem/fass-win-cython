@@ -1,0 +1,38 @@
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+  built with gcc 13 (Ubuntu 13.2.0-23ubuntu3)
+  configuration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared
+  libavutil      58. 29.100 / 58. 29.100
+  libavcodec     60. 31.102 / 60. 31.102
+  libavformat    60. 16.100 / 60. 16.100
+  libavdevice    60.  3.100 / 60.  3.100
+  libavfilter     9. 12.100 /  9. 12.100
+  libswscale      7.  5.100 /  7.  5.100
+  libswresample   4. 12.100 /  4. 12.100
+  libpostproc    57.  3.100 / 57.  3.100
+Filter acrossover
+  Split audio into per-bands streams.
+    slice threading supported
+    Inputs:
+       #0: default (audio)
+    Outputs:
+        dynamic (depending on the options)
+acrossover AVOptions:
+   split             <string>     ..F.A...... set split frequencies (default "500")
+   order             <int>        ..F.A...... set filter order (from 0 to 9) (default 4th)
+     2nd             0            ..F.A...... 2nd order (12 dB/8ve)
+     4th             1            ..F.A...... 4th order (24 dB/8ve)
+     6th             2            ..F.A...... 6th order (36 dB/8ve)
+     8th             3            ..F.A...... 8th order (48 dB/8ve)
+     10th            4            ..F.A...... 10th order (60 dB/8ve)
+     12th            5            ..F.A...... 12th order (72 dB/8ve)
+     14th            6            ..F.A...... 14th order (84 dB/8ve)
+     16th            7            ..F.A...... 16th order (96 dB/8ve)
+     18th            8            ..F.A...... 18th order (108 dB/8ve)
+     20th            9            ..F.A...... 20th order (120 dB/8ve)
+   level             <float>      ..F.A...... set input gain (from 0 to 1) (default 1)
+   gain              <string>     ..F.A...... set output bands gain (default "1.f")
+   precision         <int>        ..F.A...... set processing precision (from 0 to 2) (default auto)
+     auto            0            ..F.A...... set auto processing precision
+     float           1            ..F.A...... set single-floating point processing precision
+     double          2            ..F.A...... set double-floating point processing precision
+

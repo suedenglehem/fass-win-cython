@@ -1,0 +1,1 @@
+ DEA.L. aac                  AAC (Advanced Audio Coding) (decoders: aac aac_fixed libfdk_aac) (encoders: aac libfdk_aac libfdk_xhe_aac aac_mf)

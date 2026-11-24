@@ -1,0 +1,33 @@
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+  built with gcc 13 (Ubuntu 13.2.0-23ubuntu3)
+  configuration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared
+  libavutil      58. 29.100 / 58. 29.100
+  libavcodec     60. 31.102 / 60. 31.102
+  libavformat    60. 16.100 / 60. 16.100
+  libavdevice    60.  3.100 / 60.  3.100
+  libavfilter     9. 12.100 /  9. 12.100
+  libswscale      7.  5.100 /  7.  5.100
+  libswresample   4. 12.100 /  4. 12.100
+  libpostproc    57.  3.100 / 57.  3.100
+Filter hdcd
+  Apply High Definition Compatible Digital (HDCD) decoding.
+    Inputs:
+       #0: default (audio)
+    Outputs:
+       #0: default (audio)
+hdcd AVOptions:
+   disable_autoconvert <boolean>    ..F.A...... Disable any format conversion or resampling in the filter graph. (default true)
+   process_stereo    <boolean>    ..F.A...... Process stereo channels together. Only apply target_gain when both channels match. (default true)
+   cdt_ms            <int>        ..F.A...... Code detect timer period in ms. (from 100 to 60000) (default 2000)
+   force_pe          <boolean>    ..F.A...... Always extend peaks above -3dBFS even when PE is not signaled. (default false)
+   analyze_mode      <int>        ..F.A...... Replace audio with solid tone and signal some processing aspect in the amplitude. (from 0 to 4) (default off)
+     off             0            ..F.A...... disabled
+     lle             1            ..F.A...... gain adjustment level at each sample
+     pe              2            ..F.A...... samples where peak extend occurs
+     cdt             3            ..F.A...... samples where the code detect timer is active
+     tgm             4            ..F.A...... samples where the target gain does not match between channels
+   bits_per_sample   <int>        ..F.A...... Valid bits per sample (location of the true LSB). (from 16 to 24) (default 16)
+     16              16           ..F.A...... 16-bit (in s32 or s16)
+     20              20           ..F.A...... 20-bit (in s32)
+     24              24           ..F.A...... 24-bit (in s32)
+

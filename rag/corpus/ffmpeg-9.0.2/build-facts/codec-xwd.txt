@@ -1,0 +1,1 @@
+ DEVI.S xwd                  XWD (X Window Dump) image

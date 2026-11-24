@@ -1,0 +1,1 @@
+ DEVILS jpeg2000             JPEG 2000 (encoders: jpeg2000 libopenjpeg)

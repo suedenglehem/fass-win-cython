@@ -1,0 +1,1 @@
+ DEAI.S pcm_s8_planar        PCM signed 8-bit planar

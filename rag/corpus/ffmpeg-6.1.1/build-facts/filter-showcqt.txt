@@ -1,0 +1,61 @@
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+  built with gcc 13 (Ubuntu 13.2.0-23ubuntu3)
+  configuration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared
+  libavutil      58. 29.100 / 58. 29.100
+  libavcodec     60. 31.102 / 60. 31.102
+  libavformat    60. 16.100 / 60. 16.100
+  libavdevice    60.  3.100 / 60.  3.100
+  libavfilter     9. 12.100 /  9. 12.100
+  libswscale      7.  5.100 /  7.  5.100
+  libswresample   4. 12.100 /  4. 12.100
+  libpostproc    57.  3.100 / 57.  3.100
+Filter showcqt
+  Convert input audio to a CQT (Constant/Clamped Q Transform) spectrum video output.
+    Inputs:
+       #0: default (audio)
+    Outputs:
+       #0: default (video)
+showcqt AVOptions:
+   size              <image_size> ..FV....... set video size (default "1920x1080")
+   s                 <image_size> ..FV....... set video size (default "1920x1080")
+   fps               <video_rate> ..FV....... set video rate (default "25")
+   rate              <video_rate> ..FV....... set video rate (default "25")
+   r                 <video_rate> ..FV....... set video rate (default "25")
+   bar_h             <int>        ..FV....... set bargraph height (from -1 to INT_MAX) (default -1)
+   axis_h            <int>        ..FV....... set axis height (from -1 to INT_MAX) (default -1)
+   sono_h            <int>        ..FV....... set sonogram height (from -1 to INT_MAX) (default -1)
+   fullhd            <boolean>    ..FV....... set fullhd size (default true)
+   sono_v            <string>     ..FV....... set sonogram volume (default "16")
+   volume            <string>     ..FV....... set sonogram volume (default "16")
+   bar_v             <string>     ..FV....... set bargraph volume (default "sono_v")
+   volume2           <string>     ..FV....... set bargraph volume (default "sono_v")
+   sono_g            <float>      ..FV....... set sonogram gamma (from 1 to 7) (default 3)
+   gamma             <float>      ..FV....... set sonogram gamma (from 1 to 7) (default 3)
+   bar_g             <float>      ..FV....... set bargraph gamma (from 1 to 7) (default 1)
+   gamma2            <float>      ..FV....... set bargraph gamma (from 1 to 7) (default 1)
+   bar_t             <float>      ..FV....... set bar transparency (from 0 to 1) (default 1)
+   timeclamp         <double>     ..FV....... set timeclamp (from 0.002 to 1) (default 0.17)
+   tc                <double>     ..FV....... set timeclamp (from 0.002 to 1) (default 0.17)
+   attack            <double>     ..FV....... set attack time (from 0 to 1) (default 0)
+   basefreq          <double>     ..FV....... set base frequency (from 10 to 100000) (default 20.0152)
+   endfreq           <double>     ..FV....... set end frequency (from 10 to 100000) (default 20495.6)
+   coeffclamp        <float>      ..FV....... set coeffclamp (from 0.1 to 10) (default 1)
+   tlength           <string>     ..FV....... set tlength (default "384*tc/(384+tc*f)")
+   count             <int>        ..FV....... set transform count (from 1 to 30) (default 6)
+   fcount            <int>        ..FV....... set frequency count (from 0 to 10) (default 0)
+   fontfile          <string>     ..FV....... set axis font file
+   font              <string>     ..FV....... set axis font
+   fontcolor         <string>     ..FV....... set font color (default "st(0, (midi(f)-59.5)/12);st(1, if(between(ld(0),0,1), 0.5-0.5*cos(2*PI*ld(0)), 0));r(1-ld(1)) + b(ld(1))")
+   axisfile          <string>     ..FV....... set axis image
+   axis              <boolean>    ..FV....... draw axis (default true)
+   text              <boolean>    ..FV....... draw axis (default true)
+   csp               <int>        ..FV....... set color space (from 0 to INT_MAX) (default unspecified)
+     unspecified     2            ..FV....... unspecified
+     bt709           1            ..FV....... bt709
+     fcc             4            ..FV....... fcc
+     bt470bg         5            ..FV....... bt470bg
+     smpte170m       6            ..FV....... smpte170m
+     smpte240m       7            ..FV....... smpte240m
+     bt2020ncl       9            ..FV....... bt2020ncl
+   cscheme           <string>     ..FV....... set color scheme (default "1|0.5|0|0|0.5|1")
+

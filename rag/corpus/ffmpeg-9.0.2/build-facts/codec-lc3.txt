@@ -1,0 +1,1 @@
+ DEAIL. lc3                  LC3 (Low Complexity Communication Codec) (decoders: liblc3) (encoders: liblc3)

@@ -1,0 +1,136 @@
+ffmpeg version N-129186-g47f7313e6a-fdk-cuda75-120 Copyright (c) 2000-2026 the FFmpeg developers
+  built with gcc 16.2.0 (Rev7, Built by MSYS2 project)
+  configuration: --prefix=/h/vscode/ffmpeg/out --pkg-config-flags=--static --extra-cflags='-DLIBTWOLAME_STATIC -DCHROMAPRINT_API_EXPORTS -DCURL_STATICLIB -DNGHTTP2_STATICLIB -DLIBSSH_STATIC -DLIBSSH2_STATIC -DPSL_STATIC -DIDN2_STATIC -DCAIRO_WIN32_STATIC_BUILD -DOPJ_STATIC -DXML_STATIC -DLIBXML_STATIC -DGLIB_STATIC_COMPILATION -DGI_STATIC_COMPILATION -DGIO_STATIC_COMPILATION -DGMODULE_STATIC_COMPILATION -DGOBJECT_STATIC_COMPILATION -DFRIBIDI_LIB_STATIC -DAL_LIBTYPE_STATIC -DMODPLUG_STATIC -DKHRONOS_STATIC -DLZMA_API_STATIC -DFFI_STATIC_BUILD -DAMQP_STATIC -DZMQ_STATIC -I"C:/cuda128/include"' --extra-ldflags='-static -L"C:/cuda128/lib" -L"C:/cuda128/lib/x64"' --extra-libs='-lwinmm -lstdc++ -lpng16 -lz -liconv -lharfbuzz -lmpg123 -lshlwapi -lgomp -lcrypto -lssl -lws2_32 -lbcrypt -lcrypt32 -ladvapi32 -liphlpapi -lole32 -lavrt -luuid -luser32 -lhwy_imp -lhwy' --enable-gpl --enable-version3 --enable-nonfree --disable-debug --disable-w32threads --enable-pthreads --enable-libfdk-aac --enable-libfdk-xhe-aac --enable-cairo --enable-fontconfig --enable-iconv --enable-gnutls --enable-lcms2 --enable-libxml2 --enable-gmp --enable-bzlib --enable-lzma --enable-libsnappy --enable-zlib --enable-libcurl --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-libbluray --enable-libcaca --enable-libdvdnav --enable-libdvdread --enable-sdl2 --enable-vapoursynth --enable-libaribb24 --enable-libaribcaption --enable-libdav1d --enable-libdavs2 --enable-liblcevc-dec --enable-libopenjpeg --enable-libquirc --enable-libuavs3d --enable-libxevd --enable-libzvbi --enable-libastcenc --enable-liboapv --enable-libqrencode --enable-librav1e --enable-libsvtav1 --enable-libvvenc --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxavs2 --enable-libxeve --enable-libxvid --enable-libaom --enable-libjxl --enable-libsvtjpegxs --enable-libvpx --enable-mediafoundation --enable-libass --enable-frei0r --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-liblensfun --enable-libopencolorio --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-libvpl --enable-nvdec --enable-nvenc --enable-vaapi --enable-vulkan --enable-libplacebo --enable-opencl --enable-libcdio --enable-openal --enable-libgme --enable-libmodplug --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libshine --enable-libtheora --enable-libtwolame --enable-libvo-amrwbenc --enable-libcodec2 --enable-libilbc --enable-libgsm --enable-liblc3 --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-ladspa --enable-libbs2b --enable-libflite --enable-libmysofa --enable-librubberband --enable-libsoxr --enable-chromaprint --enable-whisper --enable-libnpp --nvcc='C:/cuda128/bin/nvcc.exe' --nvccflags='-gencode arch=compute_75,code=sm_75 -gencode arch=compute_89,code=sm_89 -gencode arch=compute_120,code=sm_120 -gencode arch=compute_120,code=compute_120 -O2' --extra-version=fdk-cuda75-120 --disable-liboapv --disable-libastcenc --disable-libdavs2 --disable-liblensfun --disable-liblcevc-dec --disable-libquirc --disable-libsvtjpegxs --disable-libuavs3d --disable-libxavs2 --disable-whisper --disable-libcodec2 --disable-libilbc --disable-libqrencode --disable-libxevd --disable-libxeve --disable-vulkan --disable-opencl --disable-libplacebo --disable-libopencolorio
+  libavutil      61. 21.100 / 61. 21.100
+  libavcodec     63. 28.100 / 63. 28.100
+  libavformat    63. 21.100 / 63. 21.100
+  libavdevice    63.  6.100 / 63.  6.100
+  libavfilter    12. 12.100 / 12. 12.100
+  libswscale     10.  6.100 / 10.  6.100
+  libswresample   7.  7.100 /  7.  7.100
+Filter v360
+  Convert 360 projection of video.
+    slice threading supported
+    Inputs:
+       #0: default (video)
+    Outputs:
+       #0: default (video)
+v360 AVOptions:
+   input             <int>        ..FV....... set input projection (from 0 to 25) (default e)
+     e               0            ..FV....... equirectangular
+     equirect        0            ..FV....... equirectangular
+     c3x2            1            ..FV....... cubemap 3x2
+     c6x1            2            ..FV....... cubemap 6x1
+     eac             3            ..FV....... equi-angular cubemap
+     dfisheye        5            ..FV....... dual fisheye
+     flat            4            ..FV....... regular video
+     rectilinear     4            ..FV....... regular video
+     gnomonic        4            ..FV....... regular video
+     barrel          6            ..FV....... barrel facebook's 360 format
+     fb              6            ..FV....... barrel facebook's 360 format
+     c1x6            7            ..FV....... cubemap 1x6
+     sg              8            ..FV....... stereographic
+     mercator        9            ..FV....... mercator
+     ball            10           ..FV....... ball
+     hammer          11           ..FV....... hammer
+     sinusoidal      12           ..FV....... sinusoidal
+     fisheye         13           ..FV....... fisheye
+     pannini         14           ..FV....... pannini
+     cylindrical     15           ..FV....... cylindrical
+     tetrahedron     17           ..FV....... tetrahedron
+     barrelsplit     18           ..FV....... barrel split facebook's 360 format
+     tsp             19           ..FV....... truncated square pyramid
+     hequirect       20           ..FV....... half equirectangular
+     he              20           ..FV....... half equirectangular
+     equisolid       21           ..FV....... equisolid
+     og              22           ..FV....... orthographic
+     octahedron      23           ..FV....... octahedron
+     cylindricalea   24           ..FV....... cylindrical equal area
+   output            <int>        ..FV....... set output projection (from 0 to 25) (default c3x2)
+     e               0            ..FV....... equirectangular
+     equirect        0            ..FV....... equirectangular
+     c3x2            1            ..FV....... cubemap 3x2
+     c6x1            2            ..FV....... cubemap 6x1
+     eac             3            ..FV....... equi-angular cubemap
+     dfisheye        5            ..FV....... dual fisheye
+     flat            4            ..FV....... regular video
+     rectilinear     4            ..FV....... regular video
+     gnomonic        4            ..FV....... regular video
+     barrel          6            ..FV....... barrel facebook's 360 format
+     fb              6            ..FV....... barrel facebook's 360 format
+     c1x6            7            ..FV....... cubemap 1x6
+     sg              8            ..FV....... stereographic
+     mercator        9            ..FV....... mercator
+     ball            10           ..FV....... ball
+     hammer          11           ..FV....... hammer
+     sinusoidal      12           ..FV....... sinusoidal
+     fisheye         13           ..FV....... fisheye
+     pannini         14           ..FV....... pannini
+     cylindrical     15           ..FV....... cylindrical
+     perspective     16           ..FV....... perspective
+     tetrahedron     17           ..FV....... tetrahedron
+     barrelsplit     18           ..FV....... barrel split facebook's 360 format
+     tsp             19           ..FV....... truncated square pyramid
+     hequirect       20           ..FV....... half equirectangular
+     he              20           ..FV....... half equirectangular
+     equisolid       21           ..FV....... equisolid
+     og              22           ..FV....... orthographic
+     octahedron      23           ..FV....... octahedron
+     cylindricalea   24           ..FV....... cylindrical equal area
+   interp            <int>        ..FV....... set interpolation method (from 0 to 7) (default line)
+     near            0            ..FV....... nearest neighbour
+     nearest         0            ..FV....... nearest neighbour
+     line            1            ..FV....... bilinear interpolation
+     linear          1            ..FV....... bilinear interpolation
+     lagrange9       2            ..FV....... lagrange9 interpolation
+     cube            3            ..FV....... bicubic interpolation
+     cubic           3            ..FV....... bicubic interpolation
+     lanc            4            ..FV....... lanczos interpolation
+     lanczos         4            ..FV....... lanczos interpolation
+     sp16            5            ..FV....... spline16 interpolation
+     spline16        5            ..FV....... spline16 interpolation
+     gauss           6            ..FV....... gaussian interpolation
+     gaussian        6            ..FV....... gaussian interpolation
+     mitchell        7            ..FV....... mitchell interpolation
+   w                 <int>        ..FV....... output width (from 0 to 32767) (default 0)
+   h                 <int>        ..FV....... output height (from 0 to 32767) (default 0)
+   in_stereo         <int>        ..FV....... input stereo format (from 0 to 2) (default 2d)
+     2d              0            ..FV....... 2d mono
+     sbs             1            ..FV....... side by side
+     tb              2            ..FV....... top bottom
+   out_stereo        <int>        ..FV....... output stereo format (from 0 to 2) (default 2d)
+     2d              0            ..FV....... 2d mono
+     sbs             1            ..FV....... side by side
+     tb              2            ..FV....... top bottom
+   in_forder         <string>     ..FV....... input cubemap face order (default "rludfb")
+   out_forder        <string>     ..FV....... output cubemap face order (default "rludfb")
+   in_frot           <string>     ..FV....... input cubemap face rotation (default "000000")
+   out_frot          <string>     ..FV....... output cubemap face rotation (default "000000")
+   in_pad            <float>      ..FV.....T. percent input cubemap pads (from 0 to 0.1) (default 0)
+   out_pad           <float>      ..FV.....T. percent output cubemap pads (from 0 to 0.1) (default 0)
+   fin_pad           <int>        ..FV.....T. fixed input cubemap pads (from 0 to 100) (default 0)
+   fout_pad          <int>        ..FV.....T. fixed output cubemap pads (from 0 to 100) (default 0)
+   yaw               <float>      ..FV.....T. yaw rotation (from -180 to 180) (default 0)
+   pitch             <float>      ..FV.....T. pitch rotation (from -180 to 180) (default 0)
+   roll              <float>      ..FV.....T. roll rotation (from -180 to 180) (default 0)
+   rorder            <string>     ..FV.....T. rotation order (default "ypr")
+   h_fov             <float>      ..FV.....T. output horizontal field of view (from 0 to 360) (default 0)
+   v_fov             <float>      ..FV.....T. output vertical field of view (from 0 to 360) (default 0)
+   d_fov             <float>      ..FV.....T. output diagonal field of view (from 0 to 360) (default 0)
+   h_flip            <boolean>    ..FV.....T. flip out video horizontally (default false)
+   v_flip            <boolean>    ..FV.....T. flip out video vertically (default false)
+   d_flip            <boolean>    ..FV.....T. flip out video indepth (default false)
+   ih_flip           <boolean>    ..FV.....T. flip in video horizontally (default false)
+   iv_flip           <boolean>    ..FV.....T. flip in video vertically (default false)
+   in_trans          <boolean>    ..FV....... transpose video input (default false)
+   out_trans         <boolean>    ..FV....... transpose video output (default false)
+   ih_fov            <float>      ..FV.....T. input horizontal field of view (from 0 to 360) (default 0)
+   iv_fov            <float>      ..FV.....T. input vertical field of view (from 0 to 360) (default 0)
+   id_fov            <float>      ..FV.....T. input diagonal field of view (from 0 to 360) (default 0)
+   h_offset          <float>      ..FV.....T. output horizontal off-axis offset (from -1 to 1) (default 0)
+   v_offset          <float>      ..FV.....T. output vertical off-axis offset (from -1 to 1) (default 0)
+   alpha_mask        <boolean>    ..FV....... build mask in alpha plane (default false)
+   reset_rot         <boolean>    ..FV.....T. reset rotation (default false)
+
+
+Exiting with exit code 0

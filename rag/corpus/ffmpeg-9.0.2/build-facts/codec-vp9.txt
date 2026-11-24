@@ -1,0 +1,1 @@
+ DEV.L. vp9                  Google VP9 (decoders: vp9 libvpx-vp9 vp9_amf vp9_cuvid vp9_qsv) (encoders: libvpx-vp9 vp9_vaapi vp9_qsv)

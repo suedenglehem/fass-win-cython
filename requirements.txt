@@ -1,0 +1,10 @@
+# fass runtime dependencies (compiled distribution — nothing is built here)
+pydantic>=2.5
+fastapi>=0.110
+uvicorn>=0.29
+mcp>=1.2,<2
+psycopg2-binary>=2.9
+boto3>=1.34
+paramiko>=3.4
+httpx>=0.27
+psutil>=5.9

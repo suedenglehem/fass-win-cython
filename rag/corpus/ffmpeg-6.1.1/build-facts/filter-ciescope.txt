@@ -1,0 +1,62 @@
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+  built with gcc 13 (Ubuntu 13.2.0-23ubuntu3)
+  configuration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared
+  libavutil      58. 29.100 / 58. 29.100
+  libavcodec     60. 31.102 / 60. 31.102
+  libavformat    60. 16.100 / 60. 16.100
+  libavdevice    60.  3.100 / 60.  3.100
+  libavfilter     9. 12.100 /  9. 12.100
+  libswscale      7.  5.100 /  7.  5.100
+  libswresample   4. 12.100 /  4. 12.100
+  libpostproc    57.  3.100 / 57.  3.100
+Filter ciescope
+  Video CIE scope.
+    Inputs:
+       #0: default (video)
+    Outputs:
+       #0: default (video)
+ciescope AVOptions:
+   system            <int>        ..FV....... set color system (from 0 to 9) (default hdtv)
+     ntsc            0            ..FV....... NTSC 1953 Y'I'O' (ITU-R BT.470 System M)
+     470m            0            ..FV....... NTSC 1953 Y'I'O' (ITU-R BT.470 System M)
+     ebu             1            ..FV....... EBU Y'U'V' (PAL/SECAM) (ITU-R BT.470 System B, G)
+     470bg           1            ..FV....... EBU Y'U'V' (PAL/SECAM) (ITU-R BT.470 System B, G)
+     smpte           2            ..FV....... SMPTE-C RGB
+     240m            3            ..FV....... SMPTE-240M Y'PbPr
+     apple           4            ..FV....... Apple RGB
+     widergb         5            ..FV....... Adobe Wide Gamut RGB
+     cie1931         6            ..FV....... CIE 1931 RGB
+     hdtv            7            ..FV....... ITU.BT-709 Y'CbCr
+     rec709          7            ..FV....... ITU.BT-709 Y'CbCr
+     uhdtv           8            ..FV....... ITU-R.BT-2020
+     rec2020         8            ..FV....... ITU-R.BT-2020
+     dcip3           9            ..FV....... DCI-P3
+   cie               <int>        ..FV....... set cie system (from 0 to 2) (default xyy)
+     xyy             0            ..FV....... CIE 1931 xyY
+     ucs             1            ..FV....... CIE 1960 UCS
+     luv             2            ..FV....... CIE 1976 Luv
+   gamuts            <flags>      ..FV....... set what gamuts to draw (default 0)
+     ntsc                         ..FV.......
+     470m                         ..FV.......
+     ebu                          ..FV.......
+     470bg                        ..FV.......
+     smpte                        ..FV.......
+     240m                         ..FV.......
+     apple                        ..FV.......
+     widergb                      ..FV.......
+     cie1931                      ..FV.......
+     hdtv                         ..FV.......
+     rec709                       ..FV.......
+     uhdtv                        ..FV.......
+     rec2020                      ..FV.......
+     dcip3                        ..FV.......
+   size              <int>        ..FV....... set ciescope size (from 256 to 8192) (default 512)
+   s                 <int>        ..FV....... set ciescope size (from 256 to 8192) (default 512)
+   intensity         <float>      ..FV....... set ciescope intensity (from 0 to 1) (default 0.001)
+   i                 <float>      ..FV....... set ciescope intensity (from 0 to 1) (default 0.001)
+   contrast          <float>      ..FV....... (from 0 to 1) (default 0.75)
+   corrgamma         <boolean>    ..FV....... (default true)
+   showwhite         <boolean>    ..FV....... (default false)
+   gamma             <double>     ..FV....... (from 0.1 to 6) (default 2.6)
+   fill              <boolean>    ..FV....... fill with CIE colors (default true)
+

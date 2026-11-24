@@ -1,0 +1,63 @@
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+  built with gcc 13 (Ubuntu 13.2.0-23ubuntu3)
+  configuration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared
+  libavutil      58. 29.100 / 58. 29.100
+  libavcodec     60. 31.102 / 60. 31.102
+  libavformat    60. 16.100 / 60. 16.100
+  libavdevice    60.  3.100 / 60.  3.100
+  libavfilter     9. 12.100 /  9. 12.100
+  libswscale      7.  5.100 /  7.  5.100
+  libswresample   4. 12.100 /  4. 12.100
+  libpostproc    57.  3.100 / 57.  3.100
+Filter biquad
+  Apply a biquad IIR filter with the given coefficients.
+    slice threading supported
+    Inputs:
+       #0: default (audio)
+    Outputs:
+       #0: default (audio)
+biquad AVOptions:
+   a0                <double>     ..F.A....T. (from INT_MIN to INT_MAX) (default 1)
+   a1                <double>     ..F.A....T. (from INT_MIN to INT_MAX) (default 0)
+   a2                <double>     ..F.A....T. (from INT_MIN to INT_MAX) (default 0)
+   b0                <double>     ..F.A....T. (from INT_MIN to INT_MAX) (default 0)
+   b1                <double>     ..F.A....T. (from INT_MIN to INT_MAX) (default 0)
+   b2                <double>     ..F.A....T. (from INT_MIN to INT_MAX) (default 0)
+   mix               <double>     ..F.A....T. set mix (from 0 to 1) (default 1)
+   m                 <double>     ..F.A....T. set mix (from 0 to 1) (default 1)
+   channels          <string>     ..F.A....T. set channels to filter (default "all")
+   c                 <string>     ..F.A....T. set channels to filter (default "all")
+   normalize         <boolean>    ..F.A....T. normalize coefficients (default false)
+   n                 <boolean>    ..F.A....T. normalize coefficients (default false)
+   transform         <int>        ..F.A...... set transform type (from 0 to 6) (default di)
+     di              0            ..F.A...... direct form I
+     dii             1            ..F.A...... direct form II
+     tdi             2            ..F.A...... transposed direct form I
+     tdii            3            ..F.A...... transposed direct form II
+     latt            4            ..F.A...... lattice-ladder form
+     svf             5            ..F.A...... state variable filter form
+     zdf             6            ..F.A...... zero-delay filter form
+   a                 <int>        ..F.A...... set transform type (from 0 to 6) (default di)
+     di              0            ..F.A...... direct form I
+     dii             1            ..F.A...... direct form II
+     tdi             2            ..F.A...... transposed direct form I
+     tdii            3            ..F.A...... transposed direct form II
+     latt            4            ..F.A...... lattice-ladder form
+     svf             5            ..F.A...... state variable filter form
+     zdf             6            ..F.A...... zero-delay filter form
+   precision         <int>        ..F.A...... set filtering precision (from -1 to 3) (default auto)
+     auto            -1           ..F.A...... automatic
+     s16             0            ..F.A...... signed 16-bit
+     s32             1            ..F.A...... signed 32-bit
+     f32             2            ..F.A...... floating-point single
+     f64             3            ..F.A...... floating-point double
+   r                 <int>        ..F.A...... set filtering precision (from -1 to 3) (default auto)
+     auto            -1           ..F.A...... automatic
+     s16             0            ..F.A...... signed 16-bit
+     s32             1            ..F.A...... signed 32-bit
+     f32             2            ..F.A...... floating-point single
+     f64             3            ..F.A...... floating-point double
+   blocksize         <int>        ..F.A...... set the block size (from 0 to 32768) (default 0)
+   b                 <int>        ..F.A...... set the block size (from 0 to 32768) (default 0)
+
+This filter has support for timeline through the 'enable' option.

@@ -1,0 +1,1 @@
+ ..D... klv                  SMPTE 336M Key-Length-Value (KLV) metadata

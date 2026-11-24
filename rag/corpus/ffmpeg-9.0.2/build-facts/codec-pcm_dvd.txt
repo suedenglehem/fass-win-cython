@@ -1,0 +1,1 @@
+ DEAI.S pcm_dvd              PCM signed 16|20|24-bit big-endian for DVD-Video media

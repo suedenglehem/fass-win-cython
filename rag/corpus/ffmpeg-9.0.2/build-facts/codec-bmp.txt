@@ -1,0 +1,1 @@
+ DEVI.S bmp                  BMP (Windows and OS/2 bitmap)

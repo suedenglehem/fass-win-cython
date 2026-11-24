@@ -1,0 +1,98 @@
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+  built with gcc 13 (Ubuntu 13.2.0-23ubuntu3)
+  configuration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared
+  libavutil      58. 29.100 / 58. 29.100
+  libavcodec     60. 31.102 / 60. 31.102
+  libavformat    60. 16.100 / 60. 16.100
+  libavdevice    60.  3.100 / 60.  3.100
+  libavfilter     9. 12.100 /  9. 12.100
+  libswscale      7.  5.100 /  7.  5.100
+  libswresample   4. 12.100 /  4. 12.100
+  libpostproc    57.  3.100 / 57.  3.100
+Filter showspectrum
+  Convert input audio to a spectrum video output.
+    slice threading supported
+    Inputs:
+       #0: default (audio)
+    Outputs:
+       #0: default (video)
+showspectrum AVOptions:
+   size              <image_size> ..FV....... set video size (default "640x512")
+   s                 <image_size> ..FV....... set video size (default "640x512")
+   slide             <int>        ..FV....... set sliding mode (from 0 to 4) (default replace)
+     replace         0            ..FV....... replace old columns with new
+     scroll          1            ..FV....... scroll from right to left
+     fullframe       2            ..FV....... return full frames
+     rscroll         3            ..FV....... scroll from left to right
+     lreplace        4            ..FV....... replace from right to left
+   mode              <int>        ..FV....... set channel display mode (from 0 to 1) (default combined)
+     combined        0            ..FV....... combined mode
+     separate        1            ..FV....... separate mode
+   color             <int>        ..FV....... set channel coloring (from 0 to 14) (default channel)
+     channel         0            ..FV....... separate color for each channel
+     intensity       1            ..FV....... intensity based coloring
+     rainbow         2            ..FV....... rainbow based coloring
+     moreland        3            ..FV....... moreland based coloring
+     nebulae         4            ..FV....... nebulae based coloring
+     fire            5            ..FV....... fire based coloring
+     fiery           6            ..FV....... fiery based coloring
+     fruit           7            ..FV....... fruit based coloring
+     cool            8            ..FV....... cool based coloring
+     magma           9            ..FV....... magma based coloring
+     green           10           ..FV....... green based coloring
+     viridis         11           ..FV....... viridis based coloring
+     plasma          12           ..FV....... plasma based coloring
+     cividis         13           ..FV....... cividis based coloring
+     terrain         14           ..FV....... terrain based coloring
+   scale             <int>        ..FV....... set display scale (from 0 to 5) (default sqrt)
+     lin             0            ..FV....... linear
+     sqrt            1            ..FV....... square root
+     cbrt            2            ..FV....... cubic root
+     log             3            ..FV....... logarithmic
+     4thrt           4            ..FV....... 4th root
+     5thrt           5            ..FV....... 5th root
+   fscale            <int>        ..FV....... set frequency scale (from 0 to 1) (default lin)
+     lin             0            ..FV....... linear
+     log             1            ..FV....... logarithmic
+   saturation        <float>      ..FV....... color saturation multiplier (from -10 to 10) (default 1)
+   win_func          <int>        ..FV....... set window function (from 0 to 20) (default hann)
+     rect            0            ..FV....... Rectangular
+     bartlett        4            ..FV....... Bartlett
+     hann            1            ..FV....... Hann
+     hanning         1            ..FV....... Hanning
+     hamming         2            ..FV....... Hamming
+     blackman        3            ..FV....... Blackman
+     welch           5            ..FV....... Welch
+     flattop         6            ..FV....... Flat-top
+     bharris         7            ..FV....... Blackman-Harris
+     bnuttall        8            ..FV....... Blackman-Nuttall
+     bhann           11           ..FV....... Bartlett-Hann
+     sine            9            ..FV....... Sine
+     nuttall         10           ..FV....... Nuttall
+     lanczos         12           ..FV....... Lanczos
+     gauss           13           ..FV....... Gauss
+     tukey           14           ..FV....... Tukey
+     dolph           15           ..FV....... Dolph-Chebyshev
+     cauchy          16           ..FV....... Cauchy
+     parzen          17           ..FV....... Parzen
+     poisson         18           ..FV....... Poisson
+     bohman          19           ..FV....... Bohman
+     kaiser          20           ..FV....... Kaiser
+   orientation       <int>        ..FV....... set orientation (from 0 to 1) (default vertical)
+     vertical        0            ..FV.......
+     horizontal      1            ..FV.......
+   overlap           <float>      ..FV....... set window overlap (from 0 to 1) (default 0)
+   gain              <float>      ..FV....... set scale gain (from 0 to 128) (default 1)
+   data              <int>        ..FV....... set data mode (from 0 to 2) (default magnitude)
+     magnitude       0            ..FV.......
+     phase           1            ..FV.......
+     uphase          2            ..FV.......
+   rotation          <float>      ..FV....... color rotation (from -1 to 1) (default 0)
+   start             <int>        ..FV....... start frequency (from 0 to INT_MAX) (default 0)
+   stop              <int>        ..FV....... stop frequency (from 0 to INT_MAX) (default 0)
+   fps               <string>     ..FV....... set video rate (default "auto")
+   legend            <boolean>    ..FV....... draw legend (default false)
+   drange            <float>      ..FV....... set dynamic range in dBFS (from 10 to 200) (default 120)
+   limit             <float>      ..FV....... set upper limit in dBFS (from -100 to 100) (default 0)
+   opacity           <float>      ..FV....... set opacity strength (from 0 to 10) (default 1)
+

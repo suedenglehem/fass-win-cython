@@ -1,0 +1,12 @@
+{
+  "active": 1,
+  "history": [
+    {
+      "generation": 1,
+      "created_at": "2026-11-24T14:43:01Z",
+      "documents": 2433,
+      "total_chunks": 3214,
+      "parser_version": "1.3"
+    }
+  ]
+}

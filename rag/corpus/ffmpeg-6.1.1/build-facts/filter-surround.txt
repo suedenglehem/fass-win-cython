@@ -1,0 +1,94 @@
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+  built with gcc 13 (Ubuntu 13.2.0-23ubuntu3)
+  configuration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared
+  libavutil      58. 29.100 / 58. 29.100
+  libavcodec     60. 31.102 / 60. 31.102
+  libavformat    60. 16.100 / 60. 16.100
+  libavdevice    60.  3.100 / 60.  3.100
+  libavfilter     9. 12.100 /  9. 12.100
+  libswscale      7.  5.100 /  7.  5.100
+  libswresample   4. 12.100 /  4. 12.100
+  libpostproc    57.  3.100 / 57.  3.100
+Filter surround
+  Apply audio surround upmix filter.
+    slice threading supported
+    Inputs:
+       #0: default (audio)
+    Outputs:
+       #0: default (audio)
+surround AVOptions:
+   chl_out           <string>     ..F.A...... set output channel layout (default "5.1")
+   chl_in            <string>     ..F.A...... set input channel layout (default "stereo")
+   level_in          <float>      ..F.A....T. set input level (from 0 to 10) (default 1)
+   level_out         <float>      ..F.A....T. set output level (from 0 to 10) (default 1)
+   lfe               <boolean>    ..F.A....T. output LFE (default true)
+   lfe_low           <int>        ..F.A...... LFE low cut off (from 0 to 256) (default 128)
+   lfe_high          <int>        ..F.A...... LFE high cut off (from 0 to 512) (default 256)
+   lfe_mode          <int>        ..F.A....T. set LFE channel mode (from 0 to 1) (default add)
+     add             0            ..F.A....T. just add LFE channel
+     sub             1            ..F.A....T. substract LFE channel with others
+   smooth            <float>      ..F.A....T. set temporal smoothness strength (from 0 to 1) (default 0)
+   angle             <float>      ..F.A....T. set soundfield transform angle (from 0 to 360) (default 90)
+   focus             <float>      ..F.A....T. set soundfield transform focus (from -1 to 1) (default 0)
+   fc_in             <float>      ..F.A....T. set front center channel input level (from 0 to 10) (default 1)
+   fc_out            <float>      ..F.A....T. set front center channel output level (from 0 to 10) (default 1)
+   fl_in             <float>      ..F.A....T. set front left channel input level (from 0 to 10) (default 1)
+   fl_out            <float>      ..F.A....T. set front left channel output level (from 0 to 10) (default 1)
+   fr_in             <float>      ..F.A....T. set front right channel input level (from 0 to 10) (default 1)
+   fr_out            <float>      ..F.A....T. set front right channel output level (from 0 to 10) (default 1)
+   sl_in             <float>      ..F.A....T. set side left channel input level (from 0 to 10) (default 1)
+   sl_out            <float>      ..F.A....T. set side left channel output level (from 0 to 10) (default 1)
+   sr_in             <float>      ..F.A....T. set side right channel input level (from 0 to 10) (default 1)
+   sr_out            <float>      ..F.A....T. set side right channel output level (from 0 to 10) (default 1)
+   bl_in             <float>      ..F.A....T. set back left channel input level (from 0 to 10) (default 1)
+   bl_out            <float>      ..F.A....T. set back left channel output level (from 0 to 10) (default 1)
+   br_in             <float>      ..F.A....T. set back right channel input level (from 0 to 10) (default 1)
+   br_out            <float>      ..F.A....T. set back right channel output level (from 0 to 10) (default 1)
+   bc_in             <float>      ..F.A....T. set back center channel input level (from 0 to 10) (default 1)
+   bc_out            <float>      ..F.A....T. set back center channel output level (from 0 to 10) (default 1)
+   lfe_in            <float>      ..F.A....T. set lfe channel input level (from 0 to 10) (default 1)
+   lfe_out           <float>      ..F.A....T. set lfe channel output level (from 0 to 10) (default 1)
+   allx              <float>      ..F.A....T. set all channel's x spread (from -1 to 15) (default -1)
+   ally              <float>      ..F.A....T. set all channel's y spread (from -1 to 15) (default -1)
+   fcx               <float>      ..F.A....T. set front center channel x spread (from 0.06 to 15) (default 0.5)
+   flx               <float>      ..F.A....T. set front left channel x spread (from 0.06 to 15) (default 0.5)
+   frx               <float>      ..F.A....T. set front right channel x spread (from 0.06 to 15) (default 0.5)
+   blx               <float>      ..F.A....T. set back left channel x spread (from 0.06 to 15) (default 0.5)
+   brx               <float>      ..F.A....T. set back right channel x spread (from 0.06 to 15) (default 0.5)
+   slx               <float>      ..F.A....T. set side left channel x spread (from 0.06 to 15) (default 0.5)
+   srx               <float>      ..F.A....T. set side right channel x spread (from 0.06 to 15) (default 0.5)
+   bcx               <float>      ..F.A....T. set back center channel x spread (from 0.06 to 15) (default 0.5)
+   fcy               <float>      ..F.A....T. set front center channel y spread (from 0.06 to 15) (default 0.5)
+   fly               <float>      ..F.A....T. set front left channel y spread (from 0.06 to 15) (default 0.5)
+   fry               <float>      ..F.A....T. set front right channel y spread (from 0.06 to 15) (default 0.5)
+   bly               <float>      ..F.A....T. set back left channel y spread (from 0.06 to 15) (default 0.5)
+   bry               <float>      ..F.A....T. set back right channel y spread (from 0.06 to 15) (default 0.5)
+   sly               <float>      ..F.A....T. set side left channel y spread (from 0.06 to 15) (default 0.5)
+   sry               <float>      ..F.A....T. set side right channel y spread (from 0.06 to 15) (default 0.5)
+   bcy               <float>      ..F.A....T. set back center channel y spread (from 0.06 to 15) (default 0.5)
+   win_size          <int>        ..F.A...... set window size (from 1024 to 65536) (default 4096)
+   win_func          <int>        ..F.A...... set window function (from 0 to 20) (default hann)
+     rect            0            ..F.A...... Rectangular
+     bartlett        4            ..F.A...... Bartlett
+     hann            1            ..F.A...... Hann
+     hanning         1            ..F.A...... Hanning
+     hamming         2            ..F.A...... Hamming
+     blackman        3            ..F.A...... Blackman
+     welch           5            ..F.A...... Welch
+     flattop         6            ..F.A...... Flat-top
+     bharris         7            ..F.A...... Blackman-Harris
+     bnuttall        8            ..F.A...... Blackman-Nuttall
+     bhann           11           ..F.A...... Bartlett-Hann
+     sine            9            ..F.A...... Sine
+     nuttall         10           ..F.A...... Nuttall
+     lanczos         12           ..F.A...... Lanczos
+     gauss           13           ..F.A...... Gauss
+     tukey           14           ..F.A...... Tukey
+     dolph           15           ..F.A...... Dolph-Chebyshev
+     cauchy          16           ..F.A...... Cauchy
+     parzen          17           ..F.A...... Parzen
+     poisson         18           ..F.A...... Poisson
+     bohman          19           ..F.A...... Bohman
+     kaiser          20           ..F.A...... Kaiser
+   overlap           <float>      ..F.A....T. set window overlap (from 0 to 1) (default 0.5)
+

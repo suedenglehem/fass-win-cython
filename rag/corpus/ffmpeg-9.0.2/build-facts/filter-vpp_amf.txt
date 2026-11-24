@@ -1,0 +1,103 @@
+ffmpeg version N-129186-g47f7313e6a-fdk-cuda75-120 Copyright (c) 2000-2026 the FFmpeg developers
+  built with gcc 16.2.0 (Rev7, Built by MSYS2 project)
+  configuration: --prefix=/h/vscode/ffmpeg/out --pkg-config-flags=--static --extra-cflags='-DLIBTWOLAME_STATIC -DCHROMAPRINT_API_EXPORTS -DCURL_STATICLIB -DNGHTTP2_STATICLIB -DLIBSSH_STATIC -DLIBSSH2_STATIC -DPSL_STATIC -DIDN2_STATIC -DCAIRO_WIN32_STATIC_BUILD -DOPJ_STATIC -DXML_STATIC -DLIBXML_STATIC -DGLIB_STATIC_COMPILATION -DGI_STATIC_COMPILATION -DGIO_STATIC_COMPILATION -DGMODULE_STATIC_COMPILATION -DGOBJECT_STATIC_COMPILATION -DFRIBIDI_LIB_STATIC -DAL_LIBTYPE_STATIC -DMODPLUG_STATIC -DKHRONOS_STATIC -DLZMA_API_STATIC -DFFI_STATIC_BUILD -DAMQP_STATIC -DZMQ_STATIC -I"C:/cuda128/include"' --extra-ldflags='-static -L"C:/cuda128/lib" -L"C:/cuda128/lib/x64"' --extra-libs='-lwinmm -lstdc++ -lpng16 -lz -liconv -lharfbuzz -lmpg123 -lshlwapi -lgomp -lcrypto -lssl -lws2_32 -lbcrypt -lcrypt32 -ladvapi32 -liphlpapi -lole32 -lavrt -luuid -luser32 -lhwy_imp -lhwy' --enable-gpl --enable-version3 --enable-nonfree --disable-debug --disable-w32threads --enable-pthreads --enable-libfdk-aac --enable-libfdk-xhe-aac --enable-cairo --enable-fontconfig --enable-iconv --enable-gnutls --enable-lcms2 --enable-libxml2 --enable-gmp --enable-bzlib --enable-lzma --enable-libsnappy --enable-zlib --enable-libcurl --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-libbluray --enable-libcaca --enable-libdvdnav --enable-libdvdread --enable-sdl2 --enable-vapoursynth --enable-libaribb24 --enable-libaribcaption --enable-libdav1d --enable-libdavs2 --enable-liblcevc-dec --enable-libopenjpeg --enable-libquirc --enable-libuavs3d --enable-libxevd --enable-libzvbi --enable-libastcenc --enable-liboapv --enable-libqrencode --enable-librav1e --enable-libsvtav1 --enable-libvvenc --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxavs2 --enable-libxeve --enable-libxvid --enable-libaom --enable-libjxl --enable-libsvtjpegxs --enable-libvpx --enable-mediafoundation --enable-libass --enable-frei0r --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-liblensfun --enable-libopencolorio --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-libvpl --enable-nvdec --enable-nvenc --enable-vaapi --enable-vulkan --enable-libplacebo --enable-opencl --enable-libcdio --enable-openal --enable-libgme --enable-libmodplug --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libshine --enable-libtheora --enable-libtwolame --enable-libvo-amrwbenc --enable-libcodec2 --enable-libilbc --enable-libgsm --enable-liblc3 --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-ladspa --enable-libbs2b --enable-libflite --enable-libmysofa --enable-librubberband --enable-libsoxr --enable-chromaprint --enable-whisper --enable-libnpp --nvcc='C:/cuda128/bin/nvcc.exe' --nvccflags='-gencode arch=compute_75,code=sm_75 -gencode arch=compute_89,code=sm_89 -gencode arch=compute_120,code=sm_120 -gencode arch=compute_120,code=compute_120 -O2' --extra-version=fdk-cuda75-120 --disable-liboapv --disable-libastcenc --disable-libdavs2 --disable-liblensfun --disable-liblcevc-dec --disable-libquirc --disable-libsvtjpegxs --disable-libuavs3d --disable-libxavs2 --disable-whisper --disable-libcodec2 --disable-libilbc --disable-libqrencode --disable-libxevd --disable-libxeve --disable-vulkan --disable-opencl --disable-libplacebo --disable-libopencolorio
+  libavutil      61. 21.100 / 61. 21.100
+  libavcodec     63. 28.100 / 63. 28.100
+  libavformat    63. 21.100 / 63. 21.100
+  libavdevice    63.  6.100 / 63.  6.100
+  libavfilter    12. 12.100 / 12. 12.100
+  libswscale     10.  6.100 / 10.  6.100
+  libswresample   7.  7.100 /  7.  7.100
+Filter vpp_amf
+  AMF video scaling and format conversion
+    Inputs:
+       #0: default (video)
+    Outputs:
+       #0: default (video)
+vpp_amf AVOptions:
+   w                 <string>     ..FV....... Output video width (default "iw")
+   h                 <string>     ..FV....... Output video height (default "ih")
+   format            <string>     ..FV....... Output pixel format (default "same")
+   scale_type        <int>        ..FV....... Scale type (from 0 to 1) (default bilinear)
+     bilinear        0            ..FV....... Bilinear
+     bicubic         1            ..FV....... Bicubic
+   color_profile     <int>        ..FV....... Color profile (from -1 to 8) (default -1)
+     bt601           0            ..FV....... BT.601
+     bt709           1            ..FV....... BT.709
+     bt2020          2            ..FV....... BT.2020
+   in_color_range    <int>        ..FV....... Input color range (from 0 to 2) (default 0)
+     studio          1            ..FV....... Studio
+     full            2            ..FV....... Full
+   out_color_range   <int>        ..FV....... Output color range (from 0 to 2) (default 0)
+     studio          1            ..FV....... Studio
+     full            2            ..FV....... Full
+   in_primaries      <int>        ..FV....... Input color primaries (from 0 to 22) (default 0)
+     bt709           1            ..FV....... BT.709
+     bt470m          4            ..FV....... BT.470M
+     bt470bg         5            ..FV....... BT.470BG
+     smpte170m       6            ..FV....... SMPTE170M
+     smpte240m       7            ..FV....... SMPTE240M
+     film            8            ..FV....... FILM
+     bt2020          9            ..FV....... BT2020
+     smpte428        10           ..FV....... SMPTE428
+     smpte431        11           ..FV....... SMPTE431
+     smpte432        12           ..FV....... SMPTE432
+     jedec-p22       22           ..FV....... JEDEC_P22
+   out_primaries     <int>        ..FV....... Output color primaries (from 0 to 22) (default 0)
+     bt709           1            ..FV....... BT.709
+     bt470m          4            ..FV....... BT.470M
+     bt470bg         5            ..FV....... BT.470BG
+     smpte170m       6            ..FV....... SMPTE170M
+     smpte240m       7            ..FV....... SMPTE240M
+     film            8            ..FV....... FILM
+     bt2020          9            ..FV....... BT2020
+     smpte428        10           ..FV....... SMPTE428
+     smpte431        11           ..FV....... SMPTE431
+     smpte432        12           ..FV....... SMPTE432
+     jedec-p22       22           ..FV....... JEDEC_P22
+   in_trc            <int>        ..FV....... Input transfer characteristics (from 0 to 18) (default 0)
+     bt709           1            ..FV....... BT.709
+     gamma22         4            ..FV....... GAMMA22
+     gamma28         5            ..FV....... GAMMA28
+     smpte170m       6            ..FV....... SMPTE170M
+     smpte240m       7            ..FV....... SMPTE240M
+     linear          8            ..FV....... Linear
+     log             9            ..FV....... LOG
+     log-sqrt        10           ..FV....... LOG_SQRT
+     iec61966-2-4    11           ..FV....... IEC61966_2_4
+     bt1361-ecg      12           ..FV....... BT1361_ECG
+     iec61966-2-1    13           ..FV....... IEC61966_2_1
+     bt2020-10       14           ..FV....... BT.2020_10
+     bt2020-12       15           ..FV....... BT.2020-12
+     smpte2084       16           ..FV....... SMPTE2084
+     smpte428        17           ..FV....... SMPTE428
+     arib-std-b67    18           ..FV....... ARIB_STD_B67
+   out_trc           <int>        ..FV....... Output transfer characteristics (from 0 to 18) (default 0)
+     bt709           1            ..FV....... BT.709
+     gamma22         4            ..FV....... GAMMA22
+     gamma28         5            ..FV....... GAMMA28
+     smpte170m       6            ..FV....... SMPTE170M
+     smpte240m       7            ..FV....... SMPTE240M
+     linear          8            ..FV....... Linear
+     log             9            ..FV....... LOG
+     log-sqrt        10           ..FV....... LOG_SQRT
+     iec61966-2-4    11           ..FV....... IEC61966_2_4
+     bt1361-ecg      12           ..FV....... BT1361_ECG
+     iec61966-2-1    13           ..FV....... IEC61966_2_1
+     bt2020-10       14           ..FV....... BT.2020_10
+     bt2020-12       15           ..FV....... BT.2020-12
+     smpte2084       16           ..FV....... SMPTE2084
+     smpte428        17           ..FV....... SMPTE428
+     arib-std-b67    18           ..FV....... ARIB_STD_B67
+   force_original_aspect_ratio <int>        ..FV....... decrease or increase w/h if necessary to keep the original AR (from 0 to 2) (default disable)
+     disable         0            ..FV.......
+     decrease        1            ..FV.......
+     increase        2            ..FV.......
+   force_divisible_by <int>        ..FV....... enforce that the output resolution is divisible by a defined integer when force_original_aspect_ratio is used (from 1 to 256) (default 1)
+   reset_sar         <boolean>    ..FV....... reset SAR to 1 and scale to square pixels if scaling proportionally (default false)
+   acceleration      <int>        ..FV....... Preferred converter acceleration path (from 0 to 2) (default 0)
+     compute         1            ..FV....... Compute
+     vpe             2            ..FV....... VPE preferred
+
+
+Exiting with exit code 0

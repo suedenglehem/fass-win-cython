@@ -1,0 +1,1 @@
+ DEAILS dts                  DCA (DTS Coherent Acoustics) (decoders: dca) (encoders: dca)

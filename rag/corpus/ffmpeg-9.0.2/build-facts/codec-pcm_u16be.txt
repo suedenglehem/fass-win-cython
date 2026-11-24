@@ -1,0 +1,1 @@
+ DEAI.S pcm_u16be            PCM unsigned 16-bit big-endian

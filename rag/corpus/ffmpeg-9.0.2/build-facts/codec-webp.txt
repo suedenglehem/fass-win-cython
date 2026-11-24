@@ -1,0 +1,1 @@
+ DEVILS webp                 WebP (encoders: libwebp_anim libwebp)

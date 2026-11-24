@@ -1,0 +1,1 @@
+ DEVI.S wbmp                 WBMP (Wireless Application Protocol Bitmap) image

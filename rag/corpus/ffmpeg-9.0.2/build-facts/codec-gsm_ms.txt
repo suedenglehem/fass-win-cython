@@ -1,0 +1,1 @@
+ DEAIL. gsm_ms               GSM Microsoft variant (decoders: gsm_ms libgsm_ms) (encoders: libgsm_ms)

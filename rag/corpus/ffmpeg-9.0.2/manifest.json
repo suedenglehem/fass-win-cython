@@ -1,0 +1,73 @@
+{
+  "corpus_id": "ffmpeg-9.0.2",
+  "version_status": "live-site",
+  "source_kind": "manual",
+  "source": {
+    "type": "live-site",
+    "base_url": "https://ffmpeg.org",
+    "documentation_page": "https://ffmpeg.org/documentation.html",
+    "note": "live HTML from ffmpeg.org (user directive) \u2014 not a pinned release artifact",
+    "fetched_at": "2026-11-13T19:22:13Z"
+  },
+  "built_at": "2026-11-13T19:50:49Z",
+  "parser_version": "1.3",
+  "documents": [
+    {
+      "name": "ffmpeg-bitstream-filters.html",
+      "sha256": "3bd1f1d9b383a691d5b916d1ed3700c972c070db27d44334f7c84161618913c8",
+      "bytes": 79554
+    },
+    {
+      "name": "ffmpeg-codecs.html",
+      "sha256": "19716983c5b85fb88483fdf20fcb59b231f3523e5919eccda60aa7b00f5d305e",
+      "bytes": 410198
+    },
+    {
+      "name": "ffmpeg-devices.html",
+      "sha256": "dcfe26e93d50746c172fde0a74f48fedb36334db6e8966195a9a0d9f57938910",
+      "bytes": 117124
+    },
+    {
+      "name": "ffmpeg-filters.html",
+      "sha256": "ba789e8380f0fe5f30de1c57dbac09b1301f7eaadd585fee0d02ee2859c134e8",
+      "bytes": 1753011
+    },
+    {
+      "name": "ffmpeg-formats.html",
+      "sha256": "b071dcb355b83b31332a737caad958d64d09fab466a41a480c8ffc8121d764d4",
+      "bytes": 353869
+    },
+    {
+      "name": "ffmpeg-protocols.html",
+      "sha256": "548f338bcd93abf0a550095d50e8f22d26b8fe73797d65808b20d8168699fbd7",
+      "bytes": 140894
+    },
+    {
+      "name": "ffmpeg-resampler.html",
+      "sha256": "6a2b47e2d3cf7b81cc2d1afb52ab456188152408a4986b4b938d79a99ade44f0",
+      "bytes": 16925
+    },
+    {
+      "name": "ffmpeg-scaler.html",
+      "sha256": "9f731d81f3057e4de97205517b0ff9a90974441673ffa515466829634a38acc0",
+      "bytes": 16090
+    },
+    {
+      "name": "ffmpeg-utils.html",
+      "sha256": "b48461278b8b988681c0e54e4907bdd6371fec55f1fc93143eaedb3ddc766230",
+      "bytes": 58884
+    },
+    {
+      "name": "ffmpeg.html",
+      "sha256": "da545596656090fff27d3aa2deb3e7a9465cacdb74ccedf01a2202f8cadd2fe3",
+      "bytes": 226186
+    },
+    {
+      "name": "ffprobe.html",
+      "sha256": "8c1723ff8319440618100863aaf016e75d6cd306809fd85890097f32b41fefd3",
+      "bytes": 62189
+    }
+  ],
+  "total_chunks": 1898,
+  "index_generation": 1
+}

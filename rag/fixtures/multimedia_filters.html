@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><title>FFmpeg Filters</title></head>
+<body>
+<h1 class="chapter">FFmpeg Filters</h1>
+<div class="contents" id="SEC_Contents">
+<h2 class="contents-title">Table of Contents</h2>
+<div class="level-2">
+<ul class="toc-numbered-mark">
+<li><a href="#Multimedia-Filters">1 Multimedia Filters</a>
+<ul>
+<li><a href="#ebur128">1.1 ebur128</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<a name="Multimedia-Filters"></a>
+<h2 class="chapter">1 Multimedia Filters<span class="pull-right"><a href="#toc-1">...#...</a></span></h2>
+<p>Multimedia filters accept and produce both audio and video.</p>
+<a name="ebur128"></a>
+<h3 class="section">1.1 ebur128</h3>
+<p>Display EBU R128 loudness information.</p>
+<p>For example, to display the loudness:</p>
+<div class="example">
+<pre class="example-preformatted">ffmpeg -nostats -i input.mp3 -filter_complex ebur128 -f null -
+</pre></div>
+<dl class="table">
+<dt><samp class="option">peak</samp></dt>
+<dd><p>Measure mode: <var>sample</var>, <var>true</var> or <var>both</var>. Default is <var>sample</var>.</p></dd>
+</dl>
+</body></html>

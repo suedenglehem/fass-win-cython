@@ -1,0 +1,1 @@
+ DEAIL. pcm_alaw             PCM A-law / G.711 A-law

@@ -1,0 +1,1 @@
+ DEAI.S pcm_bluray           PCM signed 16|20|24-bit big-endian for Blu-ray media

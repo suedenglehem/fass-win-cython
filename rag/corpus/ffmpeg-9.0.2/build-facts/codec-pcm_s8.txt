@@ -1,0 +1,1 @@
+ DEAI.S pcm_s8               PCM signed 8-bit

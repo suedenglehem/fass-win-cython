@@ -1,0 +1,1 @@
+ DEAI.S pcm_s32le_planar     PCM signed 32-bit little-endian planar

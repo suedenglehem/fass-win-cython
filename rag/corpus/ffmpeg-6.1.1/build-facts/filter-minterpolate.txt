@@ -1,0 +1,47 @@
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+  built with gcc 13 (Ubuntu 13.2.0-23ubuntu3)
+  configuration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared
+  libavutil      58. 29.100 / 58. 29.100
+  libavcodec     60. 31.102 / 60. 31.102
+  libavformat    60. 16.100 / 60. 16.100
+  libavdevice    60.  3.100 / 60.  3.100
+  libavfilter     9. 12.100 /  9. 12.100
+  libswscale      7.  5.100 /  7.  5.100
+  libswresample   4. 12.100 /  4. 12.100
+  libpostproc    57.  3.100 / 57.  3.100
+Filter minterpolate
+  Frame rate conversion using Motion Interpolation.
+    Inputs:
+       #0: default (video)
+    Outputs:
+       #0: default (video)
+minterpolate AVOptions:
+   fps               <video_rate> ..FV....... output's frame rate (default "60")
+   mi_mode           <int>        ..FV....... motion interpolation mode (from 0 to 2) (default mci)
+     dup             0            ..FV....... duplicate frames
+     blend           1            ..FV....... blend frames
+     mci             2            ..FV....... motion compensated interpolation
+   mc_mode           <int>        ..FV....... motion compensation mode (from 0 to 1) (default obmc)
+     obmc            0            ..FV....... overlapped block motion compensation
+     aobmc           1            ..FV....... adaptive overlapped block motion compensation
+   me_mode           <int>        ..FV....... motion estimation mode (from 0 to 1) (default bilat)
+     bidir           0            ..FV....... bidirectional motion estimation
+     bilat           1            ..FV....... bilateral motion estimation
+   me                <int>        ..FV....... motion estimation method (from 1 to 9) (default epzs)
+     esa             1            ..FV....... exhaustive search
+     tss             2            ..FV....... three step search
+     tdls            3            ..FV....... two dimensional logarithmic search
+     ntss            4            ..FV....... new three step search
+     fss             5            ..FV....... four step search
+     ds              6            ..FV....... diamond search
+     hexbs           7            ..FV....... hexagon-based search
+     epzs            8            ..FV....... enhanced predictive zonal search
+     umh             9            ..FV....... uneven multi-hexagon search
+   mb_size           <int>        ..FV....... macroblock size (from 4 to 16) (default 16)
+   search_param      <int>        ..FV....... search parameter (from 4 to INT_MAX) (default 32)
+   vsbmc             <int>        ..FV....... variable-size block motion compensation (from 0 to 1) (default 0)
+   scd               <int>        ..FV....... scene change detection method (from 0 to 1) (default fdiff)
+     none            0            ..FV....... disable detection
+     fdiff           1            ..FV....... frame difference
+   scd_threshold     <double>     ..FV....... scene change threshold (from 0 to 100) (default 10)
+

@@ -1,0 +1,1 @@
+ DEVI.S targa                Truevision Targa image

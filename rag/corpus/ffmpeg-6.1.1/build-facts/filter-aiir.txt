@@ -1,0 +1,69 @@
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+  built with gcc 13 (Ubuntu 13.2.0-23ubuntu3)
+  configuration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared
+  libavutil      58. 29.100 / 58. 29.100
+  libavcodec     60. 31.102 / 60. 31.102
+  libavformat    60. 16.100 / 60. 16.100
+  libavdevice    60.  3.100 / 60.  3.100
+  libavfilter     9. 12.100 /  9. 12.100
+  libswscale      7.  5.100 /  7.  5.100
+  libswresample   4. 12.100 /  4. 12.100
+  libpostproc    57.  3.100 / 57.  3.100
+Filter aiir
+  Apply Infinite Impulse Response filter with supplied coefficients.
+    slice threading supported
+    Inputs:
+       #0: default (audio)
+    Outputs:
+        dynamic (depending on the options)
+aiir AVOptions:
+   zeros             <string>     ..F.A...... set B/numerator/zeros/reflection coefficients (default "1+0i 1-0i")
+   z                 <string>     ..F.A...... set B/numerator/zeros/reflection coefficients (default "1+0i 1-0i")
+   poles             <string>     ..F.A...... set A/denominator/poles/ladder coefficients (default "1+0i 1-0i")
+   p                 <string>     ..F.A...... set A/denominator/poles/ladder coefficients (default "1+0i 1-0i")
+   gains             <string>     ..F.A...... set channels gains (default "1|1")
+   k                 <string>     ..F.A...... set channels gains (default "1|1")
+   dry               <double>     ..F.A...... set dry gain (from 0 to 1) (default 1)
+   wet               <double>     ..F.A...... set wet gain (from 0 to 1) (default 1)
+   format            <int>        ..F.A...... set coefficients format (from -2 to 4) (default zp)
+     ll              -2           ..F.A...... lattice-ladder function
+     sf              -1           ..F.A...... analog transfer function
+     tf              0            ..F.A...... digital transfer function
+     zp              1            ..F.A...... Z-plane zeros/poles
+     pr              2            ..F.A...... Z-plane zeros/poles (polar radians)
+     pd              3            ..F.A...... Z-plane zeros/poles (polar degrees)
+     sp              4            ..F.A...... S-plane zeros/poles
+   f                 <int>        ..F.A...... set coefficients format (from -2 to 4) (default zp)
+     ll              -2           ..F.A...... lattice-ladder function
+     sf              -1           ..F.A...... analog transfer function
+     tf              0            ..F.A...... digital transfer function
+     zp              1            ..F.A...... Z-plane zeros/poles
+     pr              2            ..F.A...... Z-plane zeros/poles (polar radians)
+     pd              3            ..F.A...... Z-plane zeros/poles (polar degrees)
+     sp              4            ..F.A...... S-plane zeros/poles
+   process           <int>        ..F.A...... set kind of processing (from 0 to 2) (default s)
+     d               0            ..F.A...... direct
+     s               1            ..F.A...... serial
+     p               2            ..F.A...... parallel
+   r                 <int>        ..F.A...... set kind of processing (from 0 to 2) (default s)
+     d               0            ..F.A...... direct
+     s               1            ..F.A...... serial
+     p               2            ..F.A...... parallel
+   precision         <int>        ..F.A...... set filtering precision (from 0 to 3) (default dbl)
+     dbl             0            ..F.A...... double-precision floating-point
+     flt             1            ..F.A...... single-precision floating-point
+     i32             2            ..F.A...... 32-bit integers
+     i16             3            ..F.A...... 16-bit integers
+   e                 <int>        ..F.A...... set precision (from 0 to 3) (default dbl)
+     dbl             0            ..F.A...... double-precision floating-point
+     flt             1            ..F.A...... single-precision floating-point
+     i32             2            ..F.A...... 32-bit integers
+     i16             3            ..F.A...... 16-bit integers
+   normalize         <boolean>    ..F.A...... normalize coefficients (default true)
+   n                 <boolean>    ..F.A...... normalize coefficients (default true)
+   mix               <double>     ..F.A...... set mix (from 0 to 1) (default 1)
+   response          <boolean>    ..FV....... show IR frequency response (default false)
+   channel           <int>        ..FV....... set IR channel to display frequency response (from 0 to 1024) (default 0)
+   size              <image_size> ..FV....... set video size (default "hd720")
+   rate              <video_rate> ..FV....... set video rate (default "25")
+

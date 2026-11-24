@@ -1,0 +1,1 @@
+ DES... subrip               SubRip subtitle (decoders: srt subrip) (encoders: srt subrip)

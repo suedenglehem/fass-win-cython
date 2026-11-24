@@ -1,0 +1,45 @@
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+  built with gcc 13 (Ubuntu 13.2.0-23ubuntu3)
+  configuration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared
+  libavutil      58. 29.100 / 58. 29.100
+  libavcodec     60. 31.102 / 60. 31.102
+  libavformat    60. 16.100 / 60. 16.100
+  libavdevice    60.  3.100 / 60.  3.100
+  libavfilter     9. 12.100 /  9. 12.100
+  libswscale      7.  5.100 /  7.  5.100
+  libswresample   4. 12.100 /  4. 12.100
+  libpostproc    57.  3.100 / 57.  3.100
+Filter silenceremove
+  Remove silence.
+    Inputs:
+       #0: default (audio)
+    Outputs:
+       #0: default (audio)
+silenceremove AVOptions:
+   start_periods     <int>        ..F.A...... set periods of silence parts to skip from start (from 0 to 9000) (default 0)
+   start_duration    <duration>   ..F.A...... set start duration of non-silence part (default 0)
+   start_threshold   <double>     ..F.A....T. set threshold for start silence detection (from 0 to DBL_MAX) (default 0)
+   start_silence     <duration>   ..F.A...... set start duration of silence part to keep (default 0)
+   start_mode        <int>        ..F.A....T. set which channel will trigger trimming from start (from 0 to 1) (default any)
+     any             0            ..F.A....T.
+     all             1            ..F.A....T.
+   stop_periods      <int>        ..F.A...... set periods of silence parts to skip from end (from -9000 to 9000) (default 0)
+   stop_duration     <duration>   ..F.A...... set stop duration of silence part (default 0)
+   stop_threshold    <double>     ..F.A....T. set threshold for stop silence detection (from 0 to DBL_MAX) (default 0)
+   stop_silence      <duration>   ..F.A...... set stop duration of silence part to keep (default 0)
+   stop_mode         <int>        ..F.A....T. set which channel will trigger trimming from end (from 0 to 1) (default all)
+     any             0            ..F.A....T.
+     all             1            ..F.A....T.
+   detection         <int>        ..F.A...... set how silence is detected (from 0 to 5) (default rms)
+     avg             0            ..F.A...... use mean absolute values of samples
+     rms             1            ..F.A...... use root mean squared values of samples
+     peak            2            ..F.A...... use max absolute values of samples
+     median          3            ..F.A...... use median of absolute values of samples
+     ptp             4            ..F.A...... use absolute of max peak to min peak difference
+     dev             5            ..F.A...... use standard deviation from values of samples
+   window            <duration>   ..F.A...... set duration of window for silence detection (default 0.02)
+   timestamp         <int>        ..F.A...... set how every output frame timestamp is processed (from 0 to 1) (default write)
+     write           0            ..F.A...... full timestamps rewrite, keep only the start time
+     copy            1            ..F.A...... non-dropped frames are left with same timestamp
+
+This filter has support for timeline through the 'enable' option.

@@ -1,0 +1,146 @@
+ffmpeg version N-129186-g47f7313e6a-fdk-cuda75-120 Copyright (c) 2000-2026 the FFmpeg developers
+  built with gcc 16.2.0 (Rev7, Built by MSYS2 project)
+  configuration: --prefix=/h/vscode/ffmpeg/out --pkg-config-flags=--static --extra-cflags='-DLIBTWOLAME_STATIC -DCHROMAPRINT_API_EXPORTS -DCURL_STATICLIB -DNGHTTP2_STATICLIB -DLIBSSH_STATIC -DLIBSSH2_STATIC -DPSL_STATIC -DIDN2_STATIC -DCAIRO_WIN32_STATIC_BUILD -DOPJ_STATIC -DXML_STATIC -DLIBXML_STATIC -DGLIB_STATIC_COMPILATION -DGI_STATIC_COMPILATION -DGIO_STATIC_COMPILATION -DGMODULE_STATIC_COMPILATION -DGOBJECT_STATIC_COMPILATION -DFRIBIDI_LIB_STATIC -DAL_LIBTYPE_STATIC -DMODPLUG_STATIC -DKHRONOS_STATIC -DLZMA_API_STATIC -DFFI_STATIC_BUILD -DAMQP_STATIC -DZMQ_STATIC -I"C:/cuda128/include"' --extra-ldflags='-static -L"C:/cuda128/lib" -L"C:/cuda128/lib/x64"' --extra-libs='-lwinmm -lstdc++ -lpng16 -lz -liconv -lharfbuzz -lmpg123 -lshlwapi -lgomp -lcrypto -lssl -lws2_32 -lbcrypt -lcrypt32 -ladvapi32 -liphlpapi -lole32 -lavrt -luuid -luser32 -lhwy_imp -lhwy' --enable-gpl --enable-version3 --enable-nonfree --disable-debug --disable-w32threads --enable-pthreads --enable-libfdk-aac --enable-libfdk-xhe-aac --enable-cairo --enable-fontconfig --enable-iconv --enable-gnutls --enable-lcms2 --enable-libxml2 --enable-gmp --enable-bzlib --enable-lzma --enable-libsnappy --enable-zlib --enable-libcurl --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-libbluray --enable-libcaca --enable-libdvdnav --enable-libdvdread --enable-sdl2 --enable-vapoursynth --enable-libaribb24 --enable-libaribcaption --enable-libdav1d --enable-libdavs2 --enable-liblcevc-dec --enable-libopenjpeg --enable-libquirc --enable-libuavs3d --enable-libxevd --enable-libzvbi --enable-libastcenc --enable-liboapv --enable-libqrencode --enable-librav1e --enable-libsvtav1 --enable-libvvenc --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxavs2 --enable-libxeve --enable-libxvid --enable-libaom --enable-libjxl --enable-libsvtjpegxs --enable-libvpx --enable-mediafoundation --enable-libass --enable-frei0r --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-liblensfun --enable-libopencolorio --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-libvpl --enable-nvdec --enable-nvenc --enable-vaapi --enable-vulkan --enable-libplacebo --enable-opencl --enable-libcdio --enable-openal --enable-libgme --enable-libmodplug --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libshine --enable-libtheora --enable-libtwolame --enable-libvo-amrwbenc --enable-libcodec2 --enable-libilbc --enable-libgsm --enable-liblc3 --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-ladspa --enable-libbs2b --enable-libflite --enable-libmysofa --enable-librubberband --enable-libsoxr --enable-chromaprint --enable-whisper --enable-libnpp --nvcc='C:/cuda128/bin/nvcc.exe' --nvccflags='-gencode arch=compute_75,code=sm_75 -gencode arch=compute_89,code=sm_89 -gencode arch=compute_120,code=sm_120 -gencode arch=compute_120,code=compute_120 -O2' --extra-version=fdk-cuda75-120 --disable-liboapv --disable-libastcenc --disable-libdavs2 --disable-liblensfun --disable-liblcevc-dec --disable-libquirc --disable-libsvtjpegxs --disable-libuavs3d --disable-libxavs2 --disable-whisper --disable-libcodec2 --disable-libilbc --disable-libqrencode --disable-libxevd --disable-libxeve --disable-vulkan --disable-opencl --disable-libplacebo --disable-libopencolorio
+  libavutil      61. 21.100 / 61. 21.100
+  libavcodec     63. 28.100 / 63. 28.100
+  libavformat    63. 21.100 / 63. 21.100
+  libavdevice    63.  6.100 / 63.  6.100
+  libavfilter    12. 12.100 / 12. 12.100
+  libswscale     10.  6.100 / 10.  6.100
+  libswresample   7.  7.100 /  7.  7.100
+Encoder av1_amf [AMD AMF AV1 encoder]:
+    General capabilities: dr1 delay hardware 
+    Threading capabilities: none
+    Supported hardware devices: d3d11va d3d11va dxva2 dxva2 amf amf 
+    Supported pixel formats: nv12 yuv420p d3d11 dxva2_vld p010le amf bgr0 rgb0 bgra argb rgba x2bgr10le rgbaf16le
+av1_amf AVOptions:
+  -usage             <int>        E..V....... Set the encoding usage (from -1 to 5) (default -1)
+     transcoding     0            E..V....... Generic Transcoding
+     ultralowlatency 2            E..V....... ultra low latency transcoding
+     lowlatency      1            E..V....... Low latency usecase
+     webcam          3            E..V....... Webcam
+     high_quality    4            E..V....... high quality transcoding
+     lowlatency_high_quality 5            E..V....... low latency yet high quality transcoding
+  -bitdepth          <int>        E..V....... Set color bit deph (from 0 to 10) (default 0)
+     8               8            E..V....... 8 bit
+     10              10           E..V....... 10 bit
+  -profile           <int>        E..V....... Set the profile (from -1 to 1) (default -1)
+     main            1            E..V....... 
+  -level             <int>        E..V....... Set the encoding level (default auto) (from -1 to 23) (default auto)
+     auto            -1           E..V....... 
+     2.0             0            E..V....... 
+     2.1             1            E..V....... 
+     2.2             2            E..V....... 
+     2.3             3            E..V....... 
+     3.0             4            E..V....... 
+     3.1             5            E..V....... 
+     3.2             6            E..V....... 
+     3.3             7            E..V....... 
+     4.0             8            E..V....... 
+     4.1             9            E..V....... 
+     4.2             10           E..V....... 
+     4.3             11           E..V....... 
+     5.0             12           E..V....... 
+     5.1             13           E..V....... 
+     5.2             14           E..V....... 
+     5.3             15           E..V....... 
+     6.0             16           E..V....... 
+     6.1             17           E..V....... 
+     6.2             18           E..V....... 
+     6.3             19           E..V....... 
+     7.0             20           E..V....... 
+     7.1             21           E..V....... 
+     7.2             22           E..V....... 
+     7.3             23           E..V....... 
+  -quality           <int>        E..V....... Set the encoding quality preset (from -1 to 100) (default -1)
+     high_quality    0            E..V....... 
+     quality         30           E..V....... 
+     balanced        70           E..V....... 
+     speed           100          E..V....... 
+  -preset            <int>        E..V....... Set the encoding quality preset (from -1 to 100) (default -1)
+     high_quality    0            E..V....... 
+     quality         30           E..V....... 
+     balanced        70           E..V....... 
+     speed           100          E..V....... 
+  -latency           <int>        E..V....... Set the encoding latency mode (from -1 to 3) (default -1)
+     none            0            E..V....... No encoding latency requirement.
+     power_saving_real_time 1            E..V....... Try the best to finish encoding a frame within 1/framerate sec.
+     real_time       2            E..V....... Try the best to finish encoding a frame within 1/(2 x framerate) sec.
+     lowest_latency  3            E..V....... Encoding as fast as possible. This mode causes highest power consumption
+  -rc                <int>        E..V....... Set the rate control mode (from -1 to 6) (default -1)
+     cqp             0            E..V....... Constant Quantization Parameter
+     vbr_latency     1            E..V....... Latency Constrained Variable Bitrate
+     vbr_peak        2            E..V....... Peak Constrained Variable Bitrate
+     cbr             3            E..V....... Constant Bitrate
+     qvbr            4            E..V....... Quality Variable Bitrate
+     hqvbr           5            E..V....... High Quality Variable Bitrate
+     hqcbr           6            E..V....... High Quality Constant Bitrate
+  -qvbr_quality_level <int>        E..V....... Sets the QVBR quality level (from -1 to 51) (default -1)
+  -header_insertion_mode <int>        E..V....... Set header insertion mode (from -1 to 2) (default -1)
+     none            0            E..V....... 
+     gop             1            E..V....... 
+     frame           2            E..V....... 
+  -async_depth       <int>        E..V....... Set maximum encoding parallelism. Higher values increase output latency. (from 1 to INT_MAX) (default 16)
+  -preencode         <boolean>    E..V....... Enable preencode (default auto)
+  -enforce_hrd       <boolean>    E..V....... Enforce HRD (default auto)
+  -filler_data       <boolean>    E..V....... Filler Data Enable (default auto)
+  -max_b_frames      <int>        E..V....... Maximum number of consecutive B Pictures (from -1 to 3) (default -1)
+  -bf                <int>        E..V....... B Picture Pattern (from -1 to 3) (default -1)
+  -high_motion_quality_boost_enable <boolean>    E..V....... Enable High motion quality boost mode (default auto)
+  -min_qp_i          <int>        E..V....... min quantization parameter for I-frame (from -1 to 255) (default -1)
+  -max_qp_i          <int>        E..V....... max quantization parameter for I-frame (from -1 to 255) (default -1)
+  -min_qp_p          <int>        E..V....... min quantization parameter for P-frame (from -1 to 255) (default -1)
+  -max_qp_p          <int>        E..V....... max quantization parameter for P-frame (from -1 to 255) (default -1)
+  -min_qp_b          <int>        E..V....... min quantization parameter for B-frame (from -1 to 255) (default -1)
+  -max_qp_b          <int>        E..V....... max quantization parameter for B-frame (from -1 to 255) (default -1)
+  -qp_p              <int>        E..V....... quantization parameter for P-frame (from -1 to 255) (default -1)
+  -qp_i              <int>        E..V....... quantization parameter for I-frame (from -1 to 255) (default -1)
+  -qp_b              <int>        E..V....... quantization parameter for B-frame (from -1 to 255) (default -1)
+  -skip_frame        <boolean>    E..V....... Rate Control Based Frame Skip (default auto)
+  -aq_mode           <int>        E..V....... adaptive quantization mode (from -1 to 1) (default -1)
+     none            0            E..V....... no adaptive quantization
+     caq             1            E..V....... context adaptive quantization
+  -forced_idr        <boolean>    E..V....... Force I frames to be IDR frames (default false)
+  -qp_stats          <boolean>    E..V....... Report average QP per frame as packet side data (reduces throughput) (default false)
+  -align             <int>        E..V....... alignment mode (from 1 to 3) (default none)
+     64x16           1            E..V....... 
+     1080p           2            E..V....... 
+     none            3            E..V....... 
+  -smart_access_video <boolean>    E..V....... Enable Smart Access Video to enhance  performance by utilizing both APU and dGPU memory access (default auto)
+  -preanalysis       <boolean>    E..V....... Enable preanalysis (default auto)
+  -pa_activity_type  <int>        E..V....... Set the type of activity analysis (from -1 to 1) (default -1)
+     y               0            E..V....... activity y
+     yuv             1            E..V....... activity yuv
+  -pa_scene_change_detection_enable <boolean>    E..V....... Enable scene change detection (default auto)
+  -pa_scene_change_detection_sensitivity <int>        E..V....... Set the sensitivity of scene change detection (from -1 to 2) (default -1)
+     low             0            E..V....... low scene change detection sensitivity
+     medium          1            E..V....... medium scene change detection sensitivity
+     high            2            E..V....... high scene change detection sensitivity
+  -pa_static_scene_detection_enable <boolean>    E..V....... Enable static scene detection (default auto)
+  -pa_static_scene_detection_sensitivity <int>        E..V....... Set the sensitivity of static scene detection (from -1 to 2) (default -1)
+     low             0            E..V....... low static scene detection sensitivity
+     medium          1            E..V....... medium static scene detection sensitivity
+     high            2            E..V....... high static scene detection sensitivity
+  -pa_initial_qp_after_scene_change <int>        E..V....... The QP value that is used immediately after a scene change (from -1 to 51) (default -1)
+  -pa_max_qp_before_force_skip <int>        E..V....... The QP threshold to allow a skip frame (from -1 to 51) (default -1)
+  -pa_caq_strength   <int>        E..V....... Content Adaptive Quantization strength (from -1 to 2) (default -1)
+     low             0            E..V....... low Content Adaptive Quantization strength
+     medium          1            E..V....... medium Content Adaptive Quantization strength
+     high            2            E..V....... high Content Adaptive Quantization strength
+  -pa_frame_sad_enable <boolean>    E..V....... Enable Frame SAD algorithm (default auto)
+  -pa_ltr_enable     <boolean>    E..V....... Enable long term reference frame management (default auto)
+  -pa_lookahead_buffer_depth <int>        E..V....... Sets the PA lookahead buffer size (from -1 to INT_MAX) (default -1)
+  -pa_paq_mode       <int>        E..V....... Sets the perceptual adaptive quantization mode (from -1 to 1) (default -1)
+     none            0            E..V....... no perceptual adaptive quantization
+     caq             1            E..V....... caq perceptual adaptive quantization
+  -pa_taq_mode       <int>        E..V....... Sets the temporal adaptive quantization mode (from -1 to 2) (default -1)
+     none            0            E..V....... no temporal adaptive quantization
+     1               1            E..V....... temporal adaptive quantization mode 1
+     2               2            E..V....... temporal adaptive quantization mode 2
+  -pa_high_motion_quality_boost_mode <int>        E..V....... Sets the PA high motion quality boost mode (from -1 to 1) (default -1)
+     none            0            E..V....... no high motion quality boost
+     auto            1            E..V....... auto high motion quality boost
+  -pa_adaptive_mini_gop <boolean>    E..V....... Enable Adaptive B-frame (default auto)
+
+
+Exiting with exit code 0

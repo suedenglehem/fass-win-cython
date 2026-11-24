@@ -1,0 +1,1 @@
+ DEAIL. dsd_msbf             DSD (Direct Stream Digital), most significant bit first

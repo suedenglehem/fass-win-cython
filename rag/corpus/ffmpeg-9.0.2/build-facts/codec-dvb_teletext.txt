@@ -1,0 +1,1 @@
+ D.S... dvb_teletext         DVB teletext (decoders: libzvbi_teletextdec)

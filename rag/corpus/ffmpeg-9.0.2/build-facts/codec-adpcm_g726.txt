@@ -1,0 +1,1 @@
+ DEAIL. adpcm_g726           G.726 ADPCM (decoders: g726) (encoders: g726)

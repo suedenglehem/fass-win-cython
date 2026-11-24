@@ -1,0 +1,1 @@
+ D.AIL. dsd_lsbf             DSD (Direct Stream Digital), least significant bit first

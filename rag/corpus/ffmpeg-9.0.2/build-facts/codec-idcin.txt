@@ -1,0 +1,1 @@
+ D.V.L. idcin                id Quake II CIN video (decoders: idcinvideo)

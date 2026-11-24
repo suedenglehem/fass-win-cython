@@ -1,0 +1,63 @@
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+  built with gcc 13 (Ubuntu 13.2.0-23ubuntu3)
+  configuration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared
+  libavutil      58. 29.100 / 58. 29.100
+  libavcodec     60. 31.102 / 60. 31.102
+  libavformat    60. 16.100 / 60. 16.100
+  libavdevice    60.  3.100 / 60.  3.100
+  libavfilter     9. 12.100 /  9. 12.100
+  libswscale      7.  5.100 /  7.  5.100
+  libswresample   4. 12.100 /  4. 12.100
+  libpostproc    57.  3.100 / 57.  3.100
+Filter showcwt
+  Convert input audio to a CWT (Continuous Wavelet Transform) spectrum video output.
+    slice threading supported
+    Inputs:
+       #0: default (audio)
+    Outputs:
+       #0: default (video)
+showcwt AVOptions:
+   size              <image_size> ..FV....... set video size (default "640x512")
+   s                 <image_size> ..FV....... set video size (default "640x512")
+   rate              <string>     ..FV....... set video rate (default "25")
+   r                 <string>     ..FV....... set video rate (default "25")
+   scale             <int>        ..FV....... set frequency scale (from 0 to 7) (default linear)
+     linear          0            ..FV....... linear
+     log             1            ..FV....... logarithmic
+     bark            2            ..FV....... bark
+     mel             3            ..FV....... mel
+     erbs            4            ..FV....... erbs
+     sqrt            5            ..FV....... sqrt
+     cbrt            6            ..FV....... cbrt
+     qdrt            7            ..FV....... qdrt
+   iscale            <int>        ..FV....... set intensity scale (from 0 to 4) (default log)
+     linear          1            ..FV....... linear
+     log             0            ..FV....... logarithmic
+     sqrt            2            ..FV....... sqrt
+     cbrt            3            ..FV....... cbrt
+     qdrt            4            ..FV....... qdrt
+   min               <float>      ..FV....... set minimum frequency (from 1 to 192000) (default 20)
+   max               <float>      ..FV....... set maximum frequency (from 1 to 192000) (default 20000)
+   imin              <float>      ..FV....... set minimum intensity (from 0 to 1) (default 0)
+   imax              <float>      ..FV....... set maximum intensity (from 0 to 1) (default 1)
+   logb              <float>      ..FV....... set logarithmic basis (from 0 to 1) (default 0.0001)
+   deviation         <float>      ..FV....... set frequency deviation (from 0 to 100) (default 1)
+   pps               <int>        ..FV....... set pixels per second (from 1 to 1024) (default 64)
+   mode              <int>        ..FV....... set output mode (from 0 to 4) (default magnitude)
+     magnitude       0            ..FV....... magnitude
+     phase           1            ..FV....... phase
+     magphase        2            ..FV....... magnitude+phase
+     channel         3            ..FV....... color per channel
+     stereo          4            ..FV....... stereo difference
+   slide             <int>        ..FV....... set slide mode (from 0 to 2) (default replace)
+     replace         0            ..FV....... replace
+     scroll          1            ..FV....... scroll
+     frame           2            ..FV....... frame
+   direction         <int>        ..FV....... set direction mode (from 0 to 3) (default lr)
+     lr              0            ..FV....... left to right
+     rl              1            ..FV....... right to left
+     ud              2            ..FV....... up to down
+     du              3            ..FV....... down to up
+   bar               <float>      ..FV....... set bar ratio (from 0 to 1) (default 0)
+   rotation          <float>      ..FV....... set color rotation (from -1 to 1) (default 0)
+

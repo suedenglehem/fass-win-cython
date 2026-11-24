@@ -1,0 +1,1 @@
+ D.AI.S pcm_lxf              PCM signed 20-bit little-endian planar

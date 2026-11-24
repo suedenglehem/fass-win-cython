@@ -1,0 +1,1 @@
+ DEV.LS h264                 H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 (decoders: h264 h264_qsv h264_amf h264_cuvid) (encoders: libx264 libx264rgb h264_amf h264_d3d12va h264_mf h264_nvenc h264_qsv h264_vaapi)

@@ -1,0 +1,1 @@
+ DEV..S apng                 APNG (Animated Portable Network Graphics) image

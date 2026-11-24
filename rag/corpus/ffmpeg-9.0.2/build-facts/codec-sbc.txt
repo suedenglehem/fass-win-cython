@@ -1,0 +1,1 @@
+ DEAIL. sbc                  SBC (low-complexity subband codec)

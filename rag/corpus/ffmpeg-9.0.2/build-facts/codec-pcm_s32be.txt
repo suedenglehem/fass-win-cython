@@ -1,0 +1,1 @@
+ DEAI.S pcm_s32be            PCM signed 32-bit big-endian

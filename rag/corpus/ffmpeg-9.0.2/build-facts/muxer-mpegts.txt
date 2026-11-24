@@ -1,0 +1,52 @@
+ffmpeg version N-129186-g47f7313e6a-fdk-cuda75-120 Copyright (c) 2000-2026 the FFmpeg developers
+  built with gcc 16.2.0 (Rev7, Built by MSYS2 project)
+  configuration: --prefix=/h/vscode/ffmpeg/out --pkg-config-flags=--static --extra-cflags='-DLIBTWOLAME_STATIC -DCHROMAPRINT_API_EXPORTS -DCURL_STATICLIB -DNGHTTP2_STATICLIB -DLIBSSH_STATIC -DLIBSSH2_STATIC -DPSL_STATIC -DIDN2_STATIC -DCAIRO_WIN32_STATIC_BUILD -DOPJ_STATIC -DXML_STATIC -DLIBXML_STATIC -DGLIB_STATIC_COMPILATION -DGI_STATIC_COMPILATION -DGIO_STATIC_COMPILATION -DGMODULE_STATIC_COMPILATION -DGOBJECT_STATIC_COMPILATION -DFRIBIDI_LIB_STATIC -DAL_LIBTYPE_STATIC -DMODPLUG_STATIC -DKHRONOS_STATIC -DLZMA_API_STATIC -DFFI_STATIC_BUILD -DAMQP_STATIC -DZMQ_STATIC -I"C:/cuda128/include"' --extra-ldflags='-static -L"C:/cuda128/lib" -L"C:/cuda128/lib/x64"' --extra-libs='-lwinmm -lstdc++ -lpng16 -lz -liconv -lharfbuzz -lmpg123 -lshlwapi -lgomp -lcrypto -lssl -lws2_32 -lbcrypt -lcrypt32 -ladvapi32 -liphlpapi -lole32 -lavrt -luuid -luser32 -lhwy_imp -lhwy' --enable-gpl --enable-version3 --enable-nonfree --disable-debug --disable-w32threads --enable-pthreads --enable-libfdk-aac --enable-libfdk-xhe-aac --enable-cairo --enable-fontconfig --enable-iconv --enable-gnutls --enable-lcms2 --enable-libxml2 --enable-gmp --enable-bzlib --enable-lzma --enable-libsnappy --enable-zlib --enable-libcurl --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-libbluray --enable-libcaca --enable-libdvdnav --enable-libdvdread --enable-sdl2 --enable-vapoursynth --enable-libaribb24 --enable-libaribcaption --enable-libdav1d --enable-libdavs2 --enable-liblcevc-dec --enable-libopenjpeg --enable-libquirc --enable-libuavs3d --enable-libxevd --enable-libzvbi --enable-libastcenc --enable-liboapv --enable-libqrencode --enable-librav1e --enable-libsvtav1 --enable-libvvenc --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxavs2 --enable-libxeve --enable-libxvid --enable-libaom --enable-libjxl --enable-libsvtjpegxs --enable-libvpx --enable-mediafoundation --enable-libass --enable-frei0r --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-liblensfun --enable-libopencolorio --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-libvpl --enable-nvdec --enable-nvenc --enable-vaapi --enable-vulkan --enable-libplacebo --enable-opencl --enable-libcdio --enable-openal --enable-libgme --enable-libmodplug --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libshine --enable-libtheora --enable-libtwolame --enable-libvo-amrwbenc --enable-libcodec2 --enable-libilbc --enable-libgsm --enable-liblc3 --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-ladspa --enable-libbs2b --enable-libflite --enable-libmysofa --enable-librubberband --enable-libsoxr --enable-chromaprint --enable-whisper --enable-libnpp --nvcc='C:/cuda128/bin/nvcc.exe' --nvccflags='-gencode arch=compute_75,code=sm_75 -gencode arch=compute_89,code=sm_89 -gencode arch=compute_120,code=sm_120 -gencode arch=compute_120,code=compute_120 -O2' --extra-version=fdk-cuda75-120 --disable-liboapv --disable-libastcenc --disable-libdavs2 --disable-liblensfun --disable-liblcevc-dec --disable-libquirc --disable-libsvtjpegxs --disable-libuavs3d --disable-libxavs2 --disable-whisper --disable-libcodec2 --disable-libilbc --disable-libqrencode --disable-libxevd --disable-libxeve --disable-vulkan --disable-opencl --disable-libplacebo --disable-libopencolorio
+  libavutil      61. 21.100 / 61. 21.100
+  libavcodec     63. 28.100 / 63. 28.100
+  libavformat    63. 21.100 / 63. 21.100
+  libavdevice    63.  6.100 / 63.  6.100
+  libavfilter    12. 12.100 / 12. 12.100
+  libswscale     10.  6.100 / 10.  6.100
+  libswresample   7.  7.100 /  7.  7.100
+Muxer mpegts [MPEG-TS (MPEG-2 Transport Stream)]:
+    Common extensions: ts,m2t,m2ts,mts.
+    Mime type: video/MP2T.
+    Default video codec: mpeg2video.
+    Default audio codec: mp2.
+MPEGTS muxer AVOptions:
+  -mpegts_transport_stream_id <int>        E.......... Set transport_stream_id field. (from 1 to 65535) (default 1)
+  -mpegts_original_network_id <int>        E.......... Set original_network_id field. (from 1 to 65535) (default 65281)
+  -mpegts_service_id <int>        E.......... Set service_id field. (from 1 to 65535) (default 1)
+  -mpegts_service_type <int>        E.......... Set service_type field. (from 1 to 255) (default digital_tv)
+     digital_tv      1            E.......... Digital Television.
+     digital_radio   2            E.......... Digital Radio.
+     teletext        3            E.......... Teletext.
+     advanced_codec_digital_radio 10           E.......... Advanced Codec Digital Radio.
+     mpeg2_digital_hdtv 17           E.......... MPEG2 Digital HDTV.
+     advanced_codec_digital_sdtv 22           E.......... Advanced Codec Digital SDTV.
+     advanced_codec_digital_hdtv 25           E.......... Advanced Codec Digital HDTV.
+     hevc_digital_hdtv 31           E.......... HEVC Digital Television Service.
+  -mpegts_pmt_start_pid <int>        E.......... Set the first pid of the PMT. (from 32 to 8186) (default 4096)
+  -mpegts_start_pid  <int>        E.......... Set the first pid. (from 32 to 8186) (default 256)
+  -mpegts_m2ts_mode  <boolean>    E.......... Enable m2ts mode. (default auto)
+  -muxrate           <int>        E.......... (from 0 to INT_MAX) (default 1)
+  -pes_payload_size  <int>        E.......... Minimum PES packet payload in bytes (from 0 to INT_MAX) (default 2930)
+  -mpegts_flags      <flags>      E.......... MPEG-TS muxing flags (default 0)
+     resend_headers               E.......... Reemit PAT/PMT before writing the next packet
+     latm                         E.......... Use LATM packetization for AAC
+     pat_pmt_at_frames              E.......... Reemit PAT and PMT at each video frame
+     system_b                     E.......... Conform to System B (DVB) instead of System A (ATSC)
+     initial_discontinuity              E.......... Mark initial packets as discontinuous
+     nit                          E.......... Enable NIT transmission
+     omit_rai                     E.......... Disable writing of random access indicator
+  -mpegts_copyts     <boolean>    E.......... don't offset dts/pts (default auto)
+  -tables_version    <int>        E.......... set PAT, PMT, SDT and NIT version (from 0 to 31) (default 0)
+  -omit_video_pes_length <boolean>    E.......... Omit the PES packet length for video packets (default true)
+  -pcr_period        <int>        E.......... PCR retransmission time in milliseconds (from -1 to INT_MAX) (default -1)
+  -mpegts_pcr_pid    <int>        E.......... Set a separate PCR PID (-1 means PCR on video PID) (from -1 to 8186) (default -1)
+  -pat_period        <duration>   E.......... PAT/PMT retransmission time limit in seconds (default 0.1)
+  -sdt_period        <duration>   E.......... SDT retransmission time limit in seconds (default 0.5)
+  -nit_period        <duration>   E.......... NIT retransmission time limit in seconds (default 0.5)
+
+
+Exiting with exit code 0

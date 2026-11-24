@@ -1,0 +1,1 @@
+ DEAI.S pcm_u16le            PCM unsigned 16-bit little-endian

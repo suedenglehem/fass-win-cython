@@ -1,0 +1,1 @@
+ DEAIL. pcm_mulaw            PCM mu-law / G.711 mu-law

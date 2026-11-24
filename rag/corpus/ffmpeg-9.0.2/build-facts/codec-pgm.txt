@@ -1,0 +1,1 @@
+ DEVI.S pgm                  PGM (Portable GrayMap) image

@@ -1,0 +1,52 @@
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+  built with gcc 13 (Ubuntu 13.2.0-23ubuntu3)
+  configuration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared
+  libavutil      58. 29.100 / 58. 29.100
+  libavcodec     60. 31.102 / 60. 31.102
+  libavformat    60. 16.100 / 60. 16.100
+  libavdevice    60.  3.100 / 60.  3.100
+  libavfilter     9. 12.100 /  9. 12.100
+  libswscale      7.  5.100 /  7.  5.100
+  libswresample   4. 12.100 /  4. 12.100
+  libpostproc    57.  3.100 / 57.  3.100
+Filter fieldmatch
+  Field matching for inverse telecine.
+    Inputs:
+        dynamic (depending on the options)
+    Outputs:
+       #0: default (video)
+fieldmatch AVOptions:
+   order             <int>        ..FV....... specify the assumed field order (from -1 to 1) (default auto)
+     auto            -1           ..FV....... auto detect parity
+     bff             0            ..FV....... assume bottom field first
+     tff             1            ..FV....... assume top field first
+   mode              <int>        ..FV....... set the matching mode or strategy to use (from 0 to 5) (default pc_n)
+     pc              0            ..FV....... 2-way match (p/c)
+     pc_n            1            ..FV....... 2-way match + 3rd match on combed (p/c + u)
+     pc_u            2            ..FV....... 2-way match + 3rd match (same order) on combed (p/c + u)
+     pc_n_ub         3            ..FV....... 2-way match + 3rd match on combed + 4th/5th matches if still combed (p/c + u + u/b)
+     pcn             4            ..FV....... 3-way match (p/c/n)
+     pcn_ub          5            ..FV....... 3-way match + 4th/5th matches on combed (p/c/n + u/b)
+   ppsrc             <boolean>    ..FV....... mark main input as a pre-processed input and activate clean source input stream (default false)
+   field             <int>        ..FV....... set the field to match from (from -1 to 1) (default auto)
+     auto            -1           ..FV....... automatic (same value as 'order')
+     bottom          0            ..FV....... bottom field
+     top             1            ..FV....... top field
+   mchroma           <boolean>    ..FV....... set whether or not chroma is included during the match comparisons (default true)
+   y0                <int>        ..FV....... define an exclusion band which excludes the lines between y0 and y1 from the field matching decision (from 0 to INT_MAX) (default 0)
+   y1                <int>        ..FV....... define an exclusion band which excludes the lines between y0 and y1 from the field matching decision (from 0 to INT_MAX) (default 0)
+   scthresh          <double>     ..FV....... set scene change detection threshold (from 0 to 100) (default 12)
+   combmatch         <int>        ..FV....... set combmatching mode (from 0 to 2) (default sc)
+     none            0            ..FV....... disable combmatching
+     sc              1            ..FV....... enable combmatching only on scene change
+     full            2            ..FV....... enable combmatching all the time
+   combdbg           <int>        ..FV....... enable comb debug (from 0 to 2) (default none)
+     none            0            ..FV....... no forced calculation
+     pcn             1            ..FV....... calculate p/c/n
+     pcnub           2            ..FV....... calculate p/c/n/u/b
+   cthresh           <int>        ..FV....... set the area combing threshold used for combed frame detection (from -1 to 255) (default 9)
+   chroma            <boolean>    ..FV....... set whether or not chroma is considered in the combed frame decision (default false)
+   blockx            <int>        ..FV....... set the x-axis size of the window used during combed frame detection (from 4 to 512) (default 16)
+   blocky            <int>        ..FV....... set the y-axis size of the window used during combed frame detection (from 4 to 512) (default 16)
+   combpel           <int>        ..FV....... set the number of combed pixels inside any of the blocky by blockx size blocks on the frame for the frame to be detected as combed (from 0 to INT_MAX) (default 80)
+

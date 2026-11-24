@@ -1,0 +1,1 @@
+ D.AI.S pcm_pamf             PCM signed 16|20|24-bit big-endian for PAMF streams
