@@ -87,11 +87,26 @@ if (-not $fdk) {
     Get-Url $asset.browser_download_url $zip
     $tmp = Join-Path $env:TEMP "ffmpeg-fdk-extract"
     Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
-    Expand-Archive $zip $tmp
-    # the release zip is flat (ffmpeg.exe at the root) — it lands in bin\
-    $dest = Join-Path $Repo ("windows\" + ($asset.name -replace '\.zip$','') + "\bin")
+    # the release zip uses backslash entry names — PS 5.1 Expand-Archive
+    # silently produces an empty tree for them, so use .NET ZipFile
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::ExtractToDirectory($zip, $tmp)
+    $root = Join-Path $Repo ("windows\" + ($asset.name -replace '\.zip$',''))
+    $dest = Join-Path $root "bin"
     New-Item -ItemType Directory -Force $dest | Out-Null
-    Copy-Item (Join-Path $tmp "*") $dest
+    if (Test-Path (Join-Path $tmp "out\bin")) {
+        # dynamic build: exes + bundled DLLs + .cmd wrappers under out\bin,
+        # examples + README at the root — lay them out accordingly
+        Copy-Item (Join-Path $tmp "out\bin\*") $dest -Recurse -Force
+        foreach ($extra in "examples", "README.md") {
+            if (Test-Path (Join-Path $tmp $extra)) {
+                Copy-Item (Join-Path $tmp $extra) $root -Recurse -Force
+            }
+        }
+    } else {
+        # legacy flat zip (ffmpeg.exe at the root) — it lands in bin\
+        Copy-Item (Join-Path $tmp "*") $dest -Recurse -Force
+    }
     Remove-Item $zip, $tmp -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host "    main ffmpeg : $dest"
 }
