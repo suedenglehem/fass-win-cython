@@ -1,0 +1,240 @@
+﻿# fass native-Windows setup — one-time, idempotent.
+#
+#   powershell -ExecutionPolicy Bypass -File windows\win-setup.ps1
+#
+# Creates the venv (.venv), installs the runtime deps (requirements.txt), makes
+# the volume dirs (media\input, media\output — the native stand-in for
+# the container's /input and /output), and probes the binaries the
+# deployment expects: the bundled FFmpeg + TSDuck (under windows\),
+# nvidia-smi (the GPU path), and the CUDA/NVENC filters in the ffmpeg
+# build. Nothing here needs admin rights.
+#
+# After this, start the service with:  powershell -File windows\serve.ps1
+param(
+    [string]$Python = "py -3.14"   # override: -Python "python" or a full path
+)
+
+$ErrorActionPreference = "Stop"
+$Repo = Split-Path -Parent $PSScriptRoot
+Set-Location $Repo
+
+function Step($msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
+
+Step "venv"
+if (-not (Test-Path ".venv\Scripts\python.exe")) {
+    $py = $Python -split ' ',2
+    & $py[0] @($py[1..($py.Count-1)] | Where-Object { $_ }) -m venv .venv
+    if ($LASTEXITCODE -ne 0) { throw "venv creation failed" }
+}
+$PY = Join-Path $Repo ".venv\Scripts\python.exe"
+
+Step "install runtime deps (requirements.txt)"
+# Compiled distribution: fass/rag ship as .pyd extensions, nothing is
+# pip-installed from source — only the third-party runtime deps.
+# storage deps (paramiko/boto3) power the remote-volume feature,
+# psutil powers the GPU sampler and the kill-tree escalation.
+& $PY -m pip install -r requirements.txt --quiet --disable-pip-version-check
+if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
+
+Step "volume dirs"
+foreach ($d in "media\input", "media\output") {
+    New-Item -ItemType Directory -Force -Path (Join-Path $Repo $d) | Out-Null
+    Write-Host "    $d"
+}
+
+Step "db config"
+# native default: sqlite (no Docker needed). Only created when absent —
+# an existing .fass-config.json is never touched; flip the Config tab's
+# engine dropdown back to postgres any time (live reconnect, no restart).
+$cfg = Join-Path $Repo ".fass-config.json"
+if (-not (Test-Path $cfg)) {
+    # WriteAllText = UTF-8 WITHOUT BOM (config.py reads plain utf-8 — a BOM
+    # from Out-File -Encoding utf8 would make json.loads choke on it).
+    # rag enabled by default (same posture as the compose deployment): it
+    # fails open until windows\rag-serve.ps1 has the container up.
+    # streaming.http_base_url "" = no fass-http sidecar (native has none):
+    # the Player-tab URLs derive from the server origin and fass serves
+    # the stream tree itself (the /http/ route).
+    [IO.File]::WriteAllText($cfg, '{"db": {"engine": "sqlite", "database": "data/fass.db"}, "rag": {"enabled": true, "url": "http://127.0.0.1:8100"}, "streaming": {"http_base_url": ""}}')
+    Write-Host "    sqlite + rag defaults written: $cfg"
+} else {
+    Write-Host "    existing $cfg respected"
+}
+
+Step "binaries"
+# The bundled builds are NOT committed (they exceed GitHub's 100 MB file
+# limit) — fetch them once. Existing dirs are respected, so a custom
+# drop-in (e.g. an ffmpeg rebuilt with libfdk_aac) is never overwritten.
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$ProgressPreference = "SilentlyContinue"   # IWR is crawl-slow with the bar on
+
+function Get-Url($url, $out) {
+    Write-Host "    fetching $url"
+    Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing
+    if ($LASTEXITCODE) { throw "download failed: $url" }
+}
+
+# --- FFmpeg MAIN binary: the custom static fdk build (libfdk_aac + NVENC,
+# suedenglehem/ffmpeg-sm_75_120-win10 release) — the deployment's primary build ---
+$fdk = Get-ChildItem "$Repo\windows\ffmpeg-*" -Directory -ErrorAction SilentlyContinue |
+       Where-Object { $_.Name -like "*fdk*" -and (Test-Path (Join-Path $_.FullName "bin\ffmpeg.exe")) } |
+       Select-Object -First 1
+if (-not $fdk) {
+    $rel = Invoke-RestMethod "https://api.github.com/repos/suedenglehem/ffmpeg-sm_75_120-win10/releases/latest" -Headers @{ "User-Agent" = "fass-win-setup"; Accept = "application/vnd.github+json" }
+    $asset = $rel.assets | Where-Object { $_.name -like "FFmpeg-fdk-*.zip" } | Select-Object -First 1
+    if (-not $asset) { throw "no FFmpeg-fdk-*.zip asset on $($rel.tag_name)" }
+    $zip = Join-Path $env:TEMP "ffmpeg-fdk.zip"
+    Get-Url $asset.browser_download_url $zip
+    $tmp = Join-Path $env:TEMP "ffmpeg-fdk-extract"
+    Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+    # the release zip uses backslash entry names — PS 5.1 Expand-Archive
+    # silently produces an empty tree for them, so use .NET ZipFile
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::ExtractToDirectory($zip, $tmp)
+    $root = Join-Path $Repo ("windows\" + ($asset.name -replace '\.zip$',''))
+    $dest = Join-Path $root "bin"
+    New-Item -ItemType Directory -Force $dest | Out-Null
+    if (Test-Path (Join-Path $tmp "out\bin")) {
+        # dynamic build: exes + bundled DLLs + .cmd wrappers under out\bin,
+        # examples + README at the root — lay them out accordingly
+        Copy-Item (Join-Path $tmp "out\bin\*") $dest -Recurse -Force
+        foreach ($extra in "examples", "README.md") {
+            if (Test-Path (Join-Path $tmp $extra)) {
+                Copy-Item (Join-Path $tmp $extra) $root -Recurse -Force
+            }
+        }
+    } else {
+        # legacy flat zip (ffmpeg.exe at the root) — it lands in bin\
+        Copy-Item (Join-Path $tmp "*") $dest -Recurse -Force
+    }
+    Remove-Item $zip, $tmp -Recurse -Force -ErrorAction SilentlyContinue
+    Write-Host "    main ffmpeg : $dest"
+}
+
+# --- FFmpeg fallback: gyan.dev release-full (the build fass is tested against) ---
+$ffDir = Get-ChildItem "$Repo\windows\ffmpeg-*" -Directory -ErrorAction SilentlyContinue |
+         Where-Object { Test-Path (Join-Path $_.FullName "bin\ffmpeg.exe") } |
+         Sort-Object { if ($_.Name -like "*fdk*") { 0 } elseif ($_.Name -like "*full_build*") { 1 } else { 2 } } |
+         Select-Object -First 1
+if (-not $ffDir) {
+    # a BCJ2-packed .7z needs 7-Zip; find one or fetch the standalone console
+    # extractor (7zr.exe, the official command-line 7-Zip from 7-zip.org)
+    $seven = @(Get-Command 7z -ErrorAction SilentlyContinue | ForEach-Object Source) +
+             @(Get-Command 7zr -ErrorAction SilentlyContinue | ForEach-Object Source) +
+             @("$env:ProgramFiles\7-Zip\7z.exe", "${env:ProgramFiles(x86)}\7-Zip\7z.exe") |
+             Where-Object { $_ -and (Test-Path $_) }
+    if ($seven) { $seven = $seven[0] }
+    else {
+        $seven = Join-Path $Repo "windows\tools\7zr.exe"
+        if (-not (Test-Path $seven)) {
+            New-Item -ItemType Directory -Force (Split-Path $seven) | Out-Null
+            Get-Url "https://www.7-zip.org/a/7zr.exe" $seven
+        }
+    }
+    $a7z = Join-Path $Repo "windows\ffmpeg-release-full.7z"
+    Get-Url "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-full.7z" $a7z
+    Write-Host "    extracting (large archive, ~1 min)..."
+    & $seven x $a7z "-o$Repo\windows" -y | Out-Null
+    if ($LASTEXITCODE) { throw "7z extract failed" }
+    Remove-Item $a7z -Force
+}
+
+# --- VMAF model files: the fdk build's libvmaf ships WITHOUT built-in
+# models ("no such built-in model: vmaf_v0.6.1"), so scoring needs the
+# official model files next to the main ffmpeg (serve.ps1 points
+# FASS_VMAF_MODEL at model\vmaf_v0.6.1.json there). Netflix/vmaf tag
+# v2.3.1, JSON form (the format libvmaf 2+/ffmpeg reads via model=path).
+if ($ffDir) {
+    $mdir = Join-Path $ffDir.FullName "model"
+    New-Item -ItemType Directory -Force $mdir | Out-Null
+    foreach ($m in "vmaf_v0.6.1.json", "vmaf_4k_v0.6.1.json") {
+        $mf = Join-Path $mdir $m
+        if (-not (Test-Path $mf)) {
+            Get-Url "https://raw.githubusercontent.com/Netflix/vmaf/v2.3.1/model/$m" $mf
+        }
+    }
+    Write-Host "    vmaf models : $mdir"
+}
+
+# --- TSDuck: GitHub latest Win64 portable zip (TSDuck/ drops into tduck\) ---
+$tsd = Join-Path $Repo "windows\tduck\TSDuck\bin\tsp.exe"
+if (-not (Test-Path $tsd)) {
+    $rel = Invoke-RestMethod "https://api.github.com/repos/tsduck/tsduck/releases/latest" -Headers @{ "User-Agent" = "fass-win-setup"; Accept = "application/vnd.github+json" }
+    $asset = $rel.assets | Where-Object { $_.name -like "TSDuck-Win64-*-Portable.zip" } | Select-Object -First 1
+    if (-not $asset) { throw "no Win64 portable asset on $($rel.tag_name)" }
+    $zip = Join-Path $env:TEMP "tsduck-portable.zip"
+    Get-Url $asset.browser_download_url $zip
+    $tmp = Join-Path $env:TEMP "tsduck-portable"
+    Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+    Expand-Archive $zip $tmp
+    # the zip holds a top-level TSDuck\ — it must become windows\tduck\TSDuck
+    $dest = Split-Path (Split-Path (Split-Path $tsd))   # windows\tduck
+    New-Item -ItemType Directory -Force $dest | Out-Null
+    Move-Item (Join-Path $tmp "TSDuck") (Join-Path $dest "TSDuck")
+    Remove-Item $zip, $tmp -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+# --- MediaInfo CLI: official mediaarea.net build (JSON output needs
+# >= 18.05 — older machine copies silently answer plain text; the PATH
+# preference below shadows them) ---
+$mi = Join-Path $Repo "windows\mediainfo\MediaInfo.exe"
+if (-not (Test-Path $mi)) {
+    $zip = Join-Path $env:TEMP "mediainfo-cli.zip"
+    Get-Url "https://mediaarea.net/download/binary/mediainfo/26.10/MediaInfo_CLI_26.10_Windows_x64.zip" $zip
+    New-Item -ItemType Directory -Force (Split-Path $mi) | Out-Null
+    Expand-Archive $zip (Split-Path $mi)
+    Remove-Item $zip -Force -ErrorAction SilentlyContinue
+    Write-Host "    mediainfo : $mi"
+}
+
+# the bundled builds (serve.ps1 / the CLI prepend these to PATH)
+$ff = Get-ChildItem "$Repo\windows\ffmpeg-*\bin\ffmpeg.exe" -ErrorAction SilentlyContinue |
+      Sort-Object { if ($_.Directory.Parent.Name -like "*fdk*") { 0 }
+                    elseif ($_.Directory.Parent.Name -like "*full_build*") { 1 }
+                    else { 2 } } |
+      Select-Object -First 1
+if ($ff)  { Write-Host "    ffmpeg : $($ff.FullName)" }
+else      { Write-Host "    ffmpeg : STILL NOT FOUND under windows\" -ForegroundColor Yellow }
+$tsp = Join-Path $Repo "windows\tduck\TSDuck\bin\tsp.exe"
+if (Test-Path $tsp) { Write-Host "    tsduck : $tsp" }
+else      { Write-Host "    tsduck : STILL NOT FOUND under windows\tduck" -ForegroundColor Yellow }
+if (Test-Path $mi) { Write-Host "    mediainfo : $mi" }
+foreach ($tool in "nvidia-smi") {
+    $c = Get-Command $tool -ErrorAction SilentlyContinue
+    if ($c) { Write-Host "    $tool : $($c.Source)" }
+    else    { Write-Host "    $tool : not on PATH — GPU features degrade to CPU" -ForegroundColor Yellow }
+}
+
+Step "ffmpeg build capabilities (NVENC / CUDA / fdk_aac)"
+if ($ff) {
+    $caps = & $ff.FullName -hide_banner -encoders 2>$null |
+            Select-String "nvenc" | Measure-Object
+    $cuda = & $ff.FullName -hide_banner -filters 2>$null |
+            Select-String "_cuda|scale_npp" | Measure-Object
+    $fdk = & $ff.FullName -hide_banner -encoders 2>$null |
+           Select-String "libfdk_aac" | Measure-Object
+    Write-Host "    nvenc encoders : $($caps.Count)   cuda filters : $($cuda.Count)"
+    if ($fdk.Count -gt 0) {
+        Write-Host "    libfdk_aac     : present" -ForegroundColor Green
+    } else {
+        Write-Host "    libfdk_aac     : not in this build - fass falls back to native 'aac'"
+    }
+    if ($caps.Count -eq 0) {
+        Write-Host "    WARNING: this ffmpeg has no NVENC — the GPU encode path will not work" -ForegroundColor Yellow
+    }
+}
+
+Step "done"
+Write-Host @"
+
+  start the service :  powershell -ExecutionPolicy Bypass -File windows\serve.ps1
+  the RAG service   :  powershell -ExecutionPolicy Bypass -File windows\rag-serve.ps1
+                       (dockerized fass-rag, corpus baked into the image)
+                       - or no-Docker: windows\rag-local.ps1 after building
+                       the corpus once (see rag\corpus\BUILD-RECIPE.md)
+  then open         :  http://localhost:8000
+
+  volumes: media\input (files to process), media\output (results + the
+  sample 'titan.mp4' stays in media\). Override with FASS_INPUT_DIR /
+  FASS_OUTPUT_DIR. Bundled binaries: windows\ffmpeg-*\bin, windows\tduck.
+"@
