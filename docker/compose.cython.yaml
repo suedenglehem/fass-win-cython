@@ -7,8 +7,9 @@
 # upping one file removes the other stack's containers as "orphans".
 # -p fass-cython keeps the two deployments as separate projects.
 #
-# Mirrors docker/compose.yaml on offset ports (18000 UI / 18100 RAG /
-# 18001 http streams) so a source deployment can run beside it. All app
+# Mirrors docker/compose.yaml on offset ports (18000 UI / 18100 RAG) so a
+# source deployment can run beside it. NO Apache sidecar here: the stream
+# tree is served by fass's own /http/ route (see the fass-rag note below). All app
 # services PULL published cython images (no build: keys):
 # boris271142/fass:win10.cython + boris271142/fass-rag:win10.cython —
 # compiled + source-stripped, the rag corpus baked. Rebuild path when the
@@ -115,22 +116,13 @@ services:
     healthcheck: { test: ["CMD", "rag-health"], interval: 30s }
     restart: unless-stopped
 
-  fass-http:
-    # The Apache sidecar (mirrors the source stack's fass-http, M13.6):
-    # static server for the http-destined streams. The WHOLE output volume
-    # is mounted read-only at its htdocs root, so a run that writes
-    # {output}/http/<run-id>/stream.m3u8 is served at
-    # /http/<run-id>/stream.m3u8 — the Player tab's URLs. Offset port
-    # 18001 (the source stack's sidecar default is 8080; the seeded cython
-    # config's streaming.http_base_url points here). The stock httpd.conf
-    # includes NO conf/extra glob, so the CORS/no-cache header conf is
-    # pulled in explicitly via the -c directive.
-    image: httpd:2.4-alpine
-    container_name: fass-cython-http
-    command: ["httpd-foreground", "-c", "Include conf/extra/httpd-fass.conf"]
-    ports:
-      - "127.0.0.1:18001:80"
-    volumes:
-      - ../docker-data-cython/output:/usr/local/apache2/htdocs:ro
-      - ./fass-http/httpd-fass.conf:/usr/local/apache2/conf/extra/httpd-fass.conf:ro
-    restart: unless-stopped
+  # NO fass-http Apache sidecar on this stack (2026-11-25, user decision):
+  # the seeded config's streaming.http_base_url is EMPTY, so /v1/streams
+  # builds same-origin URLs (http://127.0.0.1:18000/http/<run-id>/...) and
+  # fass's built-in /http/ route (api.py, Phase 2) serves the tree —
+  # playlists, segments, Range, CORS + no-cache, all in-app. The source
+  # stack's fass-http (docker/compose.yaml) is the optional offload for
+  # many concurrent players: to add it, mount ../docker-data-cython/output
+  # read-only at Apache's htdocs root, publish 127.0.0.1:18001:80, pull in
+  # docker/fass-http/httpd-fass.conf via "-c Include", and set
+  # streaming.http_base_url to http://127.0.0.1:18001.
