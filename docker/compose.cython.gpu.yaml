@@ -1,0 +1,44 @@
+# GPU overlay for the CYTHON stack — add it to the base file:
+#
+#   docker compose -p fass-cython -f docker/compose.cython.yaml \
+#       -f docker/compose.cython.gpu.yaml up -d --build
+#
+# Omit it when the host has no GPU, when Docker Desktop's GPU support is
+# off, or when the user deliberately keeps the cards for other work (local
+# LLMs) — the base file runs CPU-only and fass generates without GPU.
+#
+# How GPU works on Docker Desktop (WSL2 GPU paravirtualization), verified
+# 2026-11-25 on RTX 4080 SUPER + 4060 Ti, driver 617.14:
+#   - Docker Desktop Settings > Resources > Advanced > GPU support must be
+#     ON (windows/enable-docker-gpu.ps1 sets it; the GUI path is the same
+#     setting). Without it the engine rejects the nvidia device reservation.
+#   - deploy.devices driver=nvidia -> the container gets /dev/dxg (WSL has
+#     no /dev/nvidia* — that is normal, the dxg path IS the driver).
+#   - /usr/lib/wsl/lib (the Windows NVIDIA driver's WSL libs: libcuda,
+#     libnvidia-encode = NVENC, libnvcuvid = NVDEC, nvidia-smi) mounts
+#     read-only; PATH + LD_LIBRARY_PATH make ffmpeg NVENC and fass's
+#     nvidia-smi probe work.
+# The compose syntax here (deploy.resources.reservations.devices) is what
+# compose validates; the Docker Engine device_ids / gpu: keys are rejected
+# by compose v5.6.1.
+# CUDA_VISIBLE_DEVICES is the IN-CONTAINER index: 0 = host GPU 0. For a
+# non-zero host pin N, the source stack's rule applies (expose ["0","N"],
+# CVD=1 — the raw host index is not a valid in-container value).
+# Also flip config.json gpu.enabled=true (the UI's GPU toggle) — the probe
+# alone does not enable it.
+services:
+  fass:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - /usr/lib/wsl/lib:/usr/lib/wsl/lib:ro
+    environment:
+      - PATH=/usr/lib/wsl/lib:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      - LD_LIBRARY_PATH=/usr/lib/wsl/lib
+      - FASS_GPU_PROBE=1
+      - CUDA_VISIBLE_DEVICES=${FASS_GPU_CVD:-0}

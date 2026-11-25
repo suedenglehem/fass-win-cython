@@ -131,11 +131,32 @@ if (Test-Path $cfg) {
     Write-Host "no $cfg yet - the stack seeds it on first up; set it from the Config tab" -ForegroundColor Yellow
 }
 
+# config.json streaming.http_base_url must point at the fass-http sidecar
+# (the Player tab builds stream URLs as <base>/http/<run-id>/...). The
+# built-in default is the source stack's http://localhost:8080 - on this
+# stack the sidecar answers on 18001.
+Step "config: streaming.http_base_url"
+if (Test-Path $cfg) {
+    $raw = Get-Content $cfg -Raw
+    $fixed = $raw
+    if ($fixed -match '"http_base_url"\s*:\s*""') {
+        # seeded empty (the config default) = no sidecar -> point at ours
+        $fixed = $fixed -replace '"http_base_url"\s*:\s*""', '"http_base_url": "http://127.0.0.1:18001"'
+    } elseif ($fixed -notmatch '"http_base_url"') {
+        $fixed = $fixed -replace '("streaming"\s*:\s*\{)', '$1"http_base_url": "http://127.0.0.1:18001", '
+    }
+    if ($fixed -ne $raw) {
+        Set-Content $cfg $fixed -Encoding UTF8
+        Write-Host "streaming.http_base_url -> http://127.0.0.1:18001 (the fass-http sidecar)"
+    } else { Write-Host "streaming.http_base_url already set (leave as-is)" }
+}
+
 # bring the stack up with the right file set
+# ($args is a RESERVED automatic variable - never splat it; $dargs is ours)
 Step "docker compose up"
 $dargs = @("compose", "-p", "fass-cython", "-f", "docker\compose.cython.yaml")
 if ($useGpu) { $dargs += @("-f", "docker\compose.cython.gpu.yaml") }
-$dargs += @("up", "-d", "--build")
+$dargs += @("up", "-d")
 Write-Host ("docker " + ($dargs -join " ")) -ForegroundColor Cyan
-& docker @args
+& docker @dargs
 exit $LASTEXITCODE

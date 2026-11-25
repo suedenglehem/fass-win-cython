@@ -1,0 +1,136 @@
+# fass CYTHON deployment (compiled fass + compiled rag).
+#
+#   docker compose -p fass-cython -f docker/compose.cython.yaml up -d --build
+#
+# THE -p IS MANDATORY: the compose project name defaults to the folder
+# ("docker"), which the source deployment (docker/compose.yaml) shares —
+# upping one file removes the other stack's containers as "orphans".
+# -p fass-cython keeps the two deployments as separate projects.
+#
+# Mirrors docker/compose.yaml on offset ports (18000 UI / 18100 RAG /
+# 18001 http streams) so a source deployment can run beside it. All app
+# services PULL published cython images (no build: keys):
+# boris271142/fass:win10.cython + boris271142/fass-rag:win10.cython —
+# compiled + source-stripped, the rag corpus baked. Rebuild path when the
+# source tree is present: docker/Dockerfile.cython + Dockerfile.rag.cython,
+# retag + push as win*.cython (NEVER :latest — those are the Linux images).
+# Data lives under docker-data-cython/. The seeded config
+# points the LLM at p16:8080 (the on-machine LLM is down, user directive
+# 2026-11-24). GPU: this file is the GPU-FREE stack (runs on hosts with no
+# GPU, and on hosts whose GPUs are reserved for other work, e.g. local
+# LLMs). For GPU, add the overlay docker/compose.cython.gpu.yaml:
+#
+#   docker compose -p fass-cython -f docker/compose.cython.yaml \
+#       -f docker/compose.cython.gpu.yaml up -d --build
+#
+# (windows/install.ps1 picks the right file after probing the host's GPUs
+# and Docker Desktop's GPU-support setting.)
+#
+# Operational parity with the source stack (2026-11-25): the docker socket
+# mount + FASS_DOCKER_MANAGE=1 (the UI's Apply button), the fass-worker
+# Apply sidecar, the fass-db Postgres (the config's db host is "fass-db" —
+# compose DNS resolves the SERVICE name), and host.docker.internal for
+# remote volume mappings. All data dirs stay under docker-data-cython/.
+
+services:
+  fass:
+    # The published CYTHON image (compiled, source-stripped) — never
+    # boris271142/fass:latest, which is the Linux deployment image.
+    # Rebuild locally with: docker compose ... build --build-arg (see
+    # docker/Dockerfile.cython); retag + push the result as win*.cython.
+    image: boris271142/fass:win10.cython
+    container_name: fass-cython
+    ports:
+      - "127.0.0.1:18000:8000"
+    volumes:
+      - ../docker-data-cython/input:/input
+      - ../docker-data-cython/output:/output
+      - ../docker-data-cython/log:/log
+      - ../docker-data-cython/config:/config
+      - ../docker-data-cython/scores:/scores
+      # Config-tab Apply button (container self-management)
+      - /var/run/docker.sock:/var/run/docker.sock
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    environment:
+      - FASS_ALLOW_EXECUTE=1
+      - FASS_CONFIG=/config/config.json
+      - FASS_RUN_DIR=/log/runs
+      - FASS_CONTAINER_NAME=fass-cython
+      - FASS_DOCKER_WORKER=fass-worker:8001
+      - FASS_DOCKER_MANAGE=1
+      - FASS_RAG_ENABLED=1
+      - FASS_RAG_URL=http://fass-rag:8100
+    depends_on: [fass-rag, fass-db]
+    restart: unless-stopped
+
+  fass-worker:
+    # The Apply sidecar (mirrors the source stack): owns the container
+    # swap — a container cannot recreate itself. Same cython image, no GPU.
+    image: boris271142/fass:win10.cython
+    container_name: fass-cython-worker
+    command: ["worker", "--port", "8001"]
+    volumes:
+      - ../docker-data-cython/config:/config
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - FASS_CONTAINER_NAME=fass-cython
+      - FASS_DOCKER_MANAGE=1
+      - FASS_CONFIG=/config/config.json
+    restart: unless-stopped
+
+  fass-db:
+    # The PostgreSQL store (the source stack's fass-db, mirrored): settings,
+    # the Runs-tab history, the worker registry. The service KEY is fass-db
+    # so the seeded config's db host "fass-db" resolves via compose DNS.
+    # NOT port-published — only fass talks to it.
+    image: pgvector/pgvector:pg16
+    container_name: fass-cython-db
+    environment:
+      - POSTGRES_USER=ffmpeg
+      - POSTGRES_PASSWORD=ffmpeg
+      - POSTGRES_DB=ffmpeg_assisstant
+    volumes:
+      - ../docker-data-cython/db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ffmpeg"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  fass-rag:
+    # The published CYTHON rag image (compiled .so, sources stripped, the
+    # gen-3 corpus BAKED at image build: 12 docs / 1931 chunks incl. the
+    # authored guide) — never boris271142/fass-rag:latest, which is the
+    # Linux deployment's rag image. Rebuild locally with
+    # docker/Dockerfile.rag.cython, retag + push as win*.cython.
+    image: boris271142/fass-rag:win10.cython
+    container_name: fass-rag-cython
+    ports:
+      - "127.0.0.1:18100:8100"
+    # The probe runs the rag-health console script (entry point present in
+    # the cython image; `python -m rag.health` is NOT — compiled modules
+    # have no code object for -m).
+    healthcheck: { test: ["CMD", "rag-health"], interval: 30s }
+    restart: unless-stopped
+
+  fass-http:
+    # The Apache sidecar (mirrors the source stack's fass-http, M13.6):
+    # static server for the http-destined streams. The WHOLE output volume
+    # is mounted read-only at its htdocs root, so a run that writes
+    # {output}/http/<run-id>/stream.m3u8 is served at
+    # /http/<run-id>/stream.m3u8 — the Player tab's URLs. Offset port
+    # 18001 (the source stack's sidecar default is 8080; the seeded cython
+    # config's streaming.http_base_url points here). The stock httpd.conf
+    # includes NO conf/extra glob, so the CORS/no-cache header conf is
+    # pulled in explicitly via the -c directive.
+    image: httpd:2.4-alpine
+    container_name: fass-cython-http
+    command: ["httpd-foreground", "-c", "Include conf/extra/httpd-fass.conf"]
+    ports:
+      - "127.0.0.1:18001:80"
+    volumes:
+      - ../docker-data-cython/output:/usr/local/apache2/htdocs:ro
+      - ./fass-http/httpd-fass.conf:/usr/local/apache2/conf/extra/httpd-fass.conf:ro
+    restart: unless-stopped
