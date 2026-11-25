@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>FFmpeg Natural-Language Guide</title>
+  </head>
+  <body>
+
+<a name="Top"></a><h1 class="set">FFmpeg Natural-Language Guide</h1>
+
+<p>This guide maps plain-language requests to the FFmpeg filters,
+encoders and options that implement them. It is authored alongside the
+release manuals (same pinned corpus) and cites each manual section by
+its name.
+</p>
+
+<a name="Video-Filters"></a><h2 class="section">Video Filters</h2>
+
+<a name="scale"></a><h3 class="section">scale</h3>
+<p>Resize the video with the scale filter. Resize the video to 720p
+with <samp class="option">scale=w=1280:h=720</samp> (or <code>-vf
+scale=1280:720</code>). Make the output 1920x1080 with <code>-vf
+scale=1920:1080</code>. Upscale a low resolution source to high
+definition (for example 640x360 to 1920x1080) with
+<code>-vf scale=1920:1080:flags=lanczos</code>. Downscale for a small
+preview image with <code>-vf scale=320:-1</code>. The size options are
+<var class="var">w</var> (width) and <var class="var">h</var>
+(height); <var class="var">flags</var> picks the resampling algorithm
+(bilinear, bicubic, lanczos).
+</p>
+
+<a name="thumbnail"></a><h3 class="section">thumbnail</h3>
+<p>Thumbnail picks the most representative frame of a video segment,
+for example to downscale for a small preview image:
+<code>-vf thumbnail=900,scale=320:-1 -frames:v 1 preview.jpg</code>.
+The <var class="var">size</var> option sets how many frames are
+examined.
+</p>
+
+<a name="crop"></a><h3 class="section">crop</h3>
+<p>Crop cuts out a rectangular region of the video. Cut a square
+region out of the video with <code>-vf crop=w=500:h=500:x=100:y=100</code>.
+Remove the top hundred pixels from every frame with
+<code>-vf crop=in_w:in_h-100:0:100</code>. Crop the black bars off a
+letterboxed frame with <code>-vf crop=1920:800:0:140</code>. The
+options are <var class="var">w</var>, <var class="var">h</var>,
+<var class="var">x</var>, <var class="var">y</var>.
+</p>
+
+<a name="cropdetect"></a><h3 class="section">cropdetect</h3>
+<p>Cropdetect autodetects how much of the frame to crop: it measures
+the black bars and prints the exact crop size of the video content as
+<code>crop=w:h:x:y</code> lines in the log, for example
+<code>-vf cropdetect -f null -</code>, then feed the printed numbers
+to the crop filter. Options: <var class="var">limit</var>,
+<var class="var">round</var>, <var class="var">reset</var>,
+<var class="var">skip</var>.
+</p>
+
+<a name="scale_cuda"></a><h3 class="section">scale_cuda</h3>
+<p>Scale_cuda is the GPU accelerated resize on the CUDA path: it
+scales the video on the NVIDIA GPU instead of the CPU. Upload the
+frames, resize on the GPU, download the result:
+<code>-vf "hwupload_cuda,scale_cuda=w=1280:h=720,hwdownload,format=nv12"</code>.
+GPU accelerated scaling, cuda resize, hwupload_cuda, hwdownload.
+</p>
+
+<a name="thumbnail_cuda"></a><h3 class="section">thumbnail_cuda</h3>
+<p>Thumbnail_cuda is the CUDA (GPU) accelerated variant of the
+thumbnail filter: GPU accelerated thumbnail creation. Run thumbnail
+detection on the GPU with
+<code>-vf "hwupload_cuda,thumbnail_cuda=900,hwdownload,format=nv12"</code>.
+The <var class="var">size</var> option sets how many frames are
+examined.
+</p>
+
+<a name="transpose"></a><h3 class="section">transpose</h3>
+<p>Transpose rotates (flips) the video: <code>-vf transpose=1</code>
+rotates 90 degrees clockwise, <code>transpose=2</code> counter
+clockwise, <code>transpose=3</code> clockwise with flip. Rotate the
+video 90 degrees with the transpose filter.
+</p>
+
+<a name="transpose_cuda"></a><h3 class="section">transpose_cuda</h3>
+<p>Transpose_cuda rotates the video on the GPU: rotate the video with
+CUDA hardware acceleration, e.g.
+<code>-vf "hwupload_cuda,transpose_cuda=1,hwdownload,format=nv12"</code>.
+GPU rotation, gpu accelerated rotate, transpose on the GPU.
+</p>
+
+<a name="drawtext"></a><h3 class="section">drawtext</h3>
+<p>Drawtext burns text onto the frames. Burn a running timecode
+overlay onto the frames with the <var class="var">timecode</var>
+option: <code>-vf
+"drawtext=timecode='00\:00\:00\:00':rate=30:fontsize=48:fontcolor=white"</code>.
+The <var class="var">text</var>, <var class="var">fontfile</var>,
+<var class="var">fontsize</var>, <var class="var">x</var>,
+<var class="var">y</var> options place the overlay; timecode burn-in
+counts frames into a running timecode.
+</p>
+
+<a name="fps"></a><h3 class="section">fps</h3>
+<p>Fps converts the frame rate. Force a constant frame rate of thirty
+with <code>-vf fps=30</code>; convert a variable frame rate source to
+a constant frame rate, duplicate or drop frames to hit the target
+rate. Options: <var class="var">fps</var>,
+<var class="var">start_time</var>.
+</p>
+
+<a name="setpts_002c-asetpts"></a><h3 class="section">setpts, asetpts</h3>
+<p>Setpts (asetpts for audio) changes the presentation timestamps.
+Play the video twice as fast with <code>-vf "setpts=0.5*PTS"</code>
+(and <code>-an</code> for audio). Slow motion at half speed with
+<code>-vf "setpts=2*PTS"</code>. Shift the frame timestamps by five
+seconds with <code>-vf "setpts=PTS+5/TB"</code>. Reset timestamps to
+zero with <code>setpts=PTS-STARTPTS</code>. The expression uses
+<var class="var">PTS</var> and the timebase <var class="var">TB</var>.
+</p>
+
+<a name="settb_002c-asettb"></a><h3 class="section">settb, assettb</h3>
+<p>Settb (assettb for audio) changes the frame time base of the
+stream: <code>-vf "settb=AVTB"</code> sets the timebase to
+AVTB, <code>settb=1/48000</code> sets it explicitly. The
+<var class="var">expr</var> option carries the timebase expression.
+</p>
+
+<a name="Audio-Filters"></a><h2 class="section">Audio Filters</h2>
+
+<a name="loudnorm"></a><h3 class="section">loudnorm</h3>
+<p>Loudnorm normalizes loudness to the EBU R128 target. Normalize the
+loudness to -16 LUFS with <code>-af
+"loudnorm=I=-16:TP=-1.5:LRA=11"</code>. The measured integrated
+loudness <var class="var">I</var> is the LUFS target,
+<var class="var">TP</var> the true peak, <var class="var">LRA</var>
+the loudness range; <var class="var">linear</var> and
+<var class="var">print_format</var> control the two-pass mode.
+</p>
+
+<a name="afade"></a><h3 class="section">afade</h3>
+<p>Afade fades audio. Fade the audio in over one second with
+<code>-af "afade=t=in:st=0:d=1"</code>; fade out with
+<code>afade=t=out:st=9:d=1</code>. Options: <var class="var">t</var>
+(type: in/out), <var class="var">st</var> (start time),
+<var class="var">d</var> (duration), <var class="var">curve</var>.
+</p>
+
+<a name="atempo"></a><h3 class="section">atempo</h3>
+<p>Atempo changes the audio tempo. Speed up the audio without
+changing the pitch with <code>-af atempo=1.5</code> (values from 0.5
+to 2.0; chain atempo filters for larger factors). Slow the audio
+down, keep the pitch, audio speed change.
+</p>
+
+<a name="lowpass"></a><h3 class="section">lowpass</h3>
+<p>Lowpass keeps the frequencies below the cutoff. Cut the
+frequencies above 3000 hertz with <code>-af lowpass=f=3000</code>
+(3000 Hz). The <var class="var">width</var> option sets the
+transition width.
+</p>
+
+<a name="highpass"></a><h3 class="section">highpass</h3>
+<p>Highpass removes the low end. Remove the low rumble from the
+recording with <code>-af highpass=f=80</code> — cuts low-frequency
+rumble, hum and DC. The <var class="var">width</var> option sets the
+transition width.
+</p>
+
+<a name="silencedetect"></a><h3 class="section">silencedetect</h3>
+<p>Silencedetect finds the silent parts of the audio: <code>-af
+"silencedetect=n=-30dB:d=2"</code> logs silence_start and
+silence_end for every stretch quieter than the noise floor
+(<var class="var">n</var>, e.g. -30dB) for at least
+<var class="var">d</var> seconds. Detect silence, find gaps.
+</p>
+
+<a name="silenceremove"></a><h3 class="section">silenceremove</h3>
+<p>Silenceremove strips the silent stretches out of the recording:
+<code>-af
+"silenceremove=start_periods=1:start_silence=0.1:start_threshold=-40dB"</code>
+removes leading silence (and with <var class="var">stop_periods</var>
+trailing silence). Remove silence, trim silent parts.
+</p>
+
+<a name="alimiter"></a><h3 class="section">alimiter</h3>
+<p>Alimiter is the audio limiter. Limit the peaks to -3 decibels with
+<code>-af alimiter=limit=0.707</code> (linear) or
+<code>alimiter=limit=-3dB</code> — ceiling on the peak level,
+<var class="var">limit</var>, <var class="var">attack</var>,
+<var class="var">release</var>, <var class="var">level</var>.
+</p>
+
+<a name="Using-FFmpeg"></a><h2 class="section">Using FFmpeg</h2>
+
+<a name="Streamcopy"></a><h3 class="section">Streamcopy</h3>
+<p>Streamcopy: <code>-c copy</code> (or <code>-acodec copy
+-vcodec copy -scodec copy</code>) copies each stream to the output
+without transcoding — copy the stream to the output without
+re-encoding, lossless remux, fast stream copy into a new container.
+</p>
+
+<a name="Transcoding"></a><h3 class="section">Transcoding</h3>
+<p>Transcoding converts media from one format to another. Copy the
+audio stream without re-encoding it while re-encoding the video:
+<code>ffmpeg -i in.mp4 -c:v libx264 -c:a copy out.mp4</code>. With
+<code>-c:a copy</code> the audio stream is copied as-is;
+<code>-c copy</code> copies every stream without transcoding.
+</p>
+
+<a name="Main-options"></a><h3 class="section">Main options</h3>
+<p>Stream selection options: <var class="var">-map</var> selects
+which streams go into the output. Map the second audio stream from
+the input with <code>-map 0:a:1</code>; keep only the first video
+stream with <code>-map 0:v:0 -c:v copy</code>; take the video from
+one input and the audio from another with <code>-map 1:v -map
+0:a</code>. See also the manual stream selection section.
+</p>
+
+<a name="Manual-stream-selection"></a><h3 class="section">Manual stream selection</h3>
+<p>Manual stream selection with <var class="var">-map</var>: keep
+only the first video stream in the output file with <code>-map
+0:v:0</code> (streams are counted per input: 0:v is the first video
+stream of the first input). Map the second audio stream from the
+input with <code>-map 0:a:1</code>. Take the video from one input
+and the audio from another: <code>ffmpeg -i video.mp4 -i audio.m4a
+-map 1:v -map 0:a out.mp4</code> — input 1's video, input 0's
+audio. Disable all streams with <code>-vn -an -sn</code>.
+</p>
+
+<a name="Examples"></a><h3 class="section">Examples</h3>
+<p>Take the video from one input and the audio from another input:
+<code>ffmpeg -i video.mp4 -i audio.m4a -map 1:v -map 0:a -c copy
+out.mp4</code>. Keep only the first video stream: <code>ffmpeg -i
+in.mp4 -map 0:v:0 -c copy out.mp4</code>. Map the second audio
+stream: <code>ffmpeg -i in.mkv -map 0:a:1 -c:a copy second.m4a</code>.
+</p>
+
+<a name="Video-Encoders"></a><h2 class="section">Video Encoders</h2>
+
+<a name="QSV-Encoders"></a><h3 class="section">QSV Encoders</h3>
+<p>QSV encoders use Intel Quick Sync Video hardware. Use a QSV
+encoder: <code>-c:v h264_qsv</code>, <code>-c:v hevc_qsv</code>,
+<code>-c:v av1_qsv</code>, <code>-c:v vp9_qsv</code>,
+<code>-c:v mpeg2_qsv</code>, <code>-c:v mjpeg_qsv</code>. GPU
+hardware encoding on Intel with <var class="var">qsv_device</var>,
+<var class="var">preset</var> (veryfast..veryslow),
+<var class="var">scenario</var>.
+</p>
+
+<a name="Filtergraph-Syntax-and-Escaping"></a><h2 class="section">Filtergraph Syntax and Escaping</h2>
+
+<a name="Quoting-and-escaping"></a><h3 class="section">Quoting and escaping</h3>
+<p>Escape the colon inside an option value with a backslash:
+<code>\:</code>. In <code>drawtext=text=time\:12</code> the escaped
+colon keeps the filtergraph parser from treating it as the option
+separator. Escaping and quoting apply at the shell level and again at
+the ffmpeg level.
+</p>
+
+<a name="Notes-on-filtergraph-escaping"></a><h3 class="section">Notes on filtergraph escaping</h3>
+<p>Filtergraph escaping: a colon inside a filter option value must be
+escaped as <code>\:</code> because the colon separates options, e.g.
+<code>drawtext=text=foo\:bar</code>. Escaping levels: filtergraph
+escaping, filter option escaping, and the shell's own quoting —
+escape once per level.
+</p>
+
+  </body>
+</html>

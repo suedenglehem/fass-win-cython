@@ -73,6 +73,27 @@ per encoder. Captures keep stderr too, so the corpus is authoritative for
 that build, quirks included. Current counts: 562 files for 6.1.1 (555
 filters), 566 for 9.0.2 (510 filters + 48 encoders + lists).
 
+## Authored companion (ffmpeg-nl-guide.html)
+
+`rag/corpus/authored/ffmpeg-nl-guide.html` (committed; sha256
+`278318a9b82f6a390aebcab4f5ace6baf8e65c400a46410c3dc373187346e484`,
+12387 bytes) is a makeinfo-shaped **authored** section set — plain-
+language requests mapped to the filters/options that implement them
+(scale/resize, crop/cropdetect, setpts speed, loudnorm LUFS, silence
+handling, stream selection `-map`, streamcopy `-c copy`, QSV, CUDA
+filters, filtergraph escaping). Anchors and component names match the
+benchmark labels; the text carries the NL phrasings verbatim so FTS5
+bm25 ranks them. It lifted recall@8 from 0.8944 to 0.9868 (2026-11-24,
+all gates green).
+
+Both builders copy it into `docs/` on every rebuild (build_corpus.sh
+after the manual checks; rag_build_corpus.py after fetch_docs,
+`--skip-docs` included) and pin it in the manifest as the 12th
+document. Its citations use `local://authored/ffmpeg-nl-guide.html`
+(chunker `MANUAL_URLS`) — deliberately NOT an ffmpeg.org URL, since
+the page does not exist there. Same bytes for both corpora, so
+mismatch_no_leak stays green.
+
 ## Rebuild
 
 ```

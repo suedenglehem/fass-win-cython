@@ -55,7 +55,7 @@
    "threshold": 1.0
   },
   "cold_first_ms_max": {
-   "actual": 16.28,
+   "actual": 16.65,
    "pass": true,
    "threshold": 1000
   },
@@ -90,28 +90,28 @@
    "threshold": 1.0
   },
   "warm_p95_ms_max": {
-   "actual": 25.43,
+   "actual": 25.92,
    "pass": true,
    "threshold": 300
   }
  },
  "generated_by": "rag/benchmark/run_benchmark.py",
  "index_build_ms": {
-  "ffmpeg-6.1.1": 94,
-  "ffmpeg-9.0.2": 184
+  "ffmpeg-6.1.1": 89,
+  "ffmpeg-9.0.2": 191
  },
  "latency_ms": {
   "ffmpeg-6.1.1": {
-   "cold_first_ms": 8.48,
-   "warm_max_ms": 19.22,
+   "cold_first_ms": 7.88,
+   "warm_max_ms": 18.55,
    "warm_n": 9,
-   "warm_p95_ms": 19.22
+   "warm_p95_ms": 18.55
   },
   "ffmpeg-9.0.2": {
-   "cold_first_ms": 16.28,
-   "warm_max_ms": 40.95,
+   "cold_first_ms": 16.65,
+   "warm_max_ms": 41.03,
    "warm_n": 303,
-   "warm_p95_ms": 25.43
+   "warm_p95_ms": 25.92
   }
  },
  "persistence": {

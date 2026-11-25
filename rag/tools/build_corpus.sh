@@ -145,7 +145,9 @@ fi
 for m in "${MANUALS[@]}"; do
     [ -s "$DOCS/$m.html" ] || { echo "missing or empty manual: $DOCS/$m.html" >&2; exit 1; }
 done
-echo "docs: $(ls "$DOCS" | wc -l)/11 manuals in place"
+# authored companion (committed in rag/corpus/authored/, sha256 recorded in BUILD-RECIPE.md)
+cp "$REPO/rag/corpus/authored/ffmpeg-nl-guide.html" "$DOCS/ffmpeg-nl-guide.html"
+echo "docs: $(ls "$DOCS" | wc -l) html in place (11 manuals + authored guide)"
 
 # ----------------------------------------------------------- build-facts
 
@@ -200,7 +202,9 @@ def sha(p: pathlib.Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 docs = sorted((corpus / "docs").glob("*.html"))
-assert len(docs) == 11, f"expected 11 manuals, found {len(docs)}: {[p.name for p in docs]}"
+manuals = [d for d in docs if d.name != "ffmpeg-nl-guide.html"]
+assert len(manuals) == 11, f"expected 11 manuals, found {len(manuals)}: {[p.name for p in manuals]}"
+assert any(d.name == "ffmpeg-nl-guide.html" for d in docs), "authored guide missing from docs/"
 source = json.loads((corpus / "_build/source.json").read_text())
 
 manifest = {
