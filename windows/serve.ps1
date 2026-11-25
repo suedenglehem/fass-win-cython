@@ -101,6 +101,21 @@ if (Test-Path (Join-Path $Repo "windows\mediainfo\MediaInfo.exe")) {
     $wbin += (Join-Path $Repo "windows\mediainfo")
 }
 if ($wbin) { $env:PATH = ($wbin -join ";") + ";" + $env:PATH }
+# bash for play2 (2026-11-25): the sbs_hls scripts are bash scripts and
+# the endpoint launches ["bash", script, …]. Git for Windows installs
+# bash to Git\usr\bin, which its installer does NOT put on the system
+# PATH (only Git\cmd) — add it when a Git install exists and bash is
+# not already resolvable. Without it /v1/streams/play2 503s on spawn.
+if (-not (Get-Command bash -ErrorAction SilentlyContinue)) {
+    foreach ($gb in @("$env:ProgramFiles\Git\usr\bin",
+                      "${env:ProgramFiles(x86)}\Git\usr\bin",
+                      "$env:LOCALAPPDATA\Programs\Git\usr\bin")) {
+        if (Test-Path (Join-Path $gb "bash.exe")) {
+            $env:PATH = "$gb;$env:PATH"
+            break
+        }
+    }
+}
 
 # the volume pair (the native stand-in for the container's /input and
 # /output): without it a bare input name resolves against the repo root

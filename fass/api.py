@@ -438,6 +438,29 @@ class HlsPlayRequest(BaseModel):
     name: str = Field(min_length=1, max_length=255)
 
 
+def _play2_script(use_gpu: bool) -> str | None:
+    """The play2 script path, deployment-agnostic (2026-11-25): FASS_PLAY2_DIR
+    (explicit override), /opt/play2 (the docker images bake it there), the
+    package's own play2/ (the native dist ships the scripts inside the
+    app tree), then the repo's tests/double_view (source checkout).
+    None = not installed."""
+    name = "sbs_hls_nvidia.sh" if use_gpu else "sbs_hls_cpu.sh"
+    cands = []
+    env_dir = os.environ.get("FASS_PLAY2_DIR")
+    if env_dir:
+        cands.append(str(Path(env_dir) / name))
+    cands.append("/opt/play2/" + name)  # kept POSIX: the docker images
+    # native dist: the scripts ship inside the package (fass/play2/)
+    cands.append(str(Path(__file__).resolve().parent
+                     / "play2" / name))
+    cands.append(str(Path(__file__).resolve().parent.parent
+                     / "tests" / "double_view" / name))
+    for c in cands:
+        if Path(c).is_file():
+            return c
+    return None
+
+
 class Play2Request(BaseModel):
     """POST /v1/streams/play2 body (M25): the FFmpeg-tab 'play2' button —
     live side-by-side HLS of the current Input (left) vs Output (right)
@@ -3378,20 +3401,27 @@ def create_app() -> FastAPI:
         use_gpu = False
         if cfg.gpu.enabled:
             ff = probe_ffmpeg() if ffmpeg_available() else None
+            # the nvidia script's pipeline is yadif_cuda+scale_cuda+
+            # overlay_cuda+h264_nvenc — a build with the encoder but
+            # without the CUDA filters (the Windows fdk build) must NOT
+            # pick the nvidia script, it would die on the filtergraph
+            _CUDA_F = {"scale_cuda", "overlay_cuda", "yadif_cuda"}
             if gpu.gpu_present() and ff is not None \
-                    and "h264_nvenc" in ff.encoders:
+                    and "h264_nvenc" in ff.encoders \
+                    and _CUDA_F <= ff.filters:
                 use_gpu = True
             else:
                 notes.append(
-                    "GPU is enabled in the config but h264_nvenc is "
-                    "not available on this box — encoded with libx264 "
-                    "(CPU) instead")
-        script = ("/opt/play2/sbs_hls_nvidia.sh" if use_gpu
-                  else "/opt/play2/sbs_hls_cpu.sh")
-        if not Path(script).is_file():
+                    "GPU is enabled in the config but the nvidia play2 "
+                    "pipeline (h264_nvenc + scale_cuda/overlay_cuda/"
+                    "yadif_cuda) is not fully available on this box — "
+                    "encoded with libx264 (CPU) instead")
+        script = _play2_script(use_gpu)
+        if script is None:
             raise HTTPException(
-                503, f"the play2 script is not installed in this image "
-                     f"({script})")
+                503, "the play2 script is not installed on this "
+                     "deployment (checked FASS_PLAY2_DIR, /opt/play2, "
+                     "fass/play2, tests/double_view)")
         # wipe the fixed dir (fresh playlist each start; no orphan
         # segments from a stopped run left in the event list)
         d = Path(out_dir) / "http" / "play2"
@@ -3404,6 +3434,22 @@ def create_app() -> FastAPI:
                "VBIT": f"{vbit_k}k",
                "VBUF": f"{2 * vbit_k}k"} \
             | ({"GPU": "0"} if use_gpu else {})
+        if os.name == "nt":
+            # drawtext needs a fontfile; the scripts' Linux default
+            # (/usr/share/fonts/.../DejaVuSansMono.ttf) does not exist
+            # on Windows. The scripts quote the value
+            # (fontfile='${FONT}') and fass escapes the drive-letter
+            # colon — quoted + escaped is the form the filtergraph
+            # parser accepts (C\:/Windows/Fonts/...).
+            for _f in ("C:/Windows/Fonts/DejaVuSansMono.ttf",
+                       "C:/Windows/Fonts/arial.ttf"):
+                if Path(_f).is_file():
+                    # the drive-letter colon is escaped (C\:/...) — the
+                    # scripts quote the value (fontfile='${FONT}'); the
+                    # quoted+escaped form is what ffmpeg's filtergraph
+                    # parser accepts on Windows (verified 2026-11-25)
+                    env["FONT"] = _f.replace(":", "\\:")
+                    break
         argv = ["bash", script, str(src), str(der), str(d)]
         try:
             run = execute.start_script_run(
