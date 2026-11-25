@@ -438,26 +438,34 @@ class HlsPlayRequest(BaseModel):
     name: str = Field(min_length=1, max_length=255)
 
 
-def _play2_script(use_gpu: bool) -> str | None:
-    """The play2 script path, deployment-agnostic (2026-11-25): FASS_PLAY2_DIR
-    (explicit override), /opt/play2 (the docker images bake it there), the
-    package's own play2/ (the native dist ships the scripts inside the
-    app tree), then the repo's tests/double_view (source checkout).
+def _play2_script(use_gpu: bool) -> tuple[str, str] | None:
+    """(launcher, script path) for play2, deployment-agnostic (2026-11-25):
+    FASS_PLAY2_DIR (explicit override), /opt/play2 (the docker images bake
+    the .sh there), the package's own play2/ (the native dist ships the
+    scripts inside the app tree), then the repo's tests/double_view
+    (source checkout). On Windows the PowerShell twin (sbs_hls_cpu.ps1) is
+    looked up FIRST and launched with powershell.exe: a bash there is not
+    guaranteed (Git for Windows is optional) and a 'bash' that IS on PATH
+    is a trap — C:\\Windows\\System32\\bash.exe is the WSL launcher, which
+    runs the script in a Linux that never sees H:\\ and dies 127. The CPU
+    path has a .ps1 twin; the nvidia .sh stays bash-only (Linux/docker).
     None = not installed."""
-    name = "sbs_hls_nvidia.sh" if use_gpu else "sbs_hls_cpu.sh"
-    cands = []
     env_dir = os.environ.get("FASS_PLAY2_DIR")
-    if env_dir:
-        cands.append(str(Path(env_dir) / name))
-    cands.append("/opt/play2/" + name)  # kept POSIX: the docker images
-    # native dist: the scripts ship inside the package (fass/play2/)
-    cands.append(str(Path(__file__).resolve().parent
-                     / "play2" / name))
-    cands.append(str(Path(__file__).resolve().parent.parent
-                     / "tests" / "double_view" / name))
-    for c in cands:
-        if Path(c).is_file():
-            return c
+    names = ["sbs_hls_cpu.ps1"] if os.name == "nt" else [
+        "sbs_hls_nvidia.sh" if use_gpu else "sbs_hls_cpu.sh"]
+    for name in names:
+        cands = []
+        if env_dir:
+            cands.append(str(Path(env_dir) / name))
+        if os.name != "nt":
+            cands.append("/opt/play2/" + name)  # kept POSIX: the images
+        here = Path(__file__).resolve().parent
+        cands.append(str(here / "play2" / name))
+        cands.append(str(here.parent / "tests" / "double_view" / name))
+        for c in cands:
+            if Path(c).is_file():
+                return (("powershell" if name.endswith(".ps1")
+                         else "bash"), c)
     return None
 
 
@@ -3416,12 +3424,22 @@ def create_app() -> FastAPI:
                     "pipeline (h264_nvenc + scale_cuda/overlay_cuda/"
                     "yadif_cuda) is not fully available on this box — "
                     "encoded with libx264 (CPU) instead")
-        script = _play2_script(use_gpu)
-        if script is None:
+        picked = _play2_script(use_gpu)
+        if picked is None:
             raise HTTPException(
                 503, "the play2 script is not installed on this "
                      "deployment (checked FASS_PLAY2_DIR, /opt/play2, "
                      "fass/play2, tests/double_view)")
+        launcher, script = picked
+        if use_gpu and launcher == "powershell":
+            # native Windows with a CUDA-capable ffmpeg: the nvidia .sh
+            # needs a bash we cannot trust here (see _play2_script) — the
+            # CPU twin runs instead, honestly reported
+            use_gpu = False
+            notes.append(
+                "GPU is enabled but the nvidia pipeline ships as a bash "
+                "script (Linux/docker only) — the Windows CPU twin "
+                "(sbs_hls_cpu.ps1) encoded with libx264 instead")
         # wipe the fixed dir (fresh playlist each start; no orphan
         # segments from a stopped run left in the event list)
         d = Path(out_dir) / "http" / "play2"
@@ -3450,7 +3468,11 @@ def create_app() -> FastAPI:
                     # parser accepts on Windows (verified 2026-11-25)
                     env["FONT"] = _f.replace(":", "\\:")
                     break
-        argv = ["bash", script, str(src), str(der), str(d)]
+        if launcher == "powershell":
+            argv = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                    "-File", script, str(src), str(der), str(d)]
+        else:
+            argv = ["bash", script, str(src), str(der), str(d)]
         try:
             run = execute.start_script_run(
                 argv, env=env,
