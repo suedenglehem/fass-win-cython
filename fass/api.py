@@ -443,16 +443,26 @@ def _play2_script(use_gpu: bool) -> tuple[str, str] | None:
     FASS_PLAY2_DIR (explicit override), /opt/play2 (the docker images bake
     the .sh there), the package's own play2/ (the native dist ships the
     scripts inside the app tree), then the repo's tests/double_view
-    (source checkout). On Windows the PowerShell twin (sbs_hls_cpu.ps1) is
-    looked up FIRST and launched with powershell.exe: a bash there is not
-    guaranteed (Git for Windows is optional) and a 'bash' that IS on PATH
-    is a trap — C:\\Windows\\System32\\bash.exe is the WSL launcher, which
-    runs the script in a Linux that never sees H:\\ and dies 127. The CPU
-    path has a .ps1 twin; the nvidia .sh stays bash-only (Linux/docker).
-    None = not installed."""
+    (source checkout). On Windows the PowerShell twins are looked up FIRST
+    and launched with powershell.exe: a bash there is not guaranteed (Git
+    for Windows is optional) and a 'bash' that IS on PATH is a trap —
+    C:\\Windows\\System32\\bash.exe is the WSL launcher, which runs the
+    script in a Linux that never sees H:\\ and dies 127. Windows has .ps1
+    twins for BOTH variants; the nvidia one only runs when the ffmpeg on
+    PATH really has the CUDA filter pipeline (the endpoint gates that) —
+    both twins invoke plain ffmpeg, so the probe and the script always
+    see the same build (serve.ps1 puts the bundled one on PATH; pointing
+    PATH at a CUDA-filter build makes the GPU variant live). The nvidia
+    .sh stays bash-only for Linux/docker. None = not installed."""
     env_dir = os.environ.get("FASS_PLAY2_DIR")
-    names = ["sbs_hls_cpu.ps1"] if os.name == "nt" else [
-        "sbs_hls_nvidia.sh" if use_gpu else "sbs_hls_cpu.sh"]
+    if os.name == "nt":
+        # the CPU twin is the last-resort candidate even for a GPU pick:
+        # an older dist tree without the nvidia .ps1 still runs (the
+        # endpoint notices by name and reports the downgrade)
+        names = (["sbs_hls_nvidia.ps1", "sbs_hls_cpu.ps1"] if use_gpu
+                 else ["sbs_hls_cpu.ps1"])
+    else:
+        names = ["sbs_hls_nvidia.sh" if use_gpu else "sbs_hls_cpu.sh"]
     for name in names:
         cands = []
         if env_dir:
@@ -3431,14 +3441,15 @@ def create_app() -> FastAPI:
                      "deployment (checked FASS_PLAY2_DIR, /opt/play2, "
                      "fass/play2, tests/double_view)")
         launcher, script = picked
-        if use_gpu and launcher == "powershell":
-            # native Windows with a CUDA-capable ffmpeg: the nvidia .sh
-            # needs a bash we cannot trust here (see _play2_script) — the
-            # CPU twin runs instead, honestly reported
+        if use_gpu and launcher == "powershell" and \
+                Path(script).name == "sbs_hls_cpu.ps1":
+            # native Windows whose tree predates the nvidia .ps1 twin:
+            # the GPU pipeline is picked but only the CPU twin is
+            # installed — run it, honestly reported
             use_gpu = False
             notes.append(
-                "GPU is enabled but the nvidia pipeline ships as a bash "
-                "script (Linux/docker only) — the Windows CPU twin "
+                "GPU is enabled but this installation has no native GPU "
+                "play2 twin (sbs_hls_nvidia.ps1) — the Windows CPU twin "
                 "(sbs_hls_cpu.ps1) encoded with libx264 instead")
         # wipe the fixed dir (fresh playlist each start; no orphan
         # segments from a stopped run left in the event list)
