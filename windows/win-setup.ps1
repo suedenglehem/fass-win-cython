@@ -74,13 +74,19 @@ function Get-Url($url, $out) {
     if ($LASTEXITCODE) { throw "download failed: $url" }
 }
 
-# --- FFmpeg MAIN binary: the custom static fdk build (libfdk_aac + NVENC,
-# suedenglehem/ffmpeg-sm_75_120-win10 release) — the deployment's primary build ---
+# --- FFmpeg MAIN binary: the custom fdk build (libfdk_aac + NVENC + the
+# *_cuda filters, suedenglehem/ffmpeg-sm_75_120-win10) — the deployment's
+# primary build. The tag is PINNED (not /releases/latest — that follows
+# whichever release was pushed last): the dynamic build is the "everything
+# enabled" superset fass is tested against. Before 2026-11-26 the CUDA
+# filters in these releases were silently broken (zero shipped); the
+# fdk-cuda75-ptx ones carry all 11 incl. yadif/scale/overlay_cuda that
+# play2's GPU path (sbs_hls_nvidia.ps1) needs.
 $fdk = Get-ChildItem "$Repo\windows\ffmpeg-*" -Directory -ErrorAction SilentlyContinue |
        Where-Object { $_.Name -like "*fdk*" -and (Test-Path (Join-Path $_.FullName "bin\ffmpeg.exe")) } |
        Select-Object -First 1
 if (-not $fdk) {
-    $rel = Invoke-RestMethod "https://api.github.com/repos/suedenglehem/ffmpeg-sm_75_120-win10/releases/latest" -Headers @{ "User-Agent" = "fass-win-setup"; Accept = "application/vnd.github+json" }
+    $rel = Invoke-RestMethod "https://api.github.com/repos/suedenglehem/ffmpeg-sm_75_120-win10/releases/tags/dynamic-fdk-cuda75-ptx" -Headers @{ "User-Agent" = "fass-win-setup"; Accept = "application/vnd.github+json" }
     $asset = $rel.assets | Where-Object { $_.name -like "FFmpeg-fdk-*.zip" } | Select-Object -First 1
     if (-not $asset) { throw "no FFmpeg-fdk-*.zip asset on $($rel.tag_name)" }
     $zip = Join-Path $env:TEMP "ffmpeg-fdk.zip"
@@ -94,21 +100,30 @@ if (-not $fdk) {
     $root = Join-Path $Repo ("windows\" + ($asset.name -replace '\.zip$',''))
     $dest = Join-Path $root "bin"
     New-Item -ItemType Directory -Force $dest | Out-Null
-    if (Test-Path (Join-Path $tmp "out\bin")) {
-        # dynamic build: exes + bundled DLLs + .cmd wrappers under out\bin,
-        # examples + README at the root — lay them out accordingly
-        Copy-Item (Join-Path $tmp "out\bin\*") $dest -Recurse -Force
-        foreach ($extra in "examples", "README.md") {
-            if (Test-Path (Join-Path $tmp $extra)) {
-                Copy-Item (Join-Path $tmp $extra) $root -Recurse -Force
+    # layout-agnostic: the ptx zips ship bin\ at the ROOT (both products);
+    # older ones nested it under out\bin, the legacy flat zip had the exes
+    # at the root. First match wins.
+    $srcBin = @("$tmp\bin", (Join-Path $tmp "out\bin")) + @($tmp) |
+              Where-Object { Test-Path (Join-Path $_ "ffmpeg.exe") } | Select-Object -First 1
+    if (-not $srcBin) { throw "ffmpeg.exe not found in $asset (zip layout changed?)" }
+    Copy-Item (Join-Path $srcBin "*") $dest -Recurse -Force
+    foreach ($extra in "examples", "README.md") {
+        foreach ($base in @($tmp, (Join-Path $tmp "out"))) {
+            if (Test-Path (Join-Path $base $extra)) {
+                Copy-Item (Join-Path $base $extra) $root -Recurse -Force
+                break
             }
         }
-    } else {
-        # legacy flat zip (ffmpeg.exe at the root) — it lands in bin\
-        Copy-Item (Join-Path $tmp "*") $dest -Recurse -Force
     }
     Remove-Item $zip, $tmp -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host "    main ffmpeg : $dest"
+    # sanity: this IS the CUDA-filters build the GPU play2 path needs
+    $nvs = & (Join-Path $dest "ffmpeg.exe") -hide_banner -filters 2>$null | Select-String "_cuda" | Measure-Object
+    if ($nvs.Count -lt 10) {
+        Write-Host "    WARNING: main ffmpeg has $($nvs.Count) *_cuda filters (expected >= 10) — play2 GPU path will fall back to CPU" -ForegroundColor Yellow
+    } else {
+        Write-Host "    cuda filters: $($nvs.Count) OK"
+    }
 }
 
 # --- FFmpeg fallback: gyan.dev release-full (the build fass is tested against) ---
