@@ -889,7 +889,8 @@ curl -s http://127.0.0.1:8000/v1/vmaf \
 #      -f null -"
 
 # GPU — decode on the GPU; on a build with libvmaf_cuda (the CUDA libvmaf
-# rebuild) the VMAF computation itself runs on the GPU too
+# rebuild) the VMAF computation itself runs on the GPU too. Requires BOTH
+# Config-tab switches on (gpu.enabled + gpu.vmaf_gpu) — else refused:
 curl -s http://127.0.0.1:8000/v1/vmaf \
   -H 'content-type: application/json' -d '{
     "reference": "input.mp4",
@@ -913,12 +914,18 @@ curl -s http://127.0.0.1:8000/v1/vmaf \
   scale/deinterlace, then `hwdownload` and libvmaf on the CPU),
   `"decode_accel"` (GPU decode only, all filters on the CPU) or `"none"`
   on a CPU run.
-- **Persistent "vmaf on gpu"** — the Config tab's GPU (NVIDIA) section
-  has a *vmaf on gpu* option (persisted in `config.json`). When it is
-  on, `mode: "auto"` jobs route to the GPU-scoring chain — as if
-  `"mode": "gpu"` had been sent; an explicit `"cpu"` or `"gpu"` always
-  passes through unchanged. Without the `libvmaf_cuda` filter the jobs
-  take the previous GPU paths and say so in `steps`.
+- **The GPU switches are a hard gate** (user 2026-11-26) — vmaf touches
+  the GPU only when **both** Config-tab switches are on: *GPU and nvenc
+  enabled* (`gpu.enabled`) **and** *compute vmaf using gpu*
+  (`gpu.vmaf_gpu`). A card merely being visible is **not** permission —
+  it may be busy with the LLM or a running encode. Either switch off:
+  `mode: "auto"` scores on the CPU (the `steps` say why), and a pinned
+  `"mode": "gpu"` fails with the switch named instead of silently
+  taking the card. Both on: `mode: "auto"` jobs route to the
+  GPU-scoring chain — as if `"mode": "gpu"` had been sent — and an
+  explicit `"cpu"` or `"gpu"` passes through. Without the
+  `libvmaf_cuda` filter the jobs take the previous GPU paths and say
+  so in `steps`.
 
 - **Transparency** — `command` is the exact ffmpeg command that produced
   the score and `steps` names every extra step taken (which file was

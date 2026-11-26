@@ -126,8 +126,11 @@ class VmafRequest(BaseModel):
     input/output volumes like /v1/mediainfo. The distorted side is scaled
     to the reference's pixel size and interlaced sides are deinterlaced
     (yadif) — the 8-branch matrix of drafts/vmaf-pointwise.md. ``mode``
-    routes the compute: "auto" (default) prefers the GPU and falls back to
-    the CPU; "cpu"/"gpu" pin it. The first call answers 409 with an
+    routes the compute: "auto" (default) takes the GPU ONLY when both
+    Config-tab switches are on (gpu.enabled AND gpu.vmaf_gpu — a visible
+    card is not permission; it may be busy), otherwise the CPU;
+    "cpu"/"gpu" pin it (a pinned "gpu" against the switches is refused
+    with the switch named). The first call answers 409 with an
     advisory when the durations differ by more than 0.25 s (score over the
     shorter file on confirm) or the reference is above 4K (score at 4K
     dimensions with the 4K model on confirm); the UI re-POSTs with
@@ -2567,12 +2570,17 @@ def create_app() -> FastAPI:
         # file — the UI polls the job): the sync part above is only
         # validation, probing and the 8-branch plan, all sub-second.
         # The persistent "vmaf on gpu" (Config tab, GPU section): an
-        # "auto" job routes to the GPU-scoring chain when it is on;
-        # explicit "cpu"/"gpu" from the API pass through untouched.
+        # "auto" job routes to the GPU-scoring chain only when BOTH GPU
+        # switches are on — gpu.enabled AND gpu.vmaf_gpu (user
+        # 2026-11-26: the GPU may be busy with the LLM or an encode; a
+        # visible card is not permission). Explicit "cpu"/"gpu" from the
+        # API pass through here untouched — run_vmaf gates the pinned
+        # "gpu" against the same switches and refuses with the reason.
         mode = req.mode
         if mode == "auto":
             try:
-                if load_config().gpu.vmaf_gpu:
+                g = load_config().gpu
+                if g.enabled and g.vmaf_gpu:
                     mode = "gpu"
             except Exception:  # noqa: BLE001 - config read must not 500 a score
                 pass
