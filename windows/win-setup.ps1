@@ -22,9 +22,23 @@ function Step($msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
 
 Step "venv"
 if (-not (Test-Path ".venv\Scripts\python.exe")) {
-    $py = $Python -split ' ',2
-    & $py[0] @($py[1..($py.Count-1)] | Where-Object { $_ }) -m venv .venv
-    if ($LASTEXITCODE -ne 0) { throw "venv creation failed" }
+    $bundle = Join-Path $PSScriptRoot "venv-cp314-win64.zip"
+    if (Test-Path $bundle) {
+        # BUNDLED runtime (user rule 2026-11-27: no Python, no version hunt,
+        # no pip on the client): the zip IS the runtime - python.org
+        # redistributable 3.14 + every requirements.txt dep, laid out so
+        # .venv\Scripts\python.exe works exactly like a venv. Extract, done.
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::ExtractToDirectory($bundle, (Join-Path $Repo ".venv"))
+        & (Join-Path $Repo ".venv\Scripts\python.exe") -c "import sys; assert sys.version_info[:2] == (3, 14), sys.version"
+        if ($LASTEXITCODE) { throw "bundled runtime did not start" }
+        Write-Host "    bundled Python 3.14 runtime extracted (no system Python needed)"
+    } else {
+        # no bundle in the tree (source checkout): classic venv from a system Python
+        $py = $Python -split ' ',2
+        & $py[0] @($py[1..($py.Count-1)] | Where-Object { $_ }) -m venv .venv
+        if ($LASTEXITCODE -ne 0) { throw "venv creation failed" }
+    }
 }
 $PY = Join-Path $Repo ".venv\Scripts\python.exe"
 
@@ -33,8 +47,13 @@ Step "install runtime deps (requirements.txt)"
 # pip-installed from source — only the third-party runtime deps.
 # storage deps (paramiko/boto3) power the remote-volume feature,
 # psutil powers the GPU sampler and the kill-tree escalation.
-& $PY -m pip install -r requirements.txt --quiet --disable-pip-version-check
-if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
+# The bundle ships them all - pip only runs for a classic-venv install.
+if (Test-Path ".venv\Lib\site-packages\fastapi") {
+    Write-Host "    deps ship in the bundle - pip skipped"
+} else {
+    & $PY -m pip install -r requirements.txt --quiet --disable-pip-version-check
+    if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
+}
 
 Step "volume dirs"
 foreach ($d in "media\input", "media\output") {

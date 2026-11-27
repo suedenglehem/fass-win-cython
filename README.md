@@ -22,25 +22,31 @@ instruction ──> NLU (rules | llm) ──> EditPlan (strict schema)
 product module ships as a Cython-compiled `.pyd` extension (CPython 3.14,
 Windows amd64) — the logic is native code, no `.py` sources, no build
 toolchain, no Docker, no WSL. `windows\win-setup.ps1` sets everything up
-(venv, deps, bundled FFmpeg + TSDuck + MediaInfo), `windows\serve.ps1`
-serves; see [Windows deployment](#windows-deployment). The Docker/Linux
-deployments of the same product are documented in the source project.
+(bundled Python runtime, deps, bundled FFmpeg + TSDuck + MediaInfo),
+`windows\serve.ps1` serves; see [Windows deployment](#windows-deployment).
+The Docker/Linux deployments of the same product are documented in the
+source project.
 
 ## Quick start (clone → install → serve)
 
-Requires **Python 3.14 x64** — the shipped `.pyd` extensions are built
-for the CPython 3.14 ABI and import under nothing else.
+**No Python install needed.** The `.pyd` extensions are built for the
+CPython 3.14 ABI, and the matching interpreter ships *in the repo*:
+`windows\win-setup.ps1` unpacks `windows\venv-cp314-win64.zip` — the
+python.org redistributable CPython 3.14 with every runtime dep inside —
+into `.venv`. No system Python, no version hunt, no pip, no PyPI on the
+client (a classic `py -3.14 -m venv` install is still used when the
+bundle zip is absent).
 
 ```powershell
 git clone git@github.com:suedenglehem/fass-win-cython.git fass-win
 cd fass-win
 powershell -ExecutionPolicy Bypass -File windows\win-setup.ps1
-#   one-time, idempotent, no admin rights: creates the venv (.venv),
-#   installs requirements.txt (fastapi, uvicorn, pydantic, mcp,
-#   boto3/paramiko, psycopg2, httpx, psutil), creates the volume dirs,
-#   writes a sqlite+RAG default config, and fetches the bundled
+#   one-time, idempotent, no admin rights: unpacks the bundled Python 3.14
+#   runtime + deps (venv-cp314-win64.zip: fastapi, uvicorn, pydantic, mcp,
+#   boto3/paramiko, psycopg2, httpx, psutil) into .venv, creates the volume
+#   dirs, writes a sqlite+RAG default config, and fetches the bundled
 #   binaries (fdk-cuda FFmpeg, gyan fallback, TSDuck, MediaInfo,
-#   VMAF models). Override the interpreter: -Python "python"
+#   VMAF models). No bundle zip? Falls back to -Python "py -3.14" venv+pip.
 
 .venv\Scripts\python.exe -m fass "cut from 00:10 to 00:30 and resize to 720p" clip.mp4
 .venv\Scripts\python.exe -m fass "replace the audio with song.mp3" clip.mp4 --asset song=song.mp4
@@ -1316,8 +1322,11 @@ amd64); the full test suite is green on the compiled build (633 passed,
 powershell -ExecutionPolicy Bypass -File windows\win-setup.ps1
 ```
 
-Creates the venv, installs the runtime deps from `requirements.txt`
-(the product itself ships compiled — nothing is built here), creates
+Unpacks the **bundled Python runtime** (`windows\venv-cp314-win64.zip` —
+python.org redistributable CPython 3.14 + every dep from
+`requirements.txt`, so **no Python install is needed on the client**;
+without the zip it falls back to a classic `py -3.14` venv + pip — the
+product itself ships compiled, nothing is built here), creates
 the volume dirs, writes a sqlite+RAG default config, and **fetches the
 bundled binaries** (they are deliberately not committed — GitHub's 100 MB file
 limit): the **main FFmpeg binary** — the custom **`fdk-cuda75-ptx`

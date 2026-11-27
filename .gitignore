@@ -1,4 +1,5 @@
-.venv/
+.venv*/
+.bundle-build/
 __pycache__/
 *.pyc
 
@@ -9,6 +10,8 @@ windows/mediainfo/
 windows/tools/
 windows/*.7z
 windows/*.zip
+# ... EXCEPT the bundled runtime (the client install extracts this one)
+!windows/venv-cp314-win64.zip
 
 # runtime state
 media/
