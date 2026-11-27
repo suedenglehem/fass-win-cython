@@ -123,6 +123,21 @@ if (-not (Get-Item -ErrorAction SilentlyContinue "Env:FASS_ALLOW_EXECUTE")) {
     Set-Item "Env:FASS_ALLOW_EXECUTE" "1"
 }
 
+# GPU pin (windows\install.ps1 asks which card fass may use and stores its
+# host index in .fass-gpu-pin): exporting CUDA_VISIBLE_DEVICES=<picked>
+# here makes THAT card id 0 for the server and for every ffmpeg/tsp it
+# spawns — the pin the user granted, and the reason gpu.device is "0".
+# No pin file (no GPUs, or GPUs kept off) = nothing exported. Existing
+# env wins (passive reader, same rule as the volume pair).
+$pinFile = Join-Path $Repo ".fass-gpu-pin"
+if ((Test-Path $pinFile) -and -not (Get-Item -ErrorAction SilentlyContinue "Env:CUDA_VISIBLE_DEVICES")) {
+    $pin = (Get-Content $pinFile -Raw -ErrorAction SilentlyContinue).Trim()
+    if ($pin) {
+        Set-Item "Env:CUDA_VISIBLE_DEVICES" $pin
+        Write-Host "GPU pin: CUDA_VISIBLE_DEVICES=$pin (card $pin is id 0 for fass and its ffmpeg)"
+    }
+}
+
 # VMAF models: the fdk build's libvmaf has NO built-in models ("no such
 # built-in model: vmaf_v0.6.1"), so scoring needs the model file. The
 # value rides the libvmaf model= string, whose own parser splits on ':'

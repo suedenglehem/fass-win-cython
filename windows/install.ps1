@@ -1,24 +1,38 @@
-﻿# fass installer - picks the deployment, probes the GPU path.
+﻿# fass installer - picks the deployment, probes the GPU path, asks about
+# the LLM and about the GPUs (their PERMISSION is the user's, not ours).
 #
 #   powershell -ExecutionPolicy Bypass -File windows\install.ps1
-#   (non-interactive: -Mode native|docker  -Gpu ask|yes|no)
+#   (non-interactive: -Mode native|docker  -Gpu ask|yes|no  -Llm ask|yes|no)
 #
 # Flow:
-#   1. ask: NATIVE install (compiled .pyd + local venv, windows\serve.ps1)
-#      or DOCKER install (compose stack on 18000/18100)
+#   1. docker probe: NO docker CLI on the box -> the docker option is not
+#      offered at all (native is it). With docker: ask NATIVE or DOCKER
+#      (compiled .pyd + local venv, windows\serve.ps1 / compose stack on
+#      18000-18100).
 #   2. probe host GPUs (nvidia-smi)
-#   3. docker path: probe Docker Desktop's GPU support (enableGPUSupport)
-#   4. GPUs exist but docker GPU support is off -> explain and offer:
+#   3. LLM (user rule 2026-11-27): ask "do you have an LLM?"; YES ->
+#      configure it now (API flavor anthropic/openai, host, port [default
+#      8080], model, key) written into the deployment's config file; NO ->
+#      say where to do it later (Config tab).
+#   4. GPU permission (user rule 2026-11-27): GPUs exist -> ASK whether
+#      fass may use them. NO -> gpu disabled (cards stay for other work,
+#      e.g. local LLMs). YES with several cards -> ask WHICH one, reserve
+#      it as id 0 (native: the picked index goes to .fass-gpu-pin and
+#      serve.ps1 exports CUDA_VISIBLE_DEVICES=<picked>, gpu.device=0;
+#      docker: FASS_GPU_CVD=<picked> in docker\.env, gpu.device=0).
+#   5. docker path: probe Docker Desktop's GPU support (enableGPUSupport);
+#      GPUs exist but support is off -> offer:
 #        [E] run windows\enable-docker-gpu.ps1 (the one-shot enabler)
 #        [G] flip the GUI toggle yourself (Settings > Resources > Advanced)
-#        [K] keep GPUs off for fass - the cards stay for other work
-#            (e.g. local LLMs); the stack runs CPU-only
-#   5. run the matching compose file (base = no GPU; + compose.cython.gpu.yaml
+#        [K] keep GPUs off for fass - CPU-only stack
+#   6. run the matching compose file (base = no GPU; + compose.cython.gpu.yaml
 #      = GPU) and flip config.json gpu.enabled to match.
 
 param(
     [ValidateSet("ask","native","docker")] [string]$Mode = "ask",
-    [ValidateSet("ask","yes","no")]       [string]$Gpu  = "ask"
+    [ValidateSet("ask","yes","no")]       [string]$Gpu  = "ask",
+    [ValidateSet("ask","yes","no")]       [string]$Llm  = "ask",
+    [string]$GpuPin = ""                  # granted GPU index (default 0; with -Gpu yes it is fully non-interactive)
 )
 
 $ErrorActionPreference = "Stop"
@@ -29,6 +43,47 @@ function Step($msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
 function Ask($q, $default) {
     $r = Read-Host "$q [$default]"
     if ([string]::IsNullOrWhiteSpace($r)) { return $default } else { return $r.Trim().ToLower() }
+}
+function Ensure-Prop($obj, $name) {
+    # a section object on a PSCustomObject, created when absent
+    if (-not $obj.PSObject.Properties[$name]) { $obj | Add-Member NoteProperty $name ([pscustomobject]@{}) }
+    return $obj.$name
+}
+function Write-JsonFile($path, $obj) {
+    # UTF-8 WITHOUT BOM (config.py reads plain utf-8; ConvertTo-Json
+    # escapes non-ASCII to \uXXXX so content survives, formatting changes)
+    [IO.File]::WriteAllText($path, ($obj | ConvertTo-Json -Depth 12), (New-Object Text.UTF8Encoding $false))
+}
+function Set-LlmInConfig($cfgPath) {
+    # user rule 2026-11-27: the installer asks about the LLM and, when the
+    # user has one, sets it: API flavor (anthropic / openai-compatible),
+    # url(host), port (default 8080), model name, key.
+    $provider = Ask "API flavor: anthropic (api.anthropic.com) / openai (any OpenAI-compatible endpoint)" "openai"
+    $o = Get-Content $cfgPath -Raw | ConvertFrom-Json
+    $llm = Ensure-Prop $o "llm"
+    $llm | Add-Member NoteProperty provider $provider -Force
+    if ($provider -eq "openai") {
+        $host_ = (Read-Host "endpoint host (e.g. 127.0.0.1, 192.168.0.24, host.docker.internal)").Trim()
+        $portS = Ask "endpoint port" "8080"
+        $scheme = Ask "scheme (http / https)" "http"
+        $llm | Add-Member NoteProperty host $host_ -Force
+        $llm | Add-Member NoteProperty port ([int]$portS) -Force
+        $llm | Add-Member NoteProperty scheme $scheme -Force
+        Write-Host ("  endpoint: " + $scheme + "://" + $host_ + ":" + $portS + "/v1")
+    }
+    $model = (Read-Host "model name (as the endpoint lists it, e.g. qwen3-32b)").Trim()
+    $key = (Read-Host "API key (Enter for none on local endpoints)").Trim()
+    $llm | Add-Member NoteProperty model $model -Force
+    $llm | Add-Member NoteProperty api_key $key -Force
+    Write-JsonFile $cfgPath $o
+    Write-Host "LLM configured in $cfgPath (Config tab -> LLM shows and edits it)" -ForegroundColor Green
+}
+function Set-GpuInConfig($cfgPath, [bool]$on, [string]$device) {
+    $o = Get-Content $cfgPath -Raw | ConvertFrom-Json
+    $gpu = Ensure-Prop $o "gpu"
+    $gpu | Add-Member NoteProperty enabled $on -Force
+    $gpu | Add-Member NoteProperty device $device -Force
+    Write-JsonFile $cfgPath $o
 }
 
 # ---------------------------------------------------------------- choice
@@ -62,6 +117,36 @@ if ($Mode -eq "native") {
     Write-Host "`nnative path: windows\win-setup.ps1 probes the GPU + NVENC filters itself" -ForegroundColor Cyan
     & powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "win-setup.ps1")
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    $cfg = Join-Path $Repo ".fass-config.json"
+
+    # ---- LLM (user rule 2026-11-27)
+    Step "LLM"
+    $hasLlm = if ($Llm -eq "ask") { Ask "do you have an LLM endpoint fass should use? (yes/no)" "no" } else { $Llm }
+    if ($hasLlm -eq "yes") { Set-LlmInConfig $cfg }
+    else { Write-Host "no LLM set - generation runs rule-based. Add it anytime: Config tab -> LLM (provider, host, port, model, key)." -ForegroundColor Cyan }
+
+    # ---- GPU permission (user rule 2026-11-27: ASK before touching the cards)
+    Step "GPU permission"
+    if ($cards.Count -eq 0) {
+        Write-Host "no NVIDIA GPU on this host - fass runs CPU-only (nothing to enable)." -ForegroundColor Yellow
+    } else {
+        $mayUse = if ($Gpu -eq "ask") { Ask "may fass use the GPU(s) for encoding? (yes/no)" "yes" } else { $Gpu }
+        if ($mayGpu = ($mayUse -eq "yes")) {
+            $picked = if ($GpuPin) { $GpuPin } elseif ($cards.Count -gt 1) { Ask "GPU index" "0" } else { "0" }
+            # the picked host card becomes GPU 0 and the others follow as
+            # 1..N (CUDA_VISIBLE_DEVICES is an ORDERED list; serve.ps1
+            # exports .fass-gpu-pin verbatim; gpu.device=0 = the granted card)
+            $cvd = @($picked) + @(0..($cards.Count - 1) | Where-Object { "$_" -ne $picked }) -join ","
+            Set-GpuInConfig $cfg $true "0"
+            Set-Content (Join-Path $Repo ".fass-gpu-pin") $cvd -Encoding ascii
+            Write-Host ("GPU $picked = container GPU 0, the rest = 1..N (CUDA_VISIBLE_DEVICES=$cvd at serve)") -ForegroundColor Green
+        } else {
+            Set-GpuInConfig $cfg $false "all"
+            Remove-Item (Join-Path $Repo ".fass-gpu-pin") -Force -ErrorAction SilentlyContinue
+            Write-Host "GPU kept OFF for fass - the cards stay for other work (local LLMs etc.). Flip it anytime: Config tab -> GPU." -ForegroundColor Cyan
+        }
+    }
+
     # one-command native start (user rule 2026-11-27): the master copy lives
     # in windows\, a native install moves it to the repo root — the user
     # starts the whole system (RAG + fass) with a single fass.cmd
@@ -77,7 +162,7 @@ if (-not $docker) {
     Write-Host "docker CLI not found - install Docker Desktop (WSL2 backend) and re-run." -ForegroundColor Red
     exit 1
 }
-docker version --format "{{.Server.Version}}" 2>$null | Out-Null
+docker version --format "{{.Server.Version}}" > $null 2>$null
 if ($LASTEXITCODE -ne 0) {
     Write-Host "Docker daemon not reachable - start Docker Desktop and re-run." -ForegroundColor Red
     exit 1
@@ -93,53 +178,140 @@ foreach ($f in $composeFiles) {
     }
 }
 
-# GPU decision for the docker stack
+# GPU decision for the docker stack (user rule 2026-11-27: ASK permission;
+# granted card goes FIRST in the device_ids list written to
+# docker\compose.local.cython.gpu.yaml — device list position = in-container
+# index, so granted = container GPU 0 and the rest follow as 1..N; NEVER
+# count: all). CUDA_VISIBLE_DEVICES=${FASS_GPU_CVD:-0} (=0) in
+# compose.cython.gpu.yaml = the granted card; config gpu.device=0 points at
+# it. The compose up below adds the local file when it exists.
 $useGpu = $false
+$pin = "0"
+$envPath = "docker\.env"
+function Set-EnvKey([string]$key, [string]$val) {
+    # replace-or-append one key in docker/.env (compose reads it for ${...})
+    $lines = @()
+    if (Test-Path $envPath) { $lines = @(Get-Content $envPath) }
+    $done = $false
+    $lines = @($lines | ForEach-Object {
+        if ($_ -match "^\s*$([regex]::Escape($key))=") { $done = $true; "$key=$val" } else { $_ }
+    })
+    if (-not $done) { $lines += "$key=$val" }
+    [IO.File]::WriteAllLines((Join-Path $Repo $envPath), $lines, (New-Object Text.UTF8Encoding $false))
+}
+function Remove-EnvKey([string]$key) {
+    if (-not (Test-Path $envPath)) { return }
+    $lines = @(Get-Content $envPath | Where-Object { $_ -notmatch "^\s*$([regex]::Escape($key))=" })
+    [IO.File]::WriteAllLines((Join-Path $Repo $envPath), $lines, (New-Object Text.UTF8Encoding $false))
+}
 if ($cards.Count -eq 0) {
     Write-Host "no host GPU -> CPU-only stack (base compose file)." -ForegroundColor Yellow
 } else {
-    $store = Join-Path $env:APPDATA "Docker\settings-store.json"
-    $gpuOn = $false
-    if (Test-Path $store) {
-        $s = Get-Content $store -Raw | ConvertFrom-Json
-        $gpuOn = ($s.enableGPUSupport -eq $true)
-    }
-    if ($gpuOn) {
-        Write-Host "Docker Desktop GPU support: ON" -ForegroundColor Green
-        $useGpu = ($Gpu -ne "no")
-    } else {
-        Write-Host "Your GPUs exist but Docker Desktop GPU support is OFF - containers would"
-        Write-Host "not see them. Options:"
-        Write-Host "  e) run windows\enable-docker-gpu.ps1 (sets the setting + restarts Docker)"
-        Write-Host "  g) flip it yourself: Docker Desktop > Settings > Resources > Advanced > GPU support"
-        Write-Host "  k) keep GPUs OFF for fass (cards stay for local LLMs etc.) - CPU-only stack"
-        $a = if ($Gpu -eq "yes") { "e" } elseif ($Gpu -eq "no") { "k" } else { Ask "e / g / k" "k" }
-        switch ($a) {
-            "e" {
-                & powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "enable-docker-gpu.ps1")
-                if ($LASTEXITCODE -ne 0) { Write-Host "enabler failed - falling back to CPU-only" -ForegroundColor Yellow }
-                else { $useGpu = $true }
-            }
-            "g" {
-                Write-Host "Open Docker Desktop > Settings > Resources > Advanced > GPU support > ON > Apply & restart,"
-                Write-Host "then re-run windows\install.ps1 -Mode docker -Gpu yes."
-                exit 0
-            }
-            default { Write-Host "GPU kept off for fass (CPU-only stack)." -ForegroundColor Cyan }
+    $mayUse = if ($Gpu -eq "ask") { Ask "may fass use the GPU(s) for encoding? (yes/no)" "yes" } else { $Gpu }
+    if ($mayUse -eq "yes") {
+        if ($cards.Count -gt 1 -and -not $GpuPin) {
+            Write-Host "which GPU may fass use?" -ForegroundColor Cyan
+            for ($i = 0; $i -lt $cards.Count; $i++) { Write-Host ("  " + $i + ") " + $cards[$i]) }
+            $pin = Ask "GPU index" "0"
+        } elseif ($GpuPin) { $pin = $GpuPin }
+        $store = Join-Path $env:APPDATA "Docker\settings-store.json"
+        $gpuOn = $false
+        if (Test-Path $store) {
+            $s = Get-Content $store -Raw | ConvertFrom-Json
+            $gpuOn = ($s.enableGPUSupport -eq $true)
         }
+        if (-not $gpuOn) {
+            Write-Host "Your GPUs exist but Docker Desktop GPU support is OFF - containers would"
+            Write-Host "not see them. Options:"
+            Write-Host "  e) run windows\enable-docker-gpu.ps1 (sets the setting + restarts Docker)"
+            Write-Host "  g) flip it yourself: Docker Desktop > Settings > Resources > Advanced > GPU support"
+            Write-Host "  k) keep GPUs OFF for fass (cards stay for local LLMs etc.) - CPU-only stack"
+            $a = if ($Gpu -eq "yes") { "e" } else { Ask "e / g / k" "k" }
+            switch ($a) {
+                "e" {
+                    & powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "enable-docker-gpu.ps1")
+                    if ($LASTEXITCODE -ne 0) { Write-Host "enabler failed - falling back to CPU-only" -ForegroundColor Yellow }
+                    else { $useGpu = $true }
+                }
+                "g" {
+                    Write-Host "Open Docker Desktop > Settings > Resources > Advanced > GPU support > ON > Apply & restart,"
+                    Write-Host "then re-run windows\install.ps1 -Mode docker -Gpu yes."
+                    exit 0
+                }
+                default { Write-Host "GPU kept off for fass (CPU-only stack)." -ForegroundColor Cyan }
+            }
+        } else {
+            Write-Host "Docker Desktop GPU support: ON" -ForegroundColor Green
+            $useGpu = $true
+        }
+        if ($useGpu) {
+            # user rule 2026-11-27: the granted card is container GPU 0 and
+            # ALL other cards follow as 1..N. Two parts, both ordered with
+            # the granted card FIRST (verified live 2026-11-27: the
+            # device_ids LIST exposes the set in host-PCI order; CUDA_
+            # VISIBLE_DEVICES=<ordered list> is what renumbers — with
+            # device_ids ["1","0"] + CVD=1,0 CUDA idx 0 was the 4060 Ti,
+            # idx 1 the 4080 SUPER):
+            #   1) device_ids = [picked, ...rest] in the machine-local
+            #      docker\compose.local.cython.gpu.yaml (NEVER count: all;
+            #      compose merges device lists additively, so the
+            #      reservation lives in the local file, same pattern as the
+            #      source stack's compose.local.yaml);
+            #   2) FASS_GPU_CVD = "picked,rest..." in docker\.env ->
+            #      compose.cython.gpu.yaml exports it as CUDA_VISIBLE_DEVICES
+            #      -> the granted card is CUDA 0 for ffmpeg NVENC, gpu.device
+            #      "0" points at it (identical to the native .fass-gpu-pin).
+            $ids = @($pin) + @(0..($cards.Count - 1) | Where-Object { "$_" -ne $pin })
+            $idsStr = ($ids | ForEach-Object { '"' + $_ + '"' }) -join ", "
+            $cvdStr = $ids -join ","
+            $gpuLocal = "docker\compose.local.cython.gpu.yaml"
+            [IO.File]::WriteAllText((Join-Path $Repo $gpuLocal), @"
+# written by windows\install.ps1 (docker mode, $(Get-Date -Format 'yyyy-MM-dd HH:mm'))
+# GPU the user granted fass: host GPU $pin -> container GPU 0; the rest of
+# the cards follow in container GPUs 1..N. The device_ids list exposes them
+# (NEVER count: all); CUDA_VISIBLE_DEVICES=$cvdStr (docker\.env FASS_GPU_
+# CVD, exported by compose.cython.gpu.yaml) is what makes $pin CUDA 0. Edit
+# = change the order, then: docker compose -p fass-cython -f
+# docker\compose.cython.yaml -f docker\compose.cython.gpu.yaml -f $gpuLocal up -d
+services:
+  fass:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: [$idsStr]
+              capabilities: [gpu]
+"@, (New-Object Text.UTF8Encoding $false))
+            Set-EnvKey "FASS_GPU_CVD" $cvdStr
+            Remove-EnvKey "FASS_GPU_COUNT"
+            Remove-EnvKey "FASS_GPU_PIN"
+            Write-Host ("GPU list for the container: host GPU $pin = 0, the rest = 1..N (device_ids [$idsStr]; CUDA_VISIBLE_DEVICES=$cvdStr)") -ForegroundColor Green
+        }
+    } else {
+        Write-Host "GPU kept OFF for fass (CPU-only stack) - the cards stay for other work." -ForegroundColor Cyan
     }
 }
 
-# config.json gpu.enabled must match the chosen mode (the UI's GPU toggle)
+# config.json gpu.enabled (the UI's GPU toggle) must match the choice;
+# with the 2026-11-27 pin rule the encode device is 0 (the granted card is
+# in-container id 0 — it is the FIRST entry of the device_ids list).
 Step "config: gpu.enabled"
 $cfg = "docker-data-cython\config\config.json"
 if (Test-Path $cfg) {
     $raw = Get-Content $cfg -Raw
     $want = if ($useGpu) { "true" } else { "false" }
     $fixed = $raw -replace '("gpu"\s*:\s*\{[^}]*?"enabled"\s*:\s*)(true|false)', "`$1$want"
+    if ($useGpu) {
+        if ($fixed -match '"device"\s*:') {
+            $fixed = $fixed -replace '("gpu"\s*:\s*\{[^}]*?"device"\s*:\s*)"[^"]*"', '$1"0"'
+        } else {
+            $fixed = $fixed -replace '("gpu"\s*:\s*\{)', '$1"device": "0", '
+        }
+    }
     if ($fixed -ne $raw) {
-        Set-Content $cfg $fixed -Encoding UTF8
-        Write-Host "gpu.enabled -> $want"
+        [IO.File]::WriteAllText((Join-Path $Repo $cfg), $fixed, (New-Object Text.UTF8Encoding $false))
+        Write-Host "gpu.enabled -> $want$(if ($useGpu) { ' + device 0' })"
     } else { Write-Host "gpu.enabled already $want" }
 } else {
     Write-Host "no $cfg yet - the stack seeds it on first up; set it from the Config tab" -ForegroundColor Yellow
@@ -168,7 +340,14 @@ if (Test-Path $cfg) {
 # ($args is a RESERVED automatic variable - never splat it; $dargs is ours)
 Step "docker compose up"
 $dargs = @("compose", "-p", "fass-cython", "-f", "docker\compose.cython.yaml")
-if ($useGpu) { $dargs += @("-f", "docker\compose.cython.gpu.yaml") }
+if ($useGpu) {
+    # gpu overlay (wsl libs + CVD) + the machine-local device_ids list
+    # (granted card FIRST = container GPU 0, the rest follow as 1..N)
+    $dargs += @("-f", "docker\compose.cython.gpu.yaml")
+    if (Test-Path "docker\compose.local.cython.gpu.yaml") {
+        $dargs += @("-f", "docker\compose.local.cython.gpu.yaml")
+    }
+}
 $dargs += @("up", "-d")
 Write-Host ("docker " + ($dargs -join " ")) -ForegroundColor Cyan
 & docker @dargs

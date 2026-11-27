@@ -15,9 +15,15 @@ windows/*.zip
 
 # runtime state
 /fass.cmd
+.fass-gpu-pin
 media/
 data/
 .fass-config.json
 .fass-runs/
 worker-id.json
 *.log
+
+# machine-local docker deployment state (windows/install.ps1 docker mode)
+docker/.env
+docker/compose.local.cython.gpu.yaml
+docker-data-cython/

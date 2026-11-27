@@ -1,40 +1,62 @@
 # GPU overlay for the CYTHON stack — add it to the base file:
 #
 #   docker compose -p fass-cython -f docker/compose.cython.yaml \
-#       -f docker/compose.cython.gpu.yaml up -d --build
+#       -f docker/compose.cython.gpu.yaml -f docker/compose.local.cython.gpu.yaml up -d
 #
-# Omit it when the host has no GPU, when Docker Desktop's GPU support is
-# off, or when the user deliberately keeps the cards for other work (local
-# LLMs) — the base file runs CPU-only and fass generates without GPU.
+# GPU EXPOSURE lives in the machine-local docker/compose.local.cython.gpu.yaml
+# (user rule 2026-11-27: never expose "all" — expose an ORDERED device_ids
+# list whose FIRST entry is the card the user granted fass; CUDA_VISIBLE_
+# DEVICES (FASS_GPU_CVD below) then lists the SAME order, which is what
+# makes the granted card CUDA 0 and the rest follow as 1..N):
+#
+#   services:
+#     fass:
+#       deploy:
+#         resources:
+#           reservations:
+#             devices:
+#               - driver: nvidia
+#                 device_ids: ["1", "0"]   # host GPU 1 granted -> container 0
+#                 capabilities: [gpu]
+#
+# windows\install.ps1 (docker mode) writes that file + FASS_GPU_CVD from the
+# GPU the user picked at install (the other cards stay listed, shifted to
+# 1..N); config gpu.device=0 points at the granted card. Without the local
+# file (manual runs), write it by hand in the same shape — compose REJECTS
+# an empty GPU reservation, so this overlay is what makes the gpu file usable
+# at all. Omit both GPU files when the host has no GPU, when Docker Desktop's
+# GPU support is off, or when the user keeps the cards for other work (local
+# LLMs) — the base file runs CPU-only.
 #
 # How GPU works on Docker Desktop (WSL2 GPU paravirtualization), verified
 # 2026-11-25 on RTX 4080 SUPER + 4060 Ti, driver 617.14:
 #   - Docker Desktop Settings > Resources > Advanced > GPU support must be
 #     ON (windows/enable-docker-gpu.ps1 sets it; the GUI path is the same
 #     setting). Without it the engine rejects the nvidia device reservation.
-#   - deploy.devices driver=nvidia -> the container gets /dev/dxg (WSL has
-#     no /dev/nvidia* — that is normal, the dxg path IS the driver).
+#   - deploy devices -> the container gets /dev/dxg (WSL has no /dev/nvidia*
+#     — that is normal, the dxg path IS the driver).
 #   - /usr/lib/wsl/lib (the Windows NVIDIA driver's WSL libs: libcuda,
 #     libnvidia-encode = NVENC, libnvcuvid = NVDEC, nvidia-smi) mounts
 #     read-only; PATH + LD_LIBRARY_PATH make ffmpeg NVENC and fass's
 #     nvidia-smi probe work.
+#   - ENUMERATION (verified live 2026-11-27 on RTX 4080 SUPER + 4060 Ti):
+#     the device_ids LIST exposes the cards in HOST-PCI order; CUDA_
+#     VISIBLE_DEVICES is what RENUMBERS them. With device_ids ["1","0"],
+#     CVD=1,0 answered CUDA idx 0 = 4060 Ti (granted), idx 1 = 4080 SUPER;
+#     CVD=1 alone answered CUDA idx 0 = 4060 Ti as well. So the granted-
+#     first CUDA order = CUDA_VISIBLE_DEVICES="picked,rest..." — that is
+#     FASS_GPU_CVD below (windows\install.ps1 writes it; default 0 = host
+#     GPU 0 granted). nvidia-smi inside the container keeps HOST order
+#     (it reads the WSL driver, not CUDA), so config gpu.device "0" is
+#     the CUDA-granted card = host $pin.
 # The compose syntax here (deploy.resources.reservations.devices) is what
 # compose validates; the Docker Engine device_ids / gpu: keys are rejected
-# by compose v5.6.1.
-# CUDA_VISIBLE_DEVICES is the IN-CONTAINER index: 0 = host GPU 0. For a
-# non-zero host pin N, the source stack's rule applies (expose ["0","N"],
-# CVD=1 — the raw host index is not a valid in-container value).
-# Also flip config.json gpu.enabled=true (the UI's GPU toggle) — the probe
-# alone does not enable it.
+# by compose v5.6.1. The device_ids LIST exposes the SET (host-PCI order
+# inside the container); the CUDA VISIBLE_DEVICES order is the renumbering
+# (see the enumeration note above) — that combination is what lands the
+# granted card at container GPU 0.
 services:
   fass:
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
     volumes:
       - /usr/lib/wsl/lib:/usr/lib/wsl/lib:ro
     environment:

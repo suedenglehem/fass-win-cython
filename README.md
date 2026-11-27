@@ -542,10 +542,15 @@ Sections, top to bottom:
   install-time `FASS_GPU_CVD` — through, so an Apply never moves the
   encode off its card) — the knob for when NVENC runs out of VRAM on a
   card your desktop has saturated. Which cards are
-  *visible* at all stays a deployment concern — the container gets
-  **all** host GPUs by default, because a single-GPU presentation
-  breaks NVENC (`OpenEncodeSessionEx failed: unsupported device (2)`);
-  a partial reservation (`FASS_GPU_PIN`) is still the container-deployment story.
+  *visible* at all stays a deployment concern — the install exposes an
+  **ordered device list** (never "all"): the card granted at install is
+  listed FIRST, every other card follows it, and `CUDA_VISIBLE_DEVICES`
+  carries the same order, so the granted card is the container's GPU 0
+  and the rest are 1..N (user rule 2026-11-27; verified live 2026-11-27
+  with a non-zero grant — `device_ids ["1","0"]` + CVD `1,0` answered
+  CUDA 0 = the granted card). A single-GPU presentation is what breaks
+  NVENC (`OpenEncodeSessionEx failed: unsupported device (2)`) — that is
+  why the other cards stay in the list.
   Card support:
   NVIDIA **Turing (sm_75) through Blackwell (sm_120)** — the full
   generation list is in [Docker deployment](#docker-deployment).
