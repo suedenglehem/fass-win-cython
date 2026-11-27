@@ -293,6 +293,20 @@ services:
     }
 }
 
+# ---- LLM (user rule 2026-11-27, docker path: the same ask as native). The
+# stack seeds docker-data-cython\config\config.json on its FIRST up, so on a
+# fresh box there is no file to write yet — the pointer prints, and the ask
+# runs on the NEXT install run (file present) or from the Config tab.
+Step "LLM"
+$cfg = "docker-data-cython\config\config.json"
+if (Test-Path $cfg) {
+    $hasLlm = if ($Llm -eq "ask") { Ask "do you have an LLM endpoint fass should use? (yes/no)" "no" } else { $Llm }
+    if ($hasLlm -eq "yes") { Set-LlmInConfig $cfg }
+    else { Write-Host "no LLM set - generation runs rule-based. Add it anytime: Config tab -> LLM (provider, host, port, model, key)." -ForegroundColor Cyan }
+} else {
+    Write-Host "no $cfg yet (the stack seeds it on first up) - set the LLM after the stack is up: Config tab -> LLM, then re-run this installer." -ForegroundColor Yellow
+}
+
 # config.json gpu.enabled (the UI's GPU toggle) must match the choice;
 # with the 2026-11-27 pin rule the encode device is 0 (the granted card is
 # in-container id 0 — it is the FIRST entry of the device_ids list).
