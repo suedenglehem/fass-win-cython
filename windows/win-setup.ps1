@@ -259,14 +259,23 @@ if ($ff) {
 }
 
 Step "done"
+# one-command native start: ship the launcher to the repo root (idempotent,
+# same copy install.ps1 makes — win-setup may run standalone too)
+$fcmd = Join-Path $PSScriptRoot "fass.cmd"
+if (Test-Path $fcmd) {
+    Copy-Item $fcmd (Join-Path $Repo "fass.cmd") -Force
+    Write-Host "    fass.cmd copied to the repo root (the one-command start)"
+}
 Write-Host @"
 
-  start the service :  powershell -ExecutionPolicy Bypass -File windows\serve.ps1
-  the RAG service   :  powershell -ExecutionPolicy Bypass -File windows\rag-serve.ps1
-                       (dockerized fass-rag, corpus baked into the image)
-                       - or no-Docker: windows\rag-local.ps1 after building
-                       the corpus once (see rag\corpus\BUILD-RECIPE.md)
-  then open         :  http://localhost:8000
+  ONE command starts it all :  fass.cmd      (native RAG :8100 + fass :8000)
+  (the two launchers, for running them apart:
+   start fass  :  powershell -ExecutionPolicy Bypass -File windows\serve.ps1
+   start RAG   :  powershell -ExecutionPolicy Bypass -File windows\rag-local.ps1
+                  (dockerized fass-rag: windows\rag-serve.ps1, corpus baked in)
+                  - or no-Docker: windows\rag-local.ps1 after building
+                  the corpus once (see rag\corpus\BUILD-RECIPE.md))
+  then open                  :  http://localhost:8000
 
   volumes: media\input (files to process), media\output (results + the
   sample 'titan.mp4' stays in media\). Override with FASS_INPUT_DIR /

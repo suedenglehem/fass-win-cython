@@ -14,6 +14,7 @@ windows/*.zip
 !windows/venv-cp314-win64.zip
 
 # runtime state
+/fass.cmd
 media/
 data/
 .fass-config.json

@@ -32,11 +32,19 @@ function Ask($q, $default) {
 }
 
 # ---------------------------------------------------------------- choice
+# docker probe (user rule 2026-11-27): with no docker on the box there is
+# no docker option to pick — the choice line is not shown, native is it.
+$dockerPresent = [bool](Get-Command docker -ErrorAction SilentlyContinue)
 if ($Mode -eq "ask") {
     Write-Host "How do you want to run fass?" -ForegroundColor Cyan
     Write-Host "  1) NATIVE - compiled Windows build (this folder, .venv, windows\serve.ps1)"
-    Write-Host "  2) DOCKER - compose stack (web UI 18000, RAG 18100)"
-    $Mode = Ask "native / docker" "native"
+    if ($dockerPresent) {
+        Write-Host "  2) DOCKER - compose stack (web UI 18000, RAG 18100)"
+        $Mode = Ask "native / docker" "native"
+    } else {
+        Write-Host "docker not found on this machine - NATIVE is the only option." -ForegroundColor Yellow
+        $Mode = "native"
+    }
 }
 
 # ---------------------------------------------------------------- GPU probe
@@ -53,7 +61,13 @@ if ($cards.Count -gt 0) {
 if ($Mode -eq "native") {
     Write-Host "`nnative path: windows\win-setup.ps1 probes the GPU + NVENC filters itself" -ForegroundColor Cyan
     & powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "win-setup.ps1")
-    exit $LASTEXITCODE
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    # one-command native start (user rule 2026-11-27): the master copy lives
+    # in windows\, a native install moves it to the repo root — the user
+    # starts the whole system (RAG + fass) with a single fass.cmd
+    Copy-Item (Join-Path $PSScriptRoot "fass.cmd") (Join-Path $Repo "fass.cmd") -Force
+    Write-Host "`nstart everything with ONE command:  fass.cmd   (RAG :8100 + fass :8000)" -ForegroundColor Green
+    exit 0
 }
 
 # ---------------------------------------------------------------- docker path

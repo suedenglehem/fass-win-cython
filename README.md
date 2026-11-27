@@ -50,8 +50,9 @@ powershell -ExecutionPolicy Bypass -File windows\win-setup.ps1
 
 .venv\Scripts\python.exe -m fass "cut from 00:10 to 00:30 and resize to 720p" clip.mp4
 .venv\Scripts\python.exe -m fass "replace the audio with song.mp3" clip.mp4 --asset song=song.mp4
-powershell -File windows\serve.ps1        # web UI + JSON API on :8000
-powershell -File windows\rag-local.ps1    # RAG doc service on :8100
+fass.cmd                        # ONE command: native RAG (:8100) + web UI/API (:8000)
+#   (the two launchers apart: powershell -File windows\serve.ps1 and
+#    powershell -File windows\rag-local.ps1; fass.cmd runs both, idempotent)
 ```
 
 Every request returns one of four structured outcomes — `ready`,
@@ -1342,7 +1343,17 @@ respected, never overwritten, and the PATH bootstrap prefers the fdk
 build when several sit side by side. The setup prints a capability
 probe: NVENC encoders, CUDA filters, libfdk_aac presence.
 
-**Serve:**
+**Serve — one command:** a native install puts **`fass.cmd`** at the repo
+root (`windows\install.ps1` / `win-setup.ps1` copy it from `windows\`).
+It fires both native services — `windows\rag-local.ps1` (RAG, :8100) then
+`windows\serve.ps1` (UI/API, :8000) — so the whole system starts with a
+single line; both launchers are pidfile-idempotent, RAG is fail-open.
+
+```
+fass.cmd
+```
+
+**Serve — the launcher apart:**
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File windows\serve.ps1
