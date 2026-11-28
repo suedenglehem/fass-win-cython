@@ -19,13 +19,19 @@
 #      e.g. local LLMs). YES with several cards -> ask WHICH one, reserve
 #      it as id 0 (native: the picked index goes to .fass-gpu-pin and
 #      serve.ps1 exports CUDA_VISIBLE_DEVICES=<picked>, gpu.device=0;
-#      docker: FASS_GPU_CVD=<picked> in docker\.env, gpu.device=0).
-#   5. docker path: probe Docker Desktop's GPU support (enableGPUSupport);
+#      docker: the granted card FIRST in device_ids + FASS_GPU_CVD).
+#   5. ports (user rule 2026-11-28): probe the service ports; a port held
+#      by another process -> ASK which port to take instead. Native: the
+#      pair goes to .fass-ports (fass.cmd reads it) + config rag.url;
+#      docker: to docker\.env (FASS_UI_PORT / FASS_RAG_PORT, the compose
+#      ports interpolate them). The fass port reminder: 0.0.0.0 + Windows
+#      Firewall means LAN peers need a rule (printed, never run).
+#   6. docker path: probe Docker Desktop's GPU support (enableGPUSupport);
 #      GPUs exist but support is off -> offer:
 #        [E] run windows\enable-docker-gpu.ps1 (the one-shot enabler)
 #        [G] flip the GUI toggle yourself (Settings > Resources > Advanced)
 #        [K] keep GPUs off for fass - CPU-only stack
-#   6. run the matching compose file (base = no GPU; + compose.cython.gpu.yaml
+#   7. run the matching compose file (base = no GPU; + compose.cython.gpu.yaml
 #      = GPU) and flip config.json gpu.enabled to match.
 
 param(
@@ -84,6 +90,35 @@ function Set-GpuInConfig($cfgPath, [bool]$on, [string]$device) {
     $gpu | Add-Member NoteProperty enabled $on -Force
     $gpu | Add-Member NoteProperty device $device -Force
     Write-JsonFile $cfgPath $o
+}
+function Test-PortFree([int]$Port) {
+    # a LISTEN on the port (any address) = taken; Get-NetTCPConnection is
+    # the PS 5.1 native probe (no admin needed for the listen table)
+    return ($null -eq (Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue))
+}
+function Port-Owner([int]$Port) {
+    $c = Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $c) { return "" }
+    $own = Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue
+    if ($own) { return $own.ProcessName }
+    return ("PID " + $c.OwningProcess)
+}
+function Ask-Port([string]$label, [int]$default) {
+    # loop until we get a numeric port that is actually free
+    $p = Ask ($label + " port") "$default"
+    while (-not ($p -match '^\d{1,5}$') -or -not (Test-PortFree ([int]$p))) {
+        Write-Host ("  " + $p + " is not a free port on this machine - pick another") -ForegroundColor Yellow
+        $p = Ask ($label + " port") "$default"
+    }
+    return [int]$p
+}
+function Show-FirewallNote([int]$Port) {
+    # serve.ps1 binds 0.0.0.0 (the docker UI port is published on
+    # 127.0.0.1 only) -> LAN peers reach the UI only with a Firewall rule.
+    # We PRINT the command, never run it (it needs elevation, it is the
+    # user's call).
+    Write-Host ("fass web UI listens on 0.0.0.0:" + $Port + " - other machines on the LAN reach it only if Windows Firewall allows TCP " + $Port + ":") -ForegroundColor Cyan
+    Write-Host ('  netsh advfirewall firewall add rule name="fass ' + $Port + '" dir=in action=allow protocol=TCP localport=' + $Port + "   (elevated shell; skip it for local-only use)") -ForegroundColor Gray
 }
 
 # ---------------------------------------------------------------- choice
@@ -151,7 +186,33 @@ if ($Mode -eq "native") {
     # in windows\, a native install moves it to the repo root — the user
     # starts the whole system (RAG + fass) with a single fass.cmd
     Copy-Item (Join-Path $PSScriptRoot "fass.cmd") (Join-Path $Repo "fass.cmd") -Force
-    Write-Host "`nstart everything with ONE command:  fass.cmd   (RAG :8100 + fass :8000)" -ForegroundColor Green
+
+    # ---- ports (user rule 2026-11-28): probe 8000 (fass) + 8100 (rag);
+    # a port held by another process -> ASK which port to take. The pair
+    # lands in .fass-ports (fass.cmd start/status read it) and rag.url in
+    # the config (the server finds its RAG at the chosen port).
+    Step "port probe (fass :8000, rag :8100)"
+    $portFass = 8000
+    $portRag = 8100
+    foreach ($probe in @(@(8000, "fass web UI"), @(8100, "native rag"))) {
+        if (-not (Test-PortFree $probe[0])) {
+            $own = Port-Owner $probe[0]
+            Write-Host ($probe[0] + " is already LISTENed by " + $own + " - " + $probe[1] + " needs another port") -ForegroundColor Yellow
+            $np = Ask-Port ($probe[1] + " port") $probe[0]
+            if ($probe[0] -eq 8000) { $portFass = $np } else { $portRag = $np }
+        }
+    }
+    Set-Content (Join-Path $Repo ".fass-ports") ($portFass.ToString() + " " + $portRag.ToString()) -Encoding ascii
+    if ($portRag -ne 8100 -and (Test-Path $cfg)) {
+        $o = Get-Content $cfg -Raw | ConvertFrom-Json
+        $rag = Ensure-Prop $o "rag"
+        $rag | Add-Member NoteProperty url ("http://127.0.0.1:" + $portRag) -Force
+        Write-JsonFile $cfg $o
+        Write-Host ("rag.url -> http://127.0.0.1:" + $portRag + " (Config tab -> RAG)") -ForegroundColor Green
+    }
+    Write-Host ("ports: fass " + $portFass + " / rag " + $portRag + " (stored in .fass-ports; fass.cmd uses them)") -ForegroundColor Green
+    Show-FirewallNote $portFass
+    Write-Host "`nstart everything with ONE command:  fass.cmd start   (RAG :$portRag + fass :$portFass; fass.cmd help lists the options)" -ForegroundColor Green
     exit 0
 }
 
@@ -177,6 +238,26 @@ foreach ($f in $composeFiles) {
         exit 1
     }
 }
+
+# ---- ports (user rule 2026-11-28, docker path): probe the published pair
+# 18000 (UI) + 18100 (RAG); taken -> ASK which ports to take. compose
+# interpolates them from docker\.env (FASS_UI_PORT / FASS_RAG_PORT).
+Step "port probe (UI :18000, RAG :18100)"
+$portUi = 18000
+$portRag = 18100
+foreach ($probe in @(@(18000, "fass UI"), @(18100, "RAG"))) {
+    if (-not (Test-PortFree $probe[0])) {
+        $own = Port-Owner $probe[0]
+        Write-Host ($probe[0] + " is already LISTENed by " + $own + " - " + $probe[1] + " needs another port") -ForegroundColor Yellow
+        $np = Ask-Port ($probe[1] + " port") $probe[0]
+        if ($probe[0] -eq 18000) { $portUi = $np } else { $portRag = $np }
+    }
+}
+Set-EnvKey "FASS_UI_PORT" $portUi
+Set-EnvKey "FASS_RAG_PORT" $portRag
+Write-Host ("ports: UI " + $portUi + " / RAG " + $portRag + " (docker\.env FASS_UI_PORT / FASS_RAG_PORT)") -ForegroundColor Green
+Write-Host ("this stack publishes the UI on 127.0.0.1:" + $portUi + " only (no LAN exposure, no Firewall rule needed). For LAN access, publish it on 0.0.0.0:" + $portUi + " in docker\compose.cython.yaml AND allow TCP " + $portUi + ":") -ForegroundColor Cyan
+Write-Host ('  netsh advfirewall firewall add rule name="fass ' + $portUi + '" dir=in action=allow protocol=TCP localport=' + $portUi + "   (elevated shell)") -ForegroundColor Gray
 
 # GPU decision for the docker stack (user rule 2026-11-27: ASK permission;
 # granted card goes FIRST in the device_ids list written to

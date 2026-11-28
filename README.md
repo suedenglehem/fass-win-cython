@@ -50,9 +50,10 @@ powershell -ExecutionPolicy Bypass -File windows\win-setup.ps1
 
 .venv\Scripts\python.exe -m fass "cut from 00:10 to 00:30 and resize to 720p" clip.mp4
 .venv\Scripts\python.exe -m fass "replace the audio with song.mp3" clip.mp4 --asset song=song.mp4
-fass.cmd                        # ONE command: native RAG (:8100) + web UI/API (:8000)
-#   (the two launchers apart: powershell -File windows\serve.ps1 and
-#    powershell -File windows\rag-local.ps1; fass.cmd runs both, idempotent)
+fass.cmd start                  # ONE command: native RAG (:8100) + web UI/API (:8000)
+#   (stop / status / help are the other options — a bare fass.cmd shows help;
+#    the two launchers apart: powershell -File windows\serve.ps1 and
+#    powershell -File windows\rag-local.ps1; fass.cmd start runs both, idempotent)
 ```
 
 Every request returns one of four structured outcomes — `ready`,
@@ -1350,12 +1351,19 @@ probe: NVENC encoders, CUDA filters, libfdk_aac presence.
 
 **Serve — one command:** a native install puts **`fass.cmd`** at the repo
 root (`windows\install.ps1` / `win-setup.ps1` copy it from `windows\`).
-It fires both native services — `windows\rag-local.ps1` (RAG, :8100) then
-`windows\serve.ps1` (UI/API, :8000) — so the whole system starts with a
-single line; both launchers are pidfile-idempotent, RAG is fail-open.
+Options (user rule 2026-11-28): **`fass.cmd start`** starts both native
+services — `windows\rag-local.ps1` (RAG) then `windows\serve.ps1`
+(UI/API) — **`stop`** stops both (exact pidfile PIDs only), **`status`**
+shows UP/DOWN from `/healthz` + `/readyz`, **`help`** prints this; a bare
+`fass.cmd` shows the help. Both launchers are pidfile-idempotent, RAG is
+fail-open. Ports: the install probes :8000/:8100, asks for others when
+taken, and stores the pair in `.fass-ports` (which `fass.cmd` reads);
+the fass UI listens on 0.0.0.0, so LAN peers need a Windows Firewall
+rule for it (the installer prints the exact `netsh` command, never
+runs it).
 
 ```
-fass.cmd
+fass.cmd start
 ```
 
 **Serve — the launcher apart:**

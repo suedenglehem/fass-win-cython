@@ -16,6 +16,7 @@ windows/*.zip
 # runtime state
 /fass.cmd
 .fass-gpu-pin
+.fass-ports
 media/
 data/
 .fass-config.json

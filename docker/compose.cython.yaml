@@ -42,7 +42,9 @@ services:
     image: boris271142/fass:win10.cython
     container_name: fass-cython
     ports:
-      - "127.0.0.1:18000:8000"
+      # published host port from docker/.env (windows\install.ps1's port
+      # probe writes FASS_UI_PORT when 18000 is taken; default 18000)
+      - "127.0.0.1:${FASS_UI_PORT:-18000}:8000"
     volumes:
       - ../docker-data-cython/input:/input
       - ../docker-data-cython/output:/output
@@ -109,7 +111,8 @@ services:
     image: boris271142/fass-rag:win10.cython
     container_name: fass-rag-cython
     ports:
-      - "127.0.0.1:18100:8100"
+      # published host port from docker/.env (FASS_RAG_PORT, default 18100)
+      - "127.0.0.1:${FASS_RAG_PORT:-18100}:8100"
     # The probe runs the rag-health console script (entry point present in
     # the cython image; `python -m rag.health` is NOT — compiled modules
     # have no code object for -m).
