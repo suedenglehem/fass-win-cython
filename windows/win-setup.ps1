@@ -87,6 +87,7 @@ if (-not (Test-Path $cfg)) {
     Write-Host "    sqlite + rag defaults written: $cfg"
 } else {
     $o = Get-Content $cfg -Raw | ConvertFrom-Json
+    $ok = $false
     if (-not $o.PSObject.Properties["db"]) {
         $o | Add-Member NoteProperty db ([pscustomobject]@{ engine = "sqlite"; database = "data/fass.db" })
         $ok = $true
@@ -97,11 +98,35 @@ if (-not (Test-Path $cfg)) {
             else { $o.db | Add-Member NoteProperty database "data/fass.db" }
         $ok = $true
     }
+    # rag (native posture = enabled, same as the compose deployment): a
+    # config without a rag section runs RAG-OFF (RagConfig.enabled
+    # defaults false), and with the DEFAULT url (http://fass-rag:8100 —
+    # the compose service name) it would not reach the native RAG
+    # anyway. The repair adds/fixes ONLY these two keys (timeout_ms,
+    # top_k, corpus... of an existing section survive); the port follows
+    # .fass-ports when install.ps1 moved it.
+    $ragPort = 8100
+    $ports = Join-Path $Repo ".fass-ports"
+    if (Test-Path $ports) {
+        $tk = @((Get-Content $ports -Raw) -split '\s+' | Where-Object { $_ })
+        if ($tk.Count -ge 2) { $ragPort = $tk[1] }
+    }
+    $ragUrl = "http://127.0.0.1:" + $ragPort
+    if (-not $o.PSObject.Properties["rag"]) {
+        $o | Add-Member NoteProperty rag ([pscustomobject]@{ enabled = $true; url = $ragUrl })
+        $ok = $true
+    } else {
+        if (-not [bool]$o.rag.enabled) { $o.rag | Add-Member -Force NoteProperty enabled $true; $ok = $true }
+        if ("$($o.rag.url)" -notmatch "127\.0\.0\.1|localhost") {
+            $o.rag | Add-Member -Force NoteProperty url $ragUrl
+            $ok = $true
+        }
+    }
     if ($ok) {
         [IO.File]::WriteAllText($cfg, ($o | ConvertTo-Json -Depth 12), (New-Object Text.UTF8Encoding $false))
-        Write-Host "    db repaired to the native rule: engine=sqlite, database=data/fass.db (all other keys kept)" -ForegroundColor Green
+        Write-Host "    config repaired to the native rule: db=sqlite (data/fass.db), rag=enabled at $ragUrl (all other keys kept)" -ForegroundColor Green
     } else {
-        Write-Host "    existing $cfg respected (sqlite)"
+        Write-Host "    existing $cfg respected (sqlite + rag)"
     }
 }
 
