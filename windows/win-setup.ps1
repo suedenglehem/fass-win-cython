@@ -62,9 +62,18 @@ foreach ($d in "media\input", "media\output") {
 }
 
 Step "db config"
-# native default: sqlite (no Docker needed). Only created when absent —
-# an existing .fass-config.json is never touched; flip the Config tab's
-# engine dropdown back to postgres any time (live reconnect, no restart).
+# native rule (user 2026-11-26: "standalone must use sqlite3"; reinforced
+# 2026-11-28 after native booted on the postgres default): the native
+# deployment ALWAYS runs sqlite. Missing config: seed the sqlite + rag
+# defaults. EXISTING config: its db section is REPAIRED in place when it
+# does not say sqlite — configs written before this seed existed (the
+# install/Config-tab flows) carry host/port/user keys and NO engine,
+# which defaults to postgres: native has no fass-db service, the connect
+# fails open and the Runs history/settings mirror silently never lands.
+# The repair sets engine + database only (every other key of the config
+# survives; the postgres keys stay for the Config tab's form, sqlite
+# ignores them). A deliberate Config-tab switch to postgres stays live
+# until the next setup run, which restores the native posture.
 $cfg = Join-Path $Repo ".fass-config.json"
 if (-not (Test-Path $cfg)) {
     # WriteAllText = UTF-8 WITHOUT BOM (config.py reads plain utf-8 — a BOM
@@ -77,7 +86,23 @@ if (-not (Test-Path $cfg)) {
     [IO.File]::WriteAllText($cfg, '{"db": {"engine": "sqlite", "database": "data/fass.db"}, "rag": {"enabled": true, "url": "http://127.0.0.1:8100"}, "streaming": {"http_base_url": ""}}')
     Write-Host "    sqlite + rag defaults written: $cfg"
 } else {
-    Write-Host "    existing $cfg respected"
+    $o = Get-Content $cfg -Raw | ConvertFrom-Json
+    if (-not $o.PSObject.Properties["db"]) {
+        $o | Add-Member NoteProperty db ([pscustomobject]@{ engine = "sqlite"; database = "data/fass.db" })
+        $ok = $true
+    } elseif ("$($o.db.engine)" -ne "sqlite") {
+        if ($o.db.PSObject.Properties["engine"]) { $o.db.engine = "sqlite" } `
+            else { $o.db | Add-Member NoteProperty engine "sqlite" }
+        if ($o.db.PSObject.Properties["database"]) { $o.db.database = "data/fass.db" } `
+            else { $o.db | Add-Member NoteProperty database "data/fass.db" }
+        $ok = $true
+    }
+    if ($ok) {
+        [IO.File]::WriteAllText($cfg, ($o | ConvertTo-Json -Depth 12), (New-Object Text.UTF8Encoding $false))
+        Write-Host "    db repaired to the native rule: engine=sqlite, database=data/fass.db (all other keys kept)" -ForegroundColor Green
+    } else {
+        Write-Host "    existing $cfg respected (sqlite)"
+    }
 }
 
 Step "binaries"
