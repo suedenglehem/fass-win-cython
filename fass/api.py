@@ -55,6 +55,7 @@ from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse,
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from fass import __version__, dockerctl, execute, gpu, hls, remote, vca, vmaf
+from fass.binaries import ffmpeg_bin, ffprobe_bin
 from fass.config import (
     ConfigUnavailable,
     FassConfig,
@@ -1194,8 +1195,10 @@ def multicast_status_clear() -> None:
 
 # The postgres storage layer behind the Runs tab and the Config tab's
 # db section (settings + runs + logs + the worker registry). fass.db
-# imports psycopg2 at module level — a deployment without the driver
-# stays file-only: _dbmod() then returns None and the /v1/db routes
+# imports psycopg2 only when the driver is present (2026-11-29: native
+# sqlite installs ship without it and import fine — engine=postgres then
+# fails fail-open with an honest detail), so an import failure here means
+# a genuinely broken module: _dbmod() returns None and the /v1/db routes
 # report that instead of 500'ing every 20 s health poll.
 
 def _dbmod():
@@ -2296,7 +2299,7 @@ def create_app() -> FastAPI:
             raise HTTPException(404, f"{name} not found in the {target} folder")
         if not ffprobe_available():
             raise HTTPException(502, "ffprobe is not installed on this build")
-        cmd = ["ffprobe", "-v", "quiet", "-print_format", "json",
+        cmd = [ffprobe_bin(), "-v", "quiet", "-print_format", "json",
                "-show_format", "-show_streams", str(path)]
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True,
@@ -2334,7 +2337,7 @@ def create_app() -> FastAPI:
             raise HTTPException(404, f"{name} not found in the {target} folder")
         if not ffprobe_available():
             raise HTTPException(502, "ffprobe is not installed on this build")
-        probe = ["ffprobe", "-v", "quiet", "-print_format", "json",
+        probe = [ffprobe_bin(), "-v", "quiet", "-print_format", "json",
                  "-show_format", str(path)]
         try:
             p = subprocess.run(probe, capture_output=True, text=True,
@@ -2398,7 +2401,7 @@ def create_app() -> FastAPI:
             raise HTTPException(502, "ffprobe is not installed on this build")
 
         # Probe for the codec (the gate) and the duration (the remux warning).
-        probe = ["ffprobe", "-v", "quiet", "-print_format", "json",
+        probe = [ffprobe_bin(), "-v", "quiet", "-print_format", "json",
                  "-show_format", "-show_streams", str(path)]
         try:
             p = subprocess.run(probe, capture_output=True, text=True,
@@ -2458,7 +2461,7 @@ def create_app() -> FastAPI:
                              f"wait for the conversion.")
                 try:
                     r = subprocess.run(
-                        ["ffmpeg", "-y", "-v", "error", "-i", str(path),
+                        [ffmpeg_bin(), "-y", "-v", "error", "-i", str(path),
                          "-c", "copy", "-f", "mp4", str(target)],
                         capture_output=True, text=True,
                         timeout=_vviz_timeout(), check=False)
@@ -3962,7 +3965,7 @@ def create_app() -> FastAPI:
                 raise HTTPException(
                     503, "ffprobe is not installed on this deployment")
             cmd, timeout = (
-                ["ffprobe", "-v", "quiet", "-print_format", "json",
+                [ffprobe_bin(), "-v", "quiet", "-print_format", "json",
                  "-show_format", "-show_streams", str(path)],
                 120)
         try:
@@ -4010,7 +4013,7 @@ def create_app() -> FastAPI:
         if ffprobe_available():
             try:
                 proc = subprocess.run(
-                    ["ffprobe", "-v", "quiet", "-print_format", "json",
+                    [ffprobe_bin(), "-v", "quiet", "-print_format", "json",
                      "-show_streams", str(path)],
                     capture_output=True, text=True, timeout=30, check=False)
                 if proc.returncode == 0:
@@ -4041,7 +4044,7 @@ def create_app() -> FastAPI:
                     "error": "ffmpeg is not installed on this deployment"}
         with tempfile.TemporaryDirectory(prefix="fass-frame-") as td:
             out = Path(td) / "frame.jpg"
-            cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+            cmd = [ffmpeg_bin(), "-hide_banner", "-loglevel", "error", "-y",
                    "-i", str(path), "-frames:v", "1",
                    "-vf", "scale=-2:360", str(out)]
             try:
