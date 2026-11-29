@@ -54,14 +54,17 @@ from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse,
                                PlainTextResponse, Response)
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from fass import __version__, dockerctl, execute, gpu, hls, remote, vmaf
+from fass import __version__, dockerctl, execute, gpu, hls, remote, vca, vmaf
 from fass.config import (
+    ConfigUnavailable,
     FassConfig,
     LLMConfig,
     RemoteVolumeConfig,
+    VCAConfig,
     _patch_of,
     config_path,
     load_config,
+    load_config_strict,
     merge_patch,
     resolved_rag,
     save_config,
@@ -95,7 +98,9 @@ class AssetRef(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    path: str = Field(min_length=1, max_length=1024)
+    # An empty path = 'input file is not set' (main-only; user rule
+    # 2026-11-28, generated-media requests). Mirrors Asset.path.
+    path: str = Field(min_length=0, max_length=1024)
     kind: AssetKind | None = None
 
 
@@ -144,14 +149,37 @@ class VmafRequest(BaseModel):
     confirm: bool = False
 
 
+class VcaRequest(BaseModel):
+    """POST /v1/vca body (the Files-tab right-click "vca" item, task #74).
+
+    Video Complexity Analysis of one file of a deployment volume: the
+    fork's ``vca`` (CPU) / ``vca_cuda`` (GPU) filter writes one CSV row
+    per frame (mean low-pass DCT energy E, mean |dE| h) and the job
+    turns it into the chart the Info tab embeds — no remux, no copy:
+    ffmpeg reads the source in place (``-f null``, the CSV is the only
+    output), so any container ffmpeg decodes works and there is no 409
+    confirm loop. The filter/option set comes from the config ``vca``
+    section (Config tab); ``mode`` overrides just the compute: "auto"
+    (default) = vca_cuda when an sm_75+ GPU is visible, else the CPU
+    filter; "cpu"/"gpu" pin it. HARD rule either way: a file at or
+    under vca.cpu_max_s seconds (default 60) always runs on the CPU."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    target: Literal["input", "output"] = "input"
+    file: str = Field(min_length=1, max_length=1024)
+    mode: Literal["auto", "cpu", "gpu", "config"] = "config"
+
+
 def _strip_i_prefix(path: str) -> str:
     """Input convention (web UI): `-i <file>` names a file in the input
     folder — the `-i ` prefix is accepted everywhere a plain filename is
     (bare names resolve against $FASS_INPUT_DIR / /input at probe and run
     time). Streams and source specs never start with `-i `, so the
-    stripping is pass-through for them."""
+    stripping is pass-through for them. An empty path — 'input file is
+    not set' (user rule 2026-11-28) — passes through as empty."""
     parts = path.split(None, 1)
-    if parts[0] == "-i" and len(parts) > 1:
+    if parts and parts[0] == "-i" and len(parts) > 1:
         return parts[1].strip()
     return path
 
@@ -290,7 +318,10 @@ class CommandRequest(BaseModel):
                     "path into the output folder ('/output/filename' — a previous "
                     "run's result, accepted when it exists, for chained "
                     "transcodes); "
-                    "must include 'main' (the input video). For a quality comparison "
+                    "must include 'main' (the input video) — allowed to be "
+                    "absent only when output_filename is set: the instruction "
+                    "may then describe media generated from nothing (a lavfi "
+                    "test pattern). For a quality comparison "
                     "(vmaf/psnr/ssim), 'main' is the REFERENCE (the source in the "
                     "input folder) and the DISTORTED clip is auto-detected in the "
                     "output folder (same basename as main, else the only video, "
@@ -610,6 +641,109 @@ class PresetSaveRequest(BaseModel):
     validation_level: str | None = None
     checks: list[dict] | None = None
     evidence: dict | None = None
+
+
+# --------------------------------------------- caller regexp bound (M16.4)
+
+# cybedefend fix (regex-denial-of-service, PROVEN): /v1/files `pattern` is
+# a full caller regexp run with re.search over EVERY file name inline — one
+# catastrophic-backtracking shape pins an API worker thread for minutes per
+# file (repeatedly: the whole threadpool). A length cap alone cannot stop
+# it — `(a+)+$` is 6 chars — so the PARSED pattern is refused when repeats
+# nest (the (a+)+ family) or a repeat quantifies an alternation (the (a|a)+
+# family): the two shapes whose backtracking is exponential. Ordinary
+# filters (`.mp4$`, `clip[0-9]+`, `^title`) parse into neither and match
+# exactly as before; no matcher timeout exists in re, so the bound is
+# static, on the pattern itself.
+_FILE_PATTERN_MAX_LEN = 256
+# sre_parse opcodes are _NamedIntConstant — ints whose .name is the opcode
+# ("MAX_REPEAT", "REPEAT_ONE", ...); the walk normalizes every opcode with
+# _sre_op() so it works with the ints AND with plain strings (older stdlib).
+_REPEAT_OPS = ("MAX_REPEAT", "MIN_REPEAT", "REPEAT_ONE")
+
+
+def _sre_op(value) -> str:
+    return value if isinstance(value, str) else str(getattr(value, "name", ""))
+
+
+def _contains_branch(node) -> bool:
+    """True when the parsed subtree holds a BRANCH (an alternation) at ANY
+    depth — inside a repeat this is the (a|a)+ / (a+|b)+ family: overlap-
+    ing alternatives under a quantifier backtrack exponentially."""
+    if isinstance(node, list):
+        return any(_contains_branch(child) for child in node)
+    if isinstance(node, tuple) and node:
+        if _sre_op(node[0]) == "BRANCH":
+            return True
+        # the subtree sits in different slots per opcode (SUBPATTERN keeps
+        # its body at index 3) — walk every payload slot
+        return any(_contains_branch(part) for part in node[1:])
+    # re._parser's SubPattern is NOT a list subclass — its items are in .data
+    items = getattr(node, "data", None)
+    if isinstance(items, list):
+        return any(_contains_branch(child) for child in items)
+    return False
+
+
+def _quantifiers_nested(items, depth: int) -> bool:
+    """True when the sre-parse sequence `items` nests a quantifier inside
+    another quantifier (depth >= 1) or quantifies a branch — the shapes
+    whose matching is exponential on adversarial names. Walks the parse
+    tree (private but stable stdlib re._parser nodes; a shape we cannot
+    classify is refused too, since refusing is the safe direction)."""
+    for item in items:
+        if not isinstance(item, tuple) or not item:
+            continue
+        op = _sre_op(item[0])
+        if op in _REPEAT_OPS:
+            if depth >= 1:
+                return True
+            payload = item[1] if len(item) > 1 else None
+            if op == "repeat_one":
+                body = payload  # the repeated sequence itself
+            else:
+                # (minimum, maximum, SubPattern)
+                body = payload[2] if isinstance(payload, tuple) and len(payload) >= 3 else None
+            body_items = getattr(body, "data", body if isinstance(body, list) else None)
+            if body_items is None:
+                return True  # unclassifiable repeat — refuse
+            if _quantifiers_nested(body_items, depth + 1):
+                return True
+            if _contains_branch(body_items):
+                return True  # quantified alternation: (a|a)+, (a+|b)+
+        elif op == "SUBPATTERN" and depth >= 1:
+            # a group inside a repeat: its body carries the repeats that
+            # make this nesting catastrophic — walk it at the same depth
+            payload = item[1] if len(item) > 1 else None
+            body = payload[3] if isinstance(payload, tuple) and len(payload) >= 4 else None
+            body_items = getattr(body, "data", body if isinstance(body, list) else None)
+            if body_items is not None and _quantifiers_nested(body_items, depth):
+                return True
+        elif len(item) > 1 and isinstance(item[1], (list, tuple)):
+            if _quantifiers_nested(item[1], depth):
+                return True
+    return False
+
+
+def _safe_file_pattern(pattern: str) -> re.Pattern:
+    """re.compile for the Files-tab filter, after the static ReDoS bound
+    above; raises HTTPException(400) with the reason (a bad pattern is
+    already the route's documented 400)."""
+    if len(pattern) > _FILE_PATTERN_MAX_LEN:
+        raise HTTPException(
+            400, f"bad pattern: too long ({len(pattern)} > "
+                 f"{_FILE_PATTERN_MAX_LEN} chars)")
+    try:
+        import re._parser as _re_parser  # stdlib (renamed sre_parse)
+        parsed = _re_parser.parse(pattern)
+    except Exception:  # noqa: BLE001 - let re.compile report real regex errors
+        parsed = None
+    if parsed is not None and _quantifiers_nested(parsed.data, 0):
+        raise HTTPException(
+            400, "bad pattern: nested quantifiers or a quantified "
+                 "alternation ((a+)+ / (a|a)+ shapes) can backtrack "
+                 "exponentially — the Files filter refuses them")
+    return re.compile(pattern)
 
 
 def _llm_status() -> dict:
@@ -980,6 +1114,33 @@ def _vmaf_jobs_clear() -> None:
         _vmaf_jobs.clear()
 
 
+# -------------------------------------------------- vca jobs (task #74)
+# Same lifecycle as the vmaf jobs (202 + poll + cancel): a VCA pass
+# decodes the whole file, so on a long one it runs for minutes in a
+# worker thread while the UI polls the progress bar. The vmaf helpers
+# (_vmaf_time_to_s, the public()/LRU pattern) are reused verbatim.
+
+_vca_jobs: dict[str, dict] = {}
+_vca_jobs_lock = threading.RLock()
+_VCA_JOBS_KEEP = 50
+
+
+def _vca_job_public(job: dict) -> dict:
+    """The job as the UI sees it — without the underscore keys."""
+    return {k: v for k, v in job.items() if not k.startswith("_")}
+
+
+def _vca_jobs_clear() -> None:
+    """Test helper: forget every job."""
+    with _vca_jobs_lock:
+        _vca_jobs.clear()
+
+
+def _vca_touch(job: dict) -> None:
+    """Stamp the job's 'updated' clock (LRU order + the UI's freshness)."""
+    job["updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 # ------------------------------------------- multicast (host network mode)
 
 # The container's multicast capability, checked ONCE per process — at
@@ -1122,18 +1283,29 @@ def create_app() -> FastAPI:
     @app.middleware("http")
     async def _api_key(request, call_next):
         if request.url.path.startswith("/v1/"):
+            # cybedefend fix (check-fails-open, PROVEN): this used to fall
+            # back to cfg=None on a broken read, and load_config itself
+            # answers DEFAULTS for unreadable/invalid files — either way
+            # BOTH checks below were silently skipped and every /v1 route
+            # opened unauthenticated. An unusable config is an ERROR state,
+            # not "no config": the gate DENIES (401) until the operator
+            # repairs the file — hand-editing config.json is the documented
+            # path to change these very settings anyway.
             try:
-                cfg = load_config()
-            except Exception:  # noqa: BLE001 - a broken config read must
-                cfg = None        # not 500 every request (app convention:
-                                  # the vmaf route's own read fails open)
-            if cfg is not None and not cfg.api_mcp_enabled:
+                cfg = load_config_strict()
+            except ConfigUnavailable as e:
+                return JSONResponse(
+                    {"detail": f"the api key gate cannot trust the config: {e}"},
+                    status_code=401,
+                    headers={"WWW-Authenticate": "Bearer"},
+                )
+            if not cfg.api_mcp_enabled:
                 return JSONResponse(
                     {"detail": "the fass api is disabled "
                                "(api_mcp_enabled=false in the config)"},
                     status_code=404,
                 )
-            if cfg is not None and cfg.api.enabled:
+            if cfg.api.enabled:
                 auth = request.headers.get("authorization", "")
                 prefix = "bearer "
                 provided = (auth[len(prefix):].strip()
@@ -1198,16 +1370,31 @@ def create_app() -> FastAPI:
 
     @app.post("/v1/commands")
     def create_command(body: CommandRequest):
-        if "main" not in body.assets:
+        # An EMPTY INPUT is allowed when an OUTPUT is set (2026-11-28,
+        # Dede): the instruction may describe media generated from nothing
+        # ('generate video using lavfi…', 'generate a test pattern').
+        # generate() appends the ', input file is not set' fact, the
+        # ruleset then declines honestly and the LLM is invited to pick
+        # the right generator. Without an output there is nothing to
+        # generate INTO, so 'main' stays required.
+        has_output = bool((body.output_filename or "").strip())
+        if "main" not in body.assets and not has_output:
             raise HTTPException(422, "assets must include 'main' (the input video)")
         try:
             assets = {}
             for aid, ref in body.assets.items():
                 path = _strip_i_prefix(ref.path if isinstance(ref, AssetRef) else ref)
+                if not path.strip():
+                    # an empty asset field is NO asset (a form field left
+                    # blank); the empty-main case then lands in the gate
+                    # below instead of a pydantic min_length 422
+                    continue
                 kind = (ref.kind if isinstance(ref, AssetRef) else None) or guess_kind(path)
                 assets[aid] = Asset(path=path, kind=kind)
         except ValueError as e:  # pydantic ValidationError is a ValueError
             raise HTTPException(422, f"invalid asset reference: {e}")
+        if "main" not in assets and not has_output:
+            raise HTTPException(422, "assets must include 'main' (the input video)")
         # The watermark must be an image (2026-11-19, Dede: the UI field
         # refuses non-images; this is the same gate for /v1/* clients).
         # guess_kind classified it above: video/audio/subtitle/lavfi names
@@ -2669,6 +2856,243 @@ def create_app() -> FastAPI:
                 pass
         return {"cancelled": True}
 
+    # ------------------------------------------------ vca (Files-tab item)
+
+    def _vca_worker(job: dict) -> None:
+        """The job's driver thread (task #74): queued -> analyzing (the
+        whole decode runs inside ONE ffmpeg — the filter's CSV is the
+        progress source's sibling: ffmpeg's stderr 'frame=/time=' lines
+        drive the bar) -> done / error / cancelled. Every state change
+        lands on the shared record the UI polls; cancel kills the
+        process group through the handle on_start registers. On success
+        the CSV is parsed, downsampled to chart points and the
+        self-contained SVG page is stored in result["chart"]."""
+        job_id = job["id"]
+        cancel: threading.Event = job["_cancel"]
+        total_s = job.get("duration") or None
+
+        def on_start(argv, proc) -> None:
+            job["_proc"] = proc
+            execute.track_external(f"vca-{job_id}", proc)
+            if job["status"] in ("queued", "analyzing"):
+                job["status"] = "analyzing"
+            job["stage"] = f"analyzing — {job['filter']}"
+            _vca_touch(job)
+
+        def on_progress(frame: int, t: str) -> None:
+            job["progress"] = f"{frame} frames, {t}"
+            if total_s:
+                pct = _vmaf_time_to_s(t) / total_s * 100.0
+                job["progress_pct"] = round(max(0.0, min(100.0, pct)), 1)
+            _vca_touch(job)
+
+        try:
+            # Wall cap: the config's ffmpeg max time (0 = no cap), like
+            # the vmaf attempts; the silent-stall detector is the
+            # engine's own.
+            cap = None
+            try:
+                cap = load_config().ffmpeg.max_seconds or None
+            except Exception:  # noqa: BLE001 - a config read never stops an analysis
+                pass
+            try:
+                elapsed = vca.run_vca(
+                    job["_path"], job["_csv"], use_gpu=job["_use_gpu"],
+                    options=job["_options"], on_progress=on_progress,
+                    on_start=on_start, timeout=cap,
+                    stop_check=cancel.is_set)
+            except vca.VcaCancelled:
+                job["status"] = "cancelled"
+                job["stage"] = "cancelled"
+                _vca_touch(job)
+                return
+            except vca.VcaError as e:
+                job["status"] = "error"
+                job["error"] = str(e)
+                _vca_touch(job)
+                return
+            e_list, h_list = vca.parse_vca_csv(job["_csv"])
+            st = vca.stats(e_list, h_list)
+            idxs, em, hm = vca.downsample(e_list, h_list)
+            fps = job.get("fps")
+            samples: list[tuple[float, float, float]] = []
+            for k, ev, hv in zip(idxs, em, hm):
+                x = float(k)
+                if fps:
+                    x = k / fps
+                samples.append((x, ev, hv))
+            job["result"] = {
+                "target": job["target"],
+                "file": job["file"],
+                "filter": job["filter"],
+                "mode": job["mode"],
+                "notes": job["notes"],
+                "duration": job.get("duration"),
+                "fps": fps,
+                "elapsed": round(elapsed, 1),
+                "frames": st["frames"],
+                "stats": st,
+                "chart": vca.chart_html(
+                    samples, st, name=job["file"], target=job["target"],
+                    used_filter=job["filter"], mode=job["mode"],
+                    notes=job["notes"], duration_s=job.get("duration"),
+                    fps=fps, elapsed=elapsed, options=job["_options"]),
+            }
+            job["status"] = "done"
+            _vca_touch(job)
+        except Exception as e:  # noqa: BLE001 — the worker must never die silently
+            job["status"] = "error"
+            job["error"] = f"vca job crashed: {e!r}"
+            _vca_touch(job)
+        finally:
+            job["_proc"] = None
+            execute.release_external(f"vca-{job_id}")
+            try:
+                shutil.rmtree(job["_workdir"], ignore_errors=True)
+            except OSError:
+                pass
+
+    @app.post("/v1/vca", status_code=202)
+    def vca_analyze(req: VcaRequest):
+        """Video Complexity Analysis of one file — the Files-tab
+        right-click "vca" job (task #74). The filter and options come
+        from the config ``vca`` section; ``mode`` ("config" default =
+        follow the config) overrides only auto/cpu/gpu. ffmpeg reads the
+        source in place (no remux, no copy — any container it decodes),
+        and the CSV lands in a temp workdir in the output folder,
+        deleted with the job. The backend rule (Dede): over
+        vca.cpu_max_s seconds an sm_75+ GPU earns vca_cuda, at or under
+        it the CPU filter ALWAYS runs (even mode gpu — the note says
+        so); "gpu" beyond that is strict (502 without an eligible GPU).
+        Answers 202 + job id; the UI polls /v1/vca/{job_id}."""
+        name = _strip_i_prefix(req.file.strip())
+        if not name:
+            raise HTTPException(400, "file: give a bare filename")
+        if "/" in name or name.startswith(".."):
+            raise HTTPException(
+                400, "file must be a bare name in the input or output folder")
+        path = execute.volume_file(req.target, name)
+        if path is None:
+            raise HTTPException(404, f"{name} not found in the {req.target} folder")
+        if shutil.which("ffmpeg") is None:
+            raise HTTPException(503, "ffmpeg is not in the fass environment "
+                                     "(vca runs the vca filter)")
+        out_dir = execute._output_dir()
+        if not out_dir:
+            raise HTTPException(503, "the output folder is not mounted "
+                                     "(vca needs a writable workdir for its CSV)")
+        try:
+            cfg = load_config().vca
+        except Exception:  # noqa: BLE001 - config unreadable: filter defaults
+            cfg = VCAConfig()
+        mode = cfg.mode if req.mode == "config" else req.mode
+        try:
+            duration, fps = vca.probe_video(path)
+        except vca.VcaError as e:
+            raise HTTPException(400, str(e))
+        try:
+            choice = vca.resolve_backend(mode, duration,
+                                         cpu_max_s=float(cfg.cpu_max_s))
+        except vca.VcaError as e:
+            raise HTTPException(502 if mode == "gpu" else 400, str(e))
+        use_gpu = choice.filter == vca.FILTER_GPU
+        if use_gpu and not vca.vca_cuda_available():
+            if mode == "gpu":
+                raise HTTPException(
+                    400, f"{name}: mode gpu was requested but this ffmpeg "
+                         "build has no vca_cuda filter (the git-vca-cuda "
+                         "base provides it) — run the analysis on that "
+                         "image, or in mode cpu")
+            use_gpu = False
+            choice.filter = vca.FILTER_CPU
+            choice.notes.append("this ffmpeg build has no vca_cuda filter "
+                                "— the CPU vca filter ran")
+        job_id = uuid.uuid4().hex[:12]
+        workdir = Path(tempfile.mkdtemp(prefix=".vca-", dir=out_dir))
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        job = {
+            "id": job_id,
+            "status": "queued",
+            "stage": "queued",
+            "progress": None,
+            "progress_pct": None,
+            "target": req.target,
+            "file": name,
+            "mode": mode,
+            "filter": choice.filter,
+            "notes": choice.notes,
+            "duration": duration,
+            "fps": fps,
+            "started": now,
+            "updated": now,
+            "result": None,
+            "error": None,
+            # underscore keys: never served
+            "_cancel": threading.Event(),
+            "_proc": None,
+            "_path": str(path),
+            "_csv": workdir / "vca.csv",
+            "_workdir": workdir,
+            "_use_gpu": use_gpu,
+            "_options": {
+                "blocksize": cfg.blocksize, "n": cfg.n,
+                "lowpass": cfg.lowpass, "simd": cfg.simd,
+                "brightness": cfg.brightness, "chroma": cfg.chroma,
+            },
+        }
+        with _vca_jobs_lock:
+            _vca_jobs[job_id] = job
+            if len(_vca_jobs) > _VCA_JOBS_KEEP:
+                for jid, _ in sorted(
+                        _vca_jobs.items(),
+                        key=lambda kv: kv[1].get("updated", ""))[:len(
+                            _vca_jobs) - _VCA_JOBS_KEEP]:
+                    del _vca_jobs[jid]
+        threading.Thread(
+            target=_vca_worker, args=(job,), daemon=True,
+            name=f"vca-{job_id}",
+        ).start()
+        return {
+            "job_id": job_id,
+            "target": req.target,
+            "file": name,
+            "filter": choice.filter,
+            "mode": mode,
+            "notes": choice.notes,
+            "duration": duration,
+        }
+
+    @app.get("/v1/vca/{job_id}")
+    def vca_job(job_id: str):
+        """Poll one vca job: status/stage/progress while it runs; when
+        done, ``result`` carries the stats AND the self-contained chart
+        HTML the Info tab loads into its iframe."""
+        with _vca_jobs_lock:
+            job = _vca_jobs.get(job_id)
+            if job is None:
+                raise HTTPException(404, "unknown vca job id")
+            return _vca_job_public(job)
+
+    @app.post("/v1/vca/{job_id}/cancel")
+    def vca_cancel(job_id: str):
+        """Stop a running vca job (the pane's red Cancel): the worker's
+        flag is set and the ffmpeg process group is killed now. A
+        finished job is a no-op."""
+        with _vca_jobs_lock:
+            job = _vca_jobs.get(job_id)
+            if job is None:
+                raise HTTPException(404, "unknown vca job id")
+            if job["status"] in ("done", "error", "cancelled"):
+                return {"cancelled": False, "status": job["status"]}
+            job["_cancel"].set()
+            proc = job.get("_proc")
+        if proc is not None:
+            try:
+                vca.kill_proc(proc)
+            except Exception:  # noqa: BLE001 — the flag is already set
+                pass
+        return {"cancelled": True}
+
     # ------------------------------------------------------ presets (Save button, Info/Log tab)
 
     def _presets_dir() -> Path:
@@ -2910,7 +3334,7 @@ def create_app() -> FastAPI:
         rx = None
         if pattern:
             try:
-                rx = re.compile(pattern)
+                rx = _safe_file_pattern(pattern)  # static ReDoS bound, cybedefend fix
             except re.error as e:
                 raise HTTPException(400, f"bad pattern: {e}")
         empty = lambda: {"dir": dir, "exists": False, "total": 0,
@@ -3710,6 +4134,22 @@ def create_app() -> FastAPI:
         "shaka-player.compiled.js": "shaka-player@5.3.2 (global shaka; HLS + DASH)",
         "plotly.min.js": "plotly.js 3.0.1 (global Plotly; the VMAF chart iframe)",
     }
+
+    @app.get("/ffmpeg_full.html")
+    def ffmpeg_full_doc():
+        """The full `ffmpeg -h full` of the build this container runs —
+        the RAG tab's "ffmpeg options" link. Served from the package's
+        static dir (generated per base image by scripts/gen_ffmpeg_doc.sh
+        and bundled in the wheel — Dede's rule: regenerated on every new
+        ffmpeg docker). Public like /static: page content, not the
+        control API."""
+        p = Path(__file__).resolve().parent / "static" / "ffmpeg_full.html"
+        if not p.is_file():
+            raise HTTPException(
+                404, "this build carries no ffmpeg option reference "
+                     "(regenerate it with scripts/gen_ffmpeg_doc.sh)")
+        return FileResponse(p, media_type="text/html",
+                            headers={"Cache-Control": "public, max-age=300"})
 
     @app.get("/static/{name}")
     def static(name: str):

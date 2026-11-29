@@ -1,5 +1,5 @@
 {
- "registry_version": "2.13.0",
+ "registry_version": "2.14.0",
  "description": "Product-supported FFmpeg capabilities (PRD FR-3). Source of truth for what fass may build. Actual encoder/filter/muxer availability depends on the installed FFmpeg build \u2014 check with `fass env` or `--preflight`.",
  "tested_ffmpeg": {
   "version": "6.1.1 / 9.0.1",
@@ -8792,6 +8792,127 @@
       "6.1.1",
       "9.0.1",
       "n9.0.2"
+     ],
+     "reviewed": true
+    }
+   },
+   "vca": {
+    "description": "Video Complexity Analysis: per-block DCT energy and brightness metrics for every frame written to a CSV (VCA-FFmpeg fork filter)",
+    "options": {
+     "blocksize": {
+      "kind": "int",
+      "range": [
+       8,
+       32
+      ],
+      "description": "size of the DCT block for analysis (from 8 to 32; default 32)"
+     },
+     "n": {
+      "kind": "int",
+      "description": "number of frames per analysis batch; -1 processes all frames (default -1)"
+     },
+     "lowpass": {
+      "kind": "bool",
+      "description": "enable low-pass DCT, significantly faster (default true)"
+     },
+     "simd": {
+      "kind": "bool",
+      "description": "enable acceleration with SIMD (default true)"
+     },
+     "brightness": {
+      "kind": "bool",
+      "description": "enable analysis of brightness (default false)"
+     },
+     "chroma": {
+      "kind": "bool",
+      "description": "enable analysis of UV chroma channels (default false)"
+     },
+     "file": {
+      "kind": "string",
+      "description": "file to print the analysis information CSV to"
+     },
+     "yuview": {
+      "kind": "bool",
+      "description": "produce a detailed blockwise output for YUView (default false)"
+     }
+    },
+    "doc_ref": {
+     "url": "https://github.com/suedenglehem/jrottenberg-ffmpeg-sm_75_120#6-git-vca-cuda-variant-ffmpeg-git-master--vca--vca_cuda--rist--cuda-libvmaf",
+     "anchor": "6-git-vca-cuda-variant-ffmpeg-git-master--vca--vca_cuda--rist--cuda-libvmaf",
+     "title": "FFmpeg git master + VCA / vca_cuda (git-vca-cuda variant) > vca"
+    },
+    "aliases": [
+     "vca",
+     "complexity analysis",
+     "video content analysis",
+     "dct block analysis"
+    ],
+    "provenance": {
+     "corpus_id": "ffmpeg-git-vca-cuda",
+     "option_source": "build_help",
+     "verified_builds": [
+      "git-2026-11-27"
+     ],
+     "reviewed": true
+    }
+   },
+   "vca_cuda": {
+    "description": "Video Complexity Analysis on CUDA: GPU port of vca, identical options and bit-exact CSV output (VCA-FFmpeg fork filter)",
+    "options": {
+     "blocksize": {
+      "kind": "int",
+      "range": [
+       8,
+       32
+      ],
+      "description": "size of the DCT block for analysis (from 8 to 32; default 32)"
+     },
+     "n": {
+      "kind": "int",
+      "description": "number of frames per analysis batch; -1 processes all frames (default -1)"
+     },
+     "lowpass": {
+      "kind": "bool",
+      "description": "enable low-pass DCT, significantly faster (default true)"
+     },
+     "simd": {
+      "kind": "bool",
+      "description": "enable acceleration with SIMD (default true; ignored on CUDA)"
+     },
+     "brightness": {
+      "kind": "bool",
+      "description": "enable analysis of brightness (default false)"
+     },
+     "chroma": {
+      "kind": "bool",
+      "description": "enable analysis of UV chroma channels (default false)"
+     },
+     "file": {
+      "kind": "string",
+      "description": "file to print the analysis information CSV to"
+     },
+     "yuview": {
+      "kind": "bool",
+      "description": "produce a detailed blockwise output for YUView (default false)"
+     }
+    },
+    "gpu": true,
+    "doc_ref": {
+     "url": "https://github.com/suedenglehem/jrottenberg-ffmpeg-sm_75_120#6-git-vca-cuda-variant-ffmpeg-git-master--vca--vca_cuda--rist--cuda-libvmaf",
+     "anchor": "6-git-vca-cuda-variant-ffmpeg-git-master--vca--vca_cuda--rist--cuda-libvmaf",
+     "title": "FFmpeg git master + VCA / vca_cuda (git-vca-cuda variant) > vca_cuda"
+    },
+    "aliases": [
+     "gpu vca",
+     "cuda vca",
+     "vca on the gpu",
+     "gpu complexity analysis"
+    ],
+    "provenance": {
+     "corpus_id": "ffmpeg-git-vca-cuda",
+     "option_source": "build_help",
+     "verified_builds": [
+      "git-2026-11-27"
      ],
      "reviewed": true
     }

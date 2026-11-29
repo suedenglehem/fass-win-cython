@@ -11,7 +11,7 @@
     "apt_source": "ubuntu noble (universe)",
     "fetched_at": "2026-10-26T02:28:41Z"
   },
-  "built_at": "2026-10-26T02:29:33Z",
+  "built_at": "2026-11-26T19:10:40Z",
   "parser_version": "1.3",
   "documents": [
     {
@@ -41,8 +41,8 @@
     },
     {
       "name": "ffmpeg-nl-guide.html",
-      "sha256": "278318a9b82f6a390aebcab4f5ace6baf8e65c400a46410c3dc373187346e484",
-      "bytes": 12387
+      "sha256": "8a0cb6663f150ce0b772e1d54f753499cdddc210d213a34863735817c2105b2b",
+      "bytes": 12119
     },
     {
       "name": "ffmpeg-protocols.html",

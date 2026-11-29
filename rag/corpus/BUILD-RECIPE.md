@@ -2,9 +2,14 @@
 
 `rag/corpus/` holds the FFmpeg corpora that the RAG service indexes
 (PRD §5.1–5.2): the pinned release **`ffmpeg-6.1.1`** and the live-site
-**`ffmpeg-9.0.2`** that answers for the current fass build (user directive
-2026-11-13: the corpus must be built on the HTML documentation at
-ffmpeg.org, matching the build's own version). A corpus is a
+corpora — **`ffmpeg-9.1`** (the release the site documents since
+2026-11-26) and **`ffmpeg-9.0.2`** (the release the current fass build
+probes) (user directive 2026-11-13: the corpus must be built on the HTML
+documentation at ffmpeg.org, matching the build's own version). On a
+version-up the new corpus is baked alongside the old live one and the
+image loads whichever corpus the capturing build probes exactly — the
+previous live corpus is only dropped once the fass image carries the new
+binary (see `rag/update_rag.sh`). A corpus is a
 version-pinned identity — built from one source, never mixed with a
 nightly snapshot, and never labeled as a release unless it is one.
 Per corpus directory:
@@ -53,6 +58,30 @@ per-encoder captures + 510 per-filter captures (+ the two bare
 `*-names` lists, `version`, `h-full`, `filters`, `encoders`, `muxers`,
 `bsfs`), 979 build-help chunks. Active generation: gen-5.
 
+## ffmpeg-9.1 (live-site, since 2026-11-26)
+
+Built by the private corpus updater — `bash rag/update_rag.sh` (thorn;
+helper package `rag/update/`, never compiled into the wheel). It parses
+the **Components Documentation** section of
+`https://ffmpeg.org/documentation.html` for the page list, fetches those
+nine pages plus `ffmpeg.html`/`ffprobe.html` INCREMENTALLY (a page whose
+bytes hash unchanged is not rewritten), refreshes build-facts file-by-file
+from the fass image, re-ingests only what moved, and reports the
+option-level ADDED/REMOVED diff and coverage against `rag/options.txt`
+(before/after) from the immutable generations. Run output lands under
+`rag/corpus/_update/` (gitignored).
+
+First run 2026-11-26: 11 manuals fetched (site version 9.1), 5 options
+documented that 9.0.2 did not document (`best_fit_ts`, `ep_library`,
+`qpfile`, `seq_end`, `timestamp_scale`), 0 removed; coverage of
+options.txt 2412/4658 = 51.8% (the docs-bounded maximum — entries no
+official page documents stay listed as missing). The facts capture is
+still the 9.0.2 build (`build_identity` recorded in the manifest) — the
+fass image has not moved to 9.1 yet; re-running the updater after it does
+refreshes the facts while the docs skip. Until then the public image
+loads `ffmpeg-9.0.2` (the corpus the probing build answers with exactly)
+and 9.1 is baked alongside it.
+
 ## build-facts
 
 Captured by `rag/tools/build_facts.sh` from the build that answers for each
@@ -62,6 +91,9 @@ version:
 - **9.0.2** — inside the **live fass image itself**
   (`FASS_RAG_902_IMAGE`, default `boris271142/fass:latest`): the same
   ffmpeg that serves the jobs, quirks included.
+- **9.1** — same route (`FASS_RAG_FACTS_IMAGE`, via `rag/update_rag.sh`);
+  the 2026-11-26 capture records the 9.0.2 build until the fass image
+  moves to 9.1 — the manifest's `build_identity` always tells the truth.
 
 Contents per corpus: `ffmpeg -version`, `ffmpeg -h full`, `-filters`,
 `-encoders`, `-muxers`, `-bsfs`, plus `-h filter=<name>` for every filter
@@ -86,15 +118,28 @@ benchmark labels; the text carries the NL phrasings verbatim so FTS5
 bm25 ranks them. It lifted recall@8 from 0.8944 to 0.9868 (2026-11-24,
 all gates green).
 
-Both builders copy it into `docs/` on every rebuild (build_corpus.sh
+All builders copy it into `docs/` on every rebuild (build_corpus.sh
 after the manual checks; rag_build_corpus.py after fetch_docs,
-`--skip-docs` included) and pin it in the manifest as the 12th
-document. Its citations use `local://authored/ffmpeg-nl-guide.html`
+`--skip-docs` included; and since 2026-11-26 the private
+`rag/update_rag.sh`, which stages it into EVERY corpus the public image
+bakes and re-pins those manifests — its option report counts it like any
+manual page). Each pins it in the manifest as the 12th document — from
+the bytes on disk (the canonical copy currently hashes `8a0cb666…`/12119;
+older manifest pins citing `278318a9…`/12387 predate the current file and
+converge on the next rebuild). Its citations use `local://authored/ffmpeg-nl-guide.html`
 (chunker `MANUAL_URLS`) — deliberately NOT an ffmpeg.org URL, since
 the page does not exist there. Same bytes for both corpora, so
 mismatch_no_leak stays green.
 
 ## Rebuild
+
+Routine maintenance since 2026-11-26 is the INCREMENTAL updater —
+`bash rag/update_rag.sh` (detect the site version, fetch the Components
+Documentation pages + build-facts file-by-file, re-ingest only what
+moved, report option coverage/ADDED/REMOVED vs `rag/options.txt`, rebuild
+the cythonized wheel + public image, propagate to the parent project;
+local only, never pushes). The scratch rebuilds below stay as the
+from-scratch route:
 
 ```
 bash rag/tools/build_corpus.sh 6.1.1
