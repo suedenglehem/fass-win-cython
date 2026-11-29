@@ -1,0 +1,70 @@
+﻿# fass Windows install config — feed to windows\install.ps1 -Config THIS_FILE
+#
+#   powershell -ExecutionPolicy Bypass -File windows\install.ps1 -Config windows\install.yaml
+#   powershell -ExecutionPolicy Bypass -File windows\install.ps1 -Config windows\install.yaml -DryRun
+#
+# Flat "key: value" lines only (one level; # comments — a value may NOT
+# contain a #; quotes optional). Every key is optional except mode; unset
+# keys keep the defaults the interactive installer would have used. Unknown
+# keys abort with an error (typo guard). The same contract as the Linux
+# install.yaml.example next to ./install.sh.
+#
+# SAFETY: a config file never consents by silence. The GPU stays OFF unless
+# you write "gpu: yes", and the LLM is configured only when you give an
+# llm_* endpoint key. Ports named here are taken as given — a port already
+# in use is a warning, not a question.
+
+# ---- which deployment -----------------------------------------------------
+mode: native              # native | docker
+
+# ---- GPU (the cards are yours; fass only touches them on an explicit yes) -
+#gpu: yes                 # true = fass may use the GPU(s) for NVENC/CUDA
+#gpu_pin: 0               # which host GPU becomes container GPU 0 (default 0)
+#docker_desktop_gpu: true # docker mode + gpu:yes: false = keep the stack
+                          # CPU-only even though GPUs exist (skip the
+                          # enableGPUSupport enabler); default true = run it
+
+# ---- LLM (command generation + second validation) -------------------------
+# Two ways: llm_url is the OpenAI-compatible base URL, parsed into
+# scheme/host/port (llm_scheme/llm_host/llm_port below override the parsed
+# parts). Leave the whole block out to skip the LLM entirely (rule-based
+# generation; add it later from the Config tab). provider anthropic talks
+# to api.anthropic.com and needs only llm_model + llm_api_key.
+#no_llm: true
+#llm_url: http://192.168.0.24:8080/v1   # OpenAI-compatible base URL
+#llm_provider: openai     # openai | anthropic (a bare llm_url implies openai)
+#llm_host: 192.168.0.24   # or spell the endpoint out instead of llm_url
+#llm_port: 8080
+#llm_scheme: http
+#llm_api_key: ""          # empty = no key (fine for local endpoints)
+#llm_model: qwen3-32b
+#llm_timeout: 10          # seconds per LLM request
+
+# ============================================================================
+# mode: native  (windows\win-setup.ps1 + the bundled Python/FFmpeg runtime;
+#                starts with one command: fass.cmd start)
+# ============================================================================
+#ui_port: 8000            # fass web UI + API port (probe: taken = warning)
+#rag_port: 8100           # native RAG service port
+#
+# ---- the database: the native deployment ALWAYS runs sqlite (its config
+# section is repaired to engine=sqlite by win-setup.ps1). A custom postgres
+# is a docker-deployment choice — see the Linux install.yaml.example.
+#
+# ---- FFmpeg / binaries: fetched into windows\ by win-setup.ps1 and
+# respected afterwards (your own drop-in build is never overwritten):
+#   ffmpeg  dynamic-fdk-cuda75-ptx from suedenglehem/ffmpeg-sm_75_120-win10
+#           (libfdk_aac + NVENC + all 11 CUDA filters; the tag is pinned) —
+#           this is the build the Files tab's right-click VCA analysis uses,
+#           with gyan.dev's 9.1-full_build as the fallback
+#   tsduck  latest TSDuck Win64 portable, mediainfo CLI, VMAF model files
+
+# ============================================================================
+# mode: docker  (compose stack: web UI + API + worker + db + RAG)
+# ============================================================================
+#ui_port: 18000           # published on 127.0.0.1 only (no LAN exposure)
+#rag_port: 18100          # the fass-rag service's published port
+#
+# The stack's ffmpeg rides the boris271142/ffmpeg-sm_75_120:git-vca-cuda
+# base, so the vca / vca_cuda filters are in it: the Files tab's right-click
+# VCA analysis works in this deployment (GPU encode needs gpu: yes).

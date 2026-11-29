@@ -154,6 +154,26 @@ function Get-Url($url, $out) {
 $fdk = Get-ChildItem "$Repo\windows\ffmpeg-*" -Directory -ErrorAction SilentlyContinue |
        Where-Object { $_.Name -like "*fdk*" -and (Test-Path (Join-Path $_.FullName "bin\ffmpeg.exe")) } |
        Select-Object -First 1
+# Auto-heal a stale pre-VCA build: the fetch respects existing dirs, so a
+# build dropped before 2026-11-29 (same name, NO vca filter — e.g. the
+# 26-Nov fdk-cuda75-ptx one) survives every re-setup forever and
+# right-click VCA dies on "no such filter". A *fdk* dir without vca
+# filters is renamed aside (the "old-" prefix keeps it out of every
+# ffmpeg-* glob below); the pinned refetch below then lands the build
+# that carries them. Delete windows\old-* by hand when you trust it.
+if ($fdk) {
+    $oldExe = Join-Path $fdk.FullName "bin\ffmpeg.exe"
+    if (@(& $oldExe -hide_banner -filters 2>$null | Select-String " vca").Count -lt 2) {
+        $asideName = "old-" + $fdk.Name   # Rename-Item wants a leaf name, not a path
+        try {
+            Rename-Item $fdk.FullName $asideName -ErrorAction Stop
+            Write-Host "    stale pre-VCA build renamed aside: $($fdk.Name) -> $asideName (refetching the pinned -ptx build)" -ForegroundColor Yellow
+            $fdk = $null
+        } catch {
+            Write-Host "    pre-VCA build present and cannot be renamed ($($_.Exception.Message)) — right-click VCA will fall back" -ForegroundColor Yellow
+        }
+    }
+}
 if (-not $fdk) {
     $rel = Invoke-RestMethod "https://api.github.com/repos/suedenglehem/ffmpeg-sm_75_120-win10/releases/tags/dynamic-fdk-cuda75-ptx" -Headers @{ "User-Agent" = "fass-win-setup"; Accept = "application/vnd.github+json" }
     $asset = $rel.assets | Where-Object { $_.name -like "FFmpeg-fdk-*.zip" } | Select-Object -First 1
@@ -192,6 +212,14 @@ if (-not $fdk) {
         Write-Host "    WARNING: main ffmpeg has $($nvs.Count) *_cuda filters (expected >= 10) — play2 GPU path will fall back to CPU" -ForegroundColor Yellow
     } else {
         Write-Host "    cuda filters: $($nvs.Count) OK"
+    }
+    # sanity: the VCA filters too (right-click "vca" runs vca/vca_cuda;
+    # the -ptx releases carry them since 2026-11-29)
+    $nvca = & (Join-Path $dest "ffmpeg.exe") -hide_banner -filters 2>$null | Select-String " vca" | Measure-Object
+    if ($nvca.Count -lt 2) {
+        Write-Host "    WARNING: main ffmpeg has no vca filters — right-click VCA will fall back / fail; re-fetch (the pinned -ptx build ships them)" -ForegroundColor Yellow
+    } else {
+        Write-Host "    vca filters : $($nvca.Count) OK"
     }
 }
 
@@ -297,7 +325,12 @@ if ($ff) {
             Select-String "_cuda|scale_npp" | Measure-Object
     $fdk = & $ff.FullName -hide_banner -encoders 2>$null |
            Select-String "libfdk_aac" | Measure-Object
-    Write-Host "    nvenc encoders : $($caps.Count)   cuda filters : $($cuda.Count)"
+    $vc = & $ff.FullName -hide_banner -filters 2>$null |
+          Select-String " vca" | Measure-Object
+    Write-Host "    nvenc encoders : $($caps.Count)   cuda filters : $($cuda.Count)   vca filters : $($vc.Count)"
+    if ($vc.Count -lt 2) {
+        Write-Host "    WARNING: main ffmpeg has no vca filters — right-click VCA will fall back / fail (the pinned -ptx build ships them)" -ForegroundColor Yellow
+    }
     if ($fdk.Count -gt 0) {
         Write-Host "    libfdk_aac     : present" -ForegroundColor Green
     } else {

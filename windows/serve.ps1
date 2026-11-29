@@ -100,6 +100,18 @@ if (Test-Path (Join-Path $Repo "windows\tduck\TSDuck\bin")) {
 if (Test-Path (Join-Path $Repo "windows\mediainfo\MediaInfo.exe")) {
     $wbin += (Join-Path $Repo "windows\mediainfo")
 }
+# VCA is a deployment feature (the Files tab's right-click "vca" item
+# runs the fork's vca/vca_cuda filters): when a bundled build carries
+# them and the *fdk*-preferred one does not, the vca build goes FIRST on
+# PATH (win-setup prints the same preference; a stale pre-VCA build of
+# the same name would otherwise shadow the fetched one forever).
+if ($wbin.Count -gt 1) {
+    $vcas = @($wbin | Where-Object {
+        $exe = Join-Path $_ "ffmpeg.exe"
+        (Test-Path $exe) -and ((& $exe -hide_banner -filters 2>$null | Select-String " vca" -Quiet))
+    })
+    if ($vcas) { $wbin = $vcas + @($wbin | Where-Object { $vcas -notcontains $_ }) }
+}
 if ($wbin) { $env:PATH = ($wbin -join ";") + ";" + $env:PATH }
 
 # the volume pair (the native stand-in for the container's /input and

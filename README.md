@@ -1341,13 +1341,18 @@ dynamic build** from `suedenglehem/ffmpeg-sm_75_120-win10`
 (libfdk_aac + xHE-AAC, NVENC h264/hevc/av1, and since 2026-11-26 all
 11 **CUDA filters** — compute_75 PTX, driver-JIT'd across the
 sm_75…sm_120 range — libvmaf; the release tag is pinned and the zip is
-self-contained with its DLLs → `windows\ffmpeg-fdk-*\bin`) — with FFmpeg
+self-contained with its DLLs → `windows\ffmpeg-fdk-*\bin`; since
+2026-11-29 the same build carries the **VCA filters** `vca`/`vca_cuda`
+that the Files tab's right-click **vca** job runs) — with FFmpeg
 **9.1-full_build** from gyan.dev as the fallback (unpacked with your
 7-Zip, or a downloaded standalone `7zr.exe`), plus the latest **TSDuck
 Win64 portable** from GitHub and the **MediaInfo CLI**. An existing `windows\ffmpeg-*` build is
-respected, never overwritten, and the PATH bootstrap prefers the fdk
+respected, never overwritten — with one heal: an `*fdk*` build that
+predates the VCA filters (no `vca` in `-filters`) is renamed to
+`windows\old-*` and the pinned build is refetched, so right-click VCA
+never dies on "no such filter". The PATH bootstrap prefers the fdk
 build when several sit side by side. The setup prints a capability
-probe: NVENC encoders, CUDA filters, libfdk_aac presence.
+probe: NVENC encoders, CUDA filters, VCA filters, libfdk_aac presence.
 
 **Serve — one command:** a native install puts **`fass.cmd`** at the repo
 root (`windows\install.ps1` / `win-setup.ps1` copy it from `windows\`).
@@ -1361,6 +1366,15 @@ taken, and stores the pair in `.fass-ports` (which `fass.cmd` reads);
 the fass UI listens on 0.0.0.0, so LAN peers need a Windows Firewall
 rule for it (the installer prints the exact `netsh` command, never
 runs it).
+
+**Windows install config:** `windows\install.ps1 -Config FILE` takes every
+answer from a flat `key: value` file — the same contract as the Linux
+`install.yaml.example` (one level, `#` comments, unknown key = hard error);
+add `-DryRun` to print what would run. Every key and its comment lives in
+`windows\install.yaml.example`. A file never consents by silence: the GPU
+stays off unless it says `gpu: yes`, and the LLM is configured only when
+the file names an endpoint. The old flags (`-Mode`, `-Gpu`, `-Llm`,
+`-GpuPin`) keep working and override the file.
 
 ```
 fass.cmd start
