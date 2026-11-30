@@ -449,7 +449,7 @@ Where VMAF asks "how faithful is the output", **VCA** (Video Complexity
 Analysis — [ACM MM '26](https://dl.acm.org/doi/epdf/10.1145/3767308.3834752))
 asks "how hard is this material to encode": per-frame **E** (DCT energy —
 spatial detail) and **h** (mean |dL| over consecutive frames — temporal
-activity). The FFmpeg fass ships is our own build (`…:git-vca-cuda`) with
+activity). The FFmpeg fass ships is our own build (`…:win-git-vca-cuda`) with
 the two filters added by
 [VCA-FFmpeg](https://github.com/cd-athena/VCA-FFmpeg): **`vca`** (CPU)
 and **`vca_cuda`** (GPU, sm_75+) — **bit-exact** (the analysis CSVs are

@@ -688,5 +688,5 @@ Write-Host ("docker " + ($dargs -join " ")) -ForegroundColor Cyan
 & docker @dargs
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host ("stack up: http://127.0.0.1:" + $portUi + " (UI) / RAG :18100->" + $portRag) -ForegroundColor Green
-Write-Host "vca note: this stack's ffmpeg (boris271142/ffmpeg-sm_75_120:git-vca-cuda base) carries the vca + vca_cuda filters - the Files tab's right-click VCA analysis works here." -ForegroundColor Cyan
+Write-Host "vca note: this stack's ffmpeg (boris271142/ffmpeg-sm_75_120:win-git-vca-cuda base) carries the vca + vca_cuda filters - the Files tab's right-click VCA analysis works here." -ForegroundColor Cyan
 exit 0
