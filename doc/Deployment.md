@@ -207,7 +207,36 @@ respected, never overwritten, and the PATH bootstrap prefers the fdk
 build when several sit side by side. The setup prints a capability
 probe: NVENC encoders, CUDA filters, libfdk_aac presence.
 
-**Serve:**
+**Serve — one command:** a native install (`windows\install.ps1 -Mode
+native`, and `win-setup.ps1` standalone) copies **`fass.cmd`** from
+`windows\` to the repo root. It controls both native services —
+`windows\rag-local.ps1` (RAG, :8100) then `windows\serve.ps1` (UI/API,
+:8000) — so the whole system starts with a single line; both launchers
+are pidfile-idempotent, RAG is fail-open (user rule 2026-11-27: one
+command, not two). Options (user rule 2026-11-28): **`fass.cmd start`**
+(both services), **`stop`** (exact pidfile PIDs only), **`status`**
+(UP/DOWN from `/healthz` + `/readyz`), **`help`** — a bare `fass.cmd`
+shows the help. Ports: the install probes :8000/:8100, asks for others
+when taken, and stores the pair in `.fass-ports` (which `fass.cmd`
+reads); the fass UI listens on 0.0.0.0, so LAN peers need a Windows
+Firewall rule for it (the installer prints the exact `netsh` command,
+never runs it). `install.ps1` also probes docker: a box without the
+docker CLI is not offered the docker option at all.
+
+**Windows install config:** `windows\install.ps1 -Config FILE` takes every
+answer from a flat `key: value` file — the same contract as the Linux
+`install.yaml.example` (one level, `#` comments, unknown key = hard error);
+add `-DryRun` to print what would run. Every key and its comment lives in
+`windows\install.yaml.example`. A file never consents by silence: the GPU
+stays off unless it says `gpu: yes`, and the LLM is configured only when
+the file names an endpoint. The old flags (`-Mode`, `-Gpu`, `-Llm`,
+`-GpuPin`) keep working and override the file.
+
+```
+fass.cmd start
+```
+
+**Serve — the launcher apart:**
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File windows\serve.ps1

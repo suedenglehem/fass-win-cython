@@ -1,6 +1,6 @@
 # fass-rag NATIVE launcher - the no-Docker RAG service for the native fass
-# server. Runs the compiled rag.server from the repo venv against the
-# corpus baked into rag\corpus\ (no docker, no bash, no network).
+# server. Runs rag.server from the repo venv against the corpus built by
+# rag_build_corpus.py (no docker, no bash, no network beyond the fetch).
 #
 #   powershell -ExecutionPolicy Bypass -File windows\rag-local.ps1
 #   powershell -File windows\rag-local.ps1 -Stop
@@ -12,8 +12,9 @@
 # dockerized fass-rag publishes 127.0.0.1:8100 too) the script refuses and
 # exits 1 - start this one on another port and point the Config tab there.
 #
-# Corpus is baked in. To rebuild an index after editing corpus docs:
-#   .venv\Scripts\python.exe -m rag._cli_ingest --corpus-dir rag\corpus\ffmpeg-9.0.2
+# Corpus missing? Build it once:
+#   .venv\Scripts\python.exe windows\rag_build_corpus.py --ff windows\ffmpeg-fdk-cuda75-120\bin\ffmpeg.exe
+#   .venv\Scripts\python.exe -m rag.ingest --corpus-dir rag\corpus\ffmpeg-9.0.2
 param(
     [int]$Port = 8100,
     [switch]$Stop
@@ -96,8 +97,9 @@ if (-not (Test-Path $PY)) {
 }
 if (-not (Test-Path (Join-Path $CORPUS "chunks\manual\generations.json"))) {
     Write-Error @"
-corpus not ingested: no index in $CORPUS\chunks - rebuild it once:
-  .venv\Scripts\python.exe -m rag._cli_ingest --corpus-dir rag\corpus\ffmpeg-9.0.2
+corpus not ingested: no index in $CORPUS\chunks - build it once:
+  .venv\Scripts\python.exe windows\rag_build_corpus.py --ff windows\ffmpeg-fdk-cuda75-120\bin\ffmpeg.exe
+  .venv\Scripts\python.exe -m rag.ingest --corpus-dir rag\corpus\ffmpeg-9.0.2
 "@
     exit 1
 }

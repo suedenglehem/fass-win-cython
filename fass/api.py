@@ -3003,7 +3003,7 @@ def create_app() -> FastAPI:
             if mode == "gpu":
                 raise HTTPException(
                     400, f"{name}: mode gpu was requested but this ffmpeg "
-                         "build has no vca_cuda filter (the ffmpeg-sm_75_120 "
+                         "build has no vca_cuda filter (the ffmpeg-sm_75_120:latest "
                          "base provides it) — run the analysis on that "
                          "image, or in mode cpu")
             use_gpu = False
