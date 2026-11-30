@@ -19,7 +19,9 @@ rem copy is the one the user runs:  fass.cmd
 setlocal
 set "REPO=%~dp0"
 rem works from the repo root (installed copy) and from windows\ (the master)
-if not exist "%REPO%windows\serve.ps1" set "REPO=%REPO%.."
+rem (the trailing \ matters: without it %REPO%windows\... glues to
+rem "..windows\" — "The argument ... does not exist" from windows\, found 2026-11-30)
+if not exist "%REPO%windows\serve.ps1" set "REPO=%REPO%..\"
 set "FASSP=8000"
 set "RAGP=8100"
 if exist "%REPO%.fass-ports" for /f "usebackq tokens=1,2" %%a in ("%REPO%.fass-ports") do (set "FASSP=%%a" & set "RAGP=%%b")
