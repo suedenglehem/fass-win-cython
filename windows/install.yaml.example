@@ -65,6 +65,6 @@ mode: native              # native | docker
 #ui_port: 18000           # published on 127.0.0.1 only (no LAN exposure)
 #rag_port: 18100          # the fass-rag service's published port
 #
-# The stack's ffmpeg rides the boris271142/ffmpeg-sm_75_120:win-git-vca-cuda
+# The stack's ffmpeg rides the boris271142/ffmpeg-sm_75_120:latest
 # base, so the vca / vca_cuda filters are in it: the Files tab's right-click
 # VCA analysis works in this deployment (GPU encode needs gpu: yes).

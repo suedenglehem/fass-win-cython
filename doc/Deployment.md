@@ -12,7 +12,7 @@ dist (`fass-cython`) — the container ships the compiled binary modules
 only, with **zero `.py` and `.c` sources inside**, and behaves exactly
 like the release it is pinned to (same entrypoint, commands and version).
 The image's FFmpeg (base `boris271142/ffmpeg-sm_75_120`, tag
-`:win-git-vca-cuda`: FFmpeg **git master** rebuilt with the **VCA** block-analysis
+`:latest`: FFmpeg **git master** rebuilt with the **VCA** block-analysis
 filters and RIST) is compiled with **CUDA compute
 compatibility 7.5** — the compute capability of NVIDIA's **Turing**
 generation: its CUDA filter stack (`scale_cuda`, `overlay_cuda`, the
