@@ -379,10 +379,13 @@ if ($Mode -eq "native") {
     foreach ($probe in @(@($portFass, "fass web UI"), @($portRag, "native rag"))) {
         if (-not (Test-PortFree $probe[0])) {
             $own = Port-Owner $probe[0]
+            # ($probe[0] is an int: "" + it first or PowerShell adds instead
+            # of concatenating — int + string converts the string to int)
+            $pstr = "" + $probe[0]
             if ($Config) {
-                Write-Host ($probe[0] + " is already LISTENed by " + $own + " - " + $probe[1] + " was given that port in the config file; start it anyway (probe-only warning)") -ForegroundColor Yellow
+                Write-Host ($pstr + " is already LISTENed by " + $own + " - " + $probe[1] + " was given that port in the config file; start it anyway (probe-only warning)") -ForegroundColor Yellow
             } else {
-                Write-Host ($probe[0] + " is already LISTENed by " + $own + " - " + $probe[1] + " needs another port") -ForegroundColor Yellow
+                Write-Host ($pstr + " is already LISTENed by " + $own + " - " + $probe[1] + " needs another port") -ForegroundColor Yellow
                 $np = Ask-Port ($probe[1] + " port") $probe[0]
                 if ($probe[0] -eq $portFass) { $portFass = $np } else { $portRag = $np }
             }
@@ -457,10 +460,11 @@ if ($V["rag_port"]) { $portRag = [int]$V["rag_port"] }
 foreach ($probe in @(@($portUi, "fass UI"), @($portRag, "RAG"))) {
     if (-not (Test-PortFree $probe[0])) {
         $own = Port-Owner $probe[0]
+        $pstr = "" + $probe[0]    # int + string = ADD in PowerShell; force concat
         if ($Config) {
-            Write-Host ($probe[0] + " is already LISTENed by " + $own + " - " + $probe[1] + " was given that port in the config file; the compose up will fail on it (probe-only warning)") -ForegroundColor Yellow
+            Write-Host ($pstr + " is already LISTENed by " + $own + " - " + $probe[1] + " was given that port in the config file; the compose up will fail on it (probe-only warning)") -ForegroundColor Yellow
         } else {
-            Write-Host ($probe[0] + " is already LISTENed by " + $own + " - " + $probe[1] + " needs another port") -ForegroundColor Yellow
+            Write-Host ($pstr + " is already LISTENed by " + $own + " - " + $probe[1] + " needs another port") -ForegroundColor Yellow
             $np = Ask-Port ($probe[1] + " port") $probe[0]
             if ($probe[0] -eq $portUi) { $portUi = $np } else { $portRag = $np }
         }
