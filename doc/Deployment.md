@@ -215,6 +215,17 @@ respected, never overwritten, and the PATH bootstrap prefers the fdk
 build when several sit side by side. The setup prints a capability
 probe: NVENC encoders, CUDA filters, libfdk_aac presence.
 
+**What the bundle needs on the target machine** — the import closure of
+the shipped build was scanned (`dumpbin /dependents`, 140 targets, 183
+distinct imports): 137 satisfied inside `bin\`, 46 by Windows itself,
+**zero gaps**. Copy the folder, install nothing else: no MSYS2, no Visual
+C++ runtime (GCC build — `libgcc_s_seh-1`/`libwinpthread` ship in `bin\`),
+UCRT is inbox on Windows 10+. The GPU paths are the only machine-side
+dependency: NVIDIA driver for the CUDA filters (compute_75 PTX, JIT'd to
+sm_75…sm_120), a Vulkan/OpenCL ICD for the `*_vulkan`/`*_opencl` ones.
+Full list + the minimal-`PATH` proof:
+[FFMPEG-WIN-LIBS.md](FFMPEG-WIN-LIBS.md).
+
 **Serve — one command:** a native install (`windows\install.ps1 -Mode
 native`, and `win-setup.ps1` standalone) copies **`fass.cmd`** from
 `windows\` to the repo root. It controls both native services —
