@@ -1,6 +1,6 @@
-ffmpeg version N-129186-g47f7313e6a-fdk-cuda75-120 Copyright (c) 2000-2026 the FFmpeg developers
+ffmpeg version N-129186-g47f7313e6a-fdk-cuda75-ptx-dynamic Copyright (c) 2000-2026 the FFmpeg developers
   built with gcc 16.2.0 (Rev7, Built by MSYS2 project)
-  configuration: --prefix=/h/vscode/ffmpeg/out --pkg-config-flags=--static --extra-cflags='-DLIBTWOLAME_STATIC -DCHROMAPRINT_API_EXPORTS -DCURL_STATICLIB -DNGHTTP2_STATICLIB -DLIBSSH_STATIC -DLIBSSH2_STATIC -DPSL_STATIC -DIDN2_STATIC -DCAIRO_WIN32_STATIC_BUILD -DOPJ_STATIC -DXML_STATIC -DLIBXML_STATIC -DGLIB_STATIC_COMPILATION -DGI_STATIC_COMPILATION -DGIO_STATIC_COMPILATION -DGMODULE_STATIC_COMPILATION -DGOBJECT_STATIC_COMPILATION -DFRIBIDI_LIB_STATIC -DAL_LIBTYPE_STATIC -DMODPLUG_STATIC -DKHRONOS_STATIC -DLZMA_API_STATIC -DFFI_STATIC_BUILD -DAMQP_STATIC -DZMQ_STATIC -I"C:/cuda128/include"' --extra-ldflags='-static -L"C:/cuda128/lib" -L"C:/cuda128/lib/x64"' --extra-libs='-lwinmm -lstdc++ -lpng16 -lz -liconv -lharfbuzz -lmpg123 -lshlwapi -lgomp -lcrypto -lssl -lws2_32 -lbcrypt -lcrypt32 -ladvapi32 -liphlpapi -lole32 -lavrt -luuid -luser32 -lhwy_imp -lhwy' --enable-gpl --enable-version3 --enable-nonfree --disable-debug --disable-w32threads --enable-pthreads --enable-libfdk-aac --enable-libfdk-xhe-aac --enable-cairo --enable-fontconfig --enable-iconv --enable-gnutls --enable-lcms2 --enable-libxml2 --enable-gmp --enable-bzlib --enable-lzma --enable-libsnappy --enable-zlib --enable-libcurl --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-libbluray --enable-libcaca --enable-libdvdnav --enable-libdvdread --enable-sdl2 --enable-vapoursynth --enable-libaribb24 --enable-libaribcaption --enable-libdav1d --enable-libdavs2 --enable-liblcevc-dec --enable-libopenjpeg --enable-libquirc --enable-libuavs3d --enable-libxevd --enable-libzvbi --enable-libastcenc --enable-liboapv --enable-libqrencode --enable-librav1e --enable-libsvtav1 --enable-libvvenc --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxavs2 --enable-libxeve --enable-libxvid --enable-libaom --enable-libjxl --enable-libsvtjpegxs --enable-libvpx --enable-mediafoundation --enable-libass --enable-frei0r --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-liblensfun --enable-libopencolorio --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-libvpl --enable-nvdec --enable-nvenc --enable-vaapi --enable-vulkan --enable-libplacebo --enable-opencl --enable-libcdio --enable-openal --enable-libgme --enable-libmodplug --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libshine --enable-libtheora --enable-libtwolame --enable-libvo-amrwbenc --enable-libcodec2 --enable-libilbc --enable-libgsm --enable-liblc3 --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-ladspa --enable-libbs2b --enable-libflite --enable-libmysofa --enable-librubberband --enable-libsoxr --enable-chromaprint --enable-whisper --enable-libnpp --nvcc='C:/cuda128/bin/nvcc.exe' --nvccflags='-gencode arch=compute_75,code=sm_75 -gencode arch=compute_89,code=sm_89 -gencode arch=compute_120,code=sm_120 -gencode arch=compute_120,code=compute_120 -O2' --extra-version=fdk-cuda75-120 --disable-liboapv --disable-libastcenc --disable-libdavs2 --disable-liblensfun --disable-liblcevc-dec --disable-libquirc --disable-libsvtjpegxs --disable-libuavs3d --disable-libxavs2 --disable-whisper --disable-libcodec2 --disable-libilbc --disable-libqrencode --disable-libxevd --disable-libxeve --disable-vulkan --disable-opencl --disable-libplacebo --disable-libopencolorio
+  configuration: --prefix=/h/vscode/ffmpeg/dynamic/out --extra-cflags='-I"C:/cuda128/include"' --extra-ldflags='-L"C:/cuda128/lib" -L"C:/cuda128/lib/x64"' --extra-libs='-lwinmm -lstdc++' --enable-gpl --enable-version3 --enable-nonfree --disable-debug --disable-w32threads --enable-pthreads --enable-libfdk-aac --enable-libfdk-xhe-aac --enable-cairo --enable-fontconfig --enable-iconv --enable-gnutls --enable-lcms2 --enable-libxml2 --enable-gmp --enable-bzlib --enable-lzma --enable-libsnappy --enable-zlib --enable-libcurl --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-libbluray --enable-libcaca --enable-libdvdnav --enable-libdvdread --enable-sdl2 --enable-vapoursynth --enable-libaribb24 --enable-libaribcaption --enable-libdav1d --enable-libdavs2 --enable-liblcevc-dec --enable-libopenjpeg --enable-libquirc --enable-libuavs3d --enable-libxevd --enable-libzvbi --enable-libastcenc --enable-liboapv --enable-libqrencode --enable-librav1e --enable-libsvtav1 --enable-libvvenc --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxavs2 --enable-libxeve --enable-libxvid --enable-libaom --enable-libjxl --enable-libsvtjpegxs --enable-libvpx --enable-mediafoundation --enable-libass --enable-frei0r --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-liblensfun --enable-libopencolorio --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-libvpl --enable-nvdec --enable-nvenc --enable-cuda-nvcc --enable-vaapi --enable-vulkan --enable-libplacebo --enable-opencl --enable-libcdio --enable-openal --enable-libgme --enable-libmodplug --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libshine --enable-libtheora --enable-libtwolame --enable-libvo-amrwbenc --enable-libcodec2 --enable-libilbc --enable-libgsm --enable-liblc3 --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-ladspa --enable-libbs2b --enable-libflite --enable-libmysofa --enable-librubberband --enable-libsoxr --enable-chromaprint --enable-whisper --enable-libnpp --nvcc='C:/cuda128/bin/nvcc.exe' --nvccflags='-gencode arch=compute_75,code=compute_75 -O2' --extra-version=fdk-cuda75-ptx-dynamic --disable-liboapv --disable-libastcenc --disable-libdavs2 --disable-liblensfun --disable-liblcevc-dec --disable-libquirc --disable-libsvtjpegxs --disable-libuavs3d --disable-libxavs2
   libavutil      61. 21.100 / 61. 21.100
   libavcodec     63. 28.100 / 63. 28.100
   libavformat    63. 21.100 / 63. 21.100
@@ -154,6 +154,7 @@ Filters:
  T. virtualbass       A->A       Audio Virtual Bass.
  T. volume            A->A       Change input volume.
  .. volumedetect      A->A       Detect audio volume.
+ .. whisper           A->A       Transcribe audio using whisper.cpp.
  .. aevalsrc          |->A       Generate an audio signal generated by an expression.
  .. afdelaysrc        |->A       Generate a Fractional delay FIR coefficients.
  .. afireqsrc         |->A       Generate a FIR equalizer coefficients audio stream.
@@ -172,23 +173,33 @@ Filters:
  .. ass               V->V       Render ASS subtitles onto input video using the libass library.
  TS atadenoise        V->V       Apply an Adaptive Temporal Averaging Denoiser.
  T. avgblur           V->V       Apply Average Blur filter.
+ .. avgblur_opencl    V->V       Apply average blur filter
+ .. avgblur_vulkan    V->V       Apply avgblur mask to input video
  TS backgroundkey     V->V       Turns a static background into transparency.
  T. bbox              V->V       Compute bounding box for each frame.
  .. bench             V->V       Benchmark part of a filtergraph.
  TS bilateral         V->V       Apply Bilateral filter.
+ .. bilateral_cuda    V->V       GPU accelerated bilateral filter
  T. bitplanenoise     V->V       Measure bit plane noise.
  .S blackdetect       V->V       Detect video intervals that are (almost) black.
+ .. blackdetect_vulkan V->V       Detect video intervals that are (almost) black.
  .S blackframe        V->V       Detect frames that are (almost) black.
  TS blend             VV->V      Blend two video frames into each other.
+ .. blend_vulkan      VV->V      Blend two video frames in Vulkan
  .. blockdetect       V->V       Blockdetect filter.
  .. blurdetect        V->V       Blurdetect filter.
  TS bm3d              N->V       Block-Matching 3D denoiser.
  T. boxblur           V->V       Blur the input.
+ .. boxblur_opencl    V->V       Apply boxblur filter to input video
  TS bwdif             V->V       Deinterlace the input image.
+ T. bwdif_cuda        V->V       Deinterlace CUDA frames
+ T. bwdif_vulkan      V->V       Deinterlace Vulkan frames via bwdif
  TS cas               V->V       Contrast Adaptive Sharpen.
  .. ccrepack          V->V       Repack CEA-708 closed caption metadata
+ .. chromaber_vulkan  V->V       Offset chroma of input video (chromatic aberration)
  TS chromahold        V->V       Turns a certain color range into gray.
  TS chromakey         V->V       Turns a certain color into transparency. Operates on YUV colors.
+ .. chromakey_cuda    V->V       GPU accelerated chromakey filter
  TS chromanr          V->V       Reduce chrominance noise.
  TS chromashift       V->V       Shift chroma.
  .. ciescope          V->V       Video CIE scope.
@@ -200,13 +211,16 @@ Filters:
  .S colordetect       V->V       Detect video color properties.
  TS colorize          V->V       Overlay a solid color on the video stream.
  TS colorkey          V->V       Turns a certain color into transparency. Operates on RGB colors.
+ .. colorkey_opencl   V->V       Turns a certain color into transparency. Operates on RGB colors.
  TS colorhold         V->V       Turns a certain color range into gray. Operates on RGB colors.
  TS colorlevels       V->V       Adjust the color levels.
  TS colormap          VVV->V     Apply custom Color Maps to video stream.
  TS colormatrix       V->V       Convert color matrix.
  TS colorspace        V->V       Convert between colorspaces.
+ .. colorspace_cuda   V->V       CUDA accelerated video color converter
  TS colortemperature  V->V       Adjust color temperature of video.
  TS convolution       V->V       Apply convolution filter.
+ .. convolution_opencl V->V       Apply convolution mask to input video
  TS convolve          VV->V      Convolve first video stream with second video stream.
  .. copy              V->V       Copy the input video unchanged to the output.
  TS corr              VV->V      Calculate the correlation between two video streams.
@@ -232,9 +246,11 @@ Filters:
  T. delogo            V->V       Remove logo from input video.
  .. denoise_vaapi     V->V       VAAPI VPP for de-noise
  .. deshake           V->V       Stabilize shaky video.
+ .. deshake_opencl    V->V       Feature-point based video stabilization filter
  TS despill           V->V       Despill video.
  .. detelecine        V->V       Apply an inverse telecine pattern.
  TS dilation          V->V       Apply dilation effect.
+ .. dilation_opencl   V->V       Apply dilation effect
  TS displace          VVV->V     Displace pixels.
  .S doubleweave       V->V       Weave input video fields into double number of frames.
  T. drawbox           V->V       Draw a colored box on the input video.
@@ -248,6 +264,7 @@ Filters:
  .S epx               V->V       Scale the input using EPX algorithm.
  T. eq                V->V       Adjust brightness, contrast, gamma, and saturation.
  TS erosion           V->V       Apply erosion effect.
+ .. erosion_opencl    V->V       Apply erosion effect
  TS estdif            V->V       Apply Edge Slope Tracing deinterlace.
  TS exposure          V->V       Adjust exposure of the video stream.
  .. extractplanes     V->N       Extract planes as grayscale frames.
@@ -261,6 +278,7 @@ Filters:
  T. fieldorder        V->V       Set the field order.
  T. fillborders       V->V       Fill borders of the input video.
  .. find_rect         V->V       Find a user specified object.
+ .. flip_vulkan       V->V       Flip both horizontally and vertically
  T. floodfill         V->V       Fill area with same color with another color.
  .. format            V->V       Convert the input video to one of the specified pixel formats.
  .. fps               V->V       Force constant framerate.
@@ -270,10 +288,12 @@ Filters:
  .. freezedetect      V->V       Detects frozen video input.
  .. freezeframes      VV->V      Freeze video frames.
  T. frei0r            V->V       Apply a frei0r effect.
+ .. fruc_vulkan       V->V       Frame rate up-conversion using the Vulkan NV optical flow extension
  T. fspp              V->V       Apply Fast Simple Post-processing filter.
  .. fsync             V->V       Synchronize video frames from external source.
  .S gainmap           VV->V      Generate a gain map from a base/alternate pair.
  TS gblur             V->V       Apply Gaussian Blur filter.
+ .. gblur_vulkan      V->V       Gaussian Blur in Vulkan
  TS geq               V->V       Apply generic equation to each pixel.
  T. gradfun           V->V       Debands video quickly using gradients.
  .. graphmonitor      V->V       Show various filtergraph stats.
@@ -282,6 +302,7 @@ Filters:
  TS guided            N->V       Apply Guided filter.
  TS haldclut          VV->V      Adjust colors using a Hald CLUT.
  TS hflip             V->V       Horizontally flip the input video.
+ .. hflip_vulkan      V->V       Horizontally flip the input video in Vulkan
  T. histeq            V->V       Apply global color histogram equalization.
  .. histogram         V->V       Compute and draw a histogram.
  TS hqdn3d            V->V       Apply a High Quality 3D Denoiser.
@@ -303,6 +324,7 @@ Filters:
  T. il                V->V       Deinterleave or interleave fields.
  TS inflate           V->V       Apply inflate effect.
  .. interlace         V->V       Convert progressive video into interlaced.
+ .. interlace_vulkan  V->V       Convert progressive video into interlaced.
  .. interleave        N->V       Temporally interleave video inputs.
  .. kerndeint         V->V       Apply kernel deinterlacing to the input.
  TS kirsch            V->V       Apply kirsch operator.
@@ -310,6 +332,8 @@ Filters:
  T. latency           V->V       Report video filtering latency.
  .. latticepal        V->V       Convert RGB to PAL8 using a per-frame FCC lattice palette.
  TS lenscorrection    V->V       Rectify the image by correcting for lens distortion.
+ .. libplacebo        N->V       Apply various GPU filters from libplacebo
+ .. libplacebo_scene  N->V       Composite inputs according to a libplacebo scene graph
  .. libvmaf           VV->V      Calculate the VMAF between two video streams.
  TS limitdiff         N->V       Apply filtering with limiting difference.
  TS limiter           V->V       Limit pixels components to the specified range.
@@ -343,17 +367,25 @@ Filters:
  TS multiply          VV->V      Multiply first video stream with second video stream.
  TS negate            V->V       Negate input video.
  TS nlmeans           V->V       Non-local means denoiser.
+ .. nlmeans_opencl    V->V       Non-local means denoiser through OpenCL
+ .. nlmeans_vulkan    V->V       Non-local means denoiser (Vulkan)
  TS nnedi             V->V       Apply neural network edge directed interpolation intra-only deinterlacer.
  .. noformat          V->V       Force libavfilter not to use any of the specified pixel formats for the input to the next filter.
  TS noise             V->V       Add noise.
  T. normalize         V->V       Normalize RGB video.
  .. null              V->V       Pass the source unchanged to the output.
  T. oscilloscope      V->V       2D Video Oscilloscope.
+ .S ocio              V->V       Apply OCIO Display/View transform
  TS overlay           VV->V      Overlay a video source on top of the input.
+ .. overlay_opencl    VV->V      Overlay one video on top of another
  .. overlay_qsv       VV->V      Quick Sync Video overlay.
  .. overlay_vaapi     VV->V      Overlay one video on top of another
+ .. overlay_vulkan    VV->V      Overlay a source on top of another
+ T. overlay_cuda      VV->V      Overlay one video on top of another using CUDA
  T. owdenoise         V->V       Denoise using wavelets.
  .. pad               V->V       Pad the input video.
+ .. pad_cuda          V->V       CUDA-based GPU padding filter
+ .. pad_opencl        V->V       Pad the input video.
  .. palettegen        V->V       Find the optimal palette for a given stream.
  .. paletteuse        VV->V      Use a palette to downsample an input video stream.
  T. perms             V->V       Set permissions for the output video frame.
@@ -367,22 +399,27 @@ Filters:
  TS premultiply       N->V       PreMultiply first stream with first plane of second stream.
  .S premultiply_dynamic V->V       Premultiply or unpremultiply an image in-place, as needed.
  TS prewitt           V->V       Apply prewitt operator.
+ .. prewitt_opencl    V->V       Apply prewitt operator
  .. procamp_vaapi     V->V       ProcAmp (color balance) adjustments for hue, saturation, brightness, contrast
+ .. program_opencl    N->V       Filter video using an OpenCL program
  TS pseudocolor       V->V       Make pseudocolored video frames.
  TS psnr              VV->V      Calculate the PSNR between two video streams.
  .. pullup            V->V       Pullup from field sequence to frames.
  T. qp                V->V       Change video quantization parameters.
+ T. qrencode          V->V       Draw a QR code on top of video frames.
  .. random            V->V       Return random frames.
  TS readeia608        V->V       Read EIA-608 Closed Caption codes from input video and write them to frame metadata.
  .. readvitc          V->V       Read vertical interval timecode and write it to frame metadata.
  .. realtime          V->V       Slow down filtering to match realtime.
  .S remap             VVV->V     Remap pixels.
+ .. remap_opencl      VVV->V     Remap pixels using OpenCL.
  TS removegrain       V->V       Remove grain.
  T. removelogo        V->V       Remove a TV logo based on a mask image.
  .. repeatfields      V->V       Hard repeat fields based on MPEG repeat field flag.
  .. reverse           V->V       Reverse a clip.
  TS rgbashift         V->V       Shift RGBA.
  TS roberts           V->V       Apply roberts cross operator.
+ .. roberts_opencl    V->V       Apply roberts operator
  TS rotate            V->V       Rotate the input image.
  T. sab               V->V       Apply shape adaptive blur.
  .. scale             V->V       Scale the input video size and/or convert the image format.
@@ -390,12 +427,15 @@ Filters:
  .. sr_amf            V->V       AMF HQ video upscaling
  .. frc_amf           V->V       AMF video Frame Rate Converter
  .. vqe_amf           V->V       AMD AMF VQ Enhancer
+ .. scale_cuda        V->V       GPU accelerated video resizer
  .. scale_d3d11       V->V       Scale video using Direct3D11
  .. scale_d3d12       V->V       Scale video using Direct3D12
  .. scale_qsv         V->V       Quick Sync Video "scaling and format conversion"
  .. scale_vaapi       V->V       Scale to/from VAAPI surfaces.
+ .. scale_vulkan      V->V       Scale Vulkan frames
  .. scale2ref         VV->VV     Scale the input video size and/or convert the image format to the given reference.
  .. scdet             V->V       Detect video scene change
+ .. scdet_vulkan      V->V       Detect video scene change
  TS scharr            V->V       Apply scharr operator.
  TS scroll            V->V       Scroll input video.
  .. segment           V->N       Segment video stream.
@@ -423,6 +463,7 @@ Filters:
  .. siti              V->V       Calculate spatial information (SI) and temporal information (TI).
  T. smartblur         V->V       Blur the input video without impacting the outlines.
  TS sobel             V->V       Apply sobel operator.
+ .. sobel_opencl      V->V       Apply sobel operator
  .. split             V->N       Pass on the input to N video outputs.
  T. spp               V->V       Apply a simple post processing filter.
  TS ssim              VV->V      Calculate the SSIM between two video streams.
@@ -438,6 +479,7 @@ Filters:
  .. thistogram        V->V       Compute and draw a temporal histogram.
  TS threshold         VVVV->V    Threshold first video stream using other video streams.
  TS thumbnail         V->V       Select the most representative frame in a given sequence of consecutive frames.
+ .. thumbnail_cuda    V->V       Select the most representative frame in a given sequence of consecutive frames using CUDA.
  .. tile              V->V       Tile several successive frames together.
  .. tiltandshift      V->V       Generate a tilt-and-shift'd video.
  .. tinterlace        V->V       Perform temporal field interlacing.
@@ -446,20 +488,27 @@ Filters:
  T. tmidequalizer     V->V       Apply Temporal Midway Equalization.
  TS tmix              V->V       Mix successive video frames.
  .S tonemap           V->V       Conversion to/from different dynamic ranges.
+ .. tonemap_opencl    V->V       Perform HDR to SDR conversion with tonemapping.
  .. tonemap_vaapi     V->V       VAAPI VPP for tone-mapping
  .. tpad              V->V       Temporarily pad video frames.
  .S transpose         V->V       Transpose input video.
+ .. transpose_cuda    V->V       Transpose input video using CUDA
+ .. transpose_opencl  V->V       Transpose input video
  .. transpose_vaapi   V->V       VAAPI VPP for transpose
+ .. transpose_vulkan  V->V       Transpose Vulkan Filter
  .. trim              V->V       Pick one continuous section from the input, drop the rest.
  TS unpremultiply     N->V       UnPreMultiply first stream with first plane of second stream.
  TS unsharp           V->V       Sharpen or blur the input video.
+ .. unsharp_opencl    V->V       Apply unsharp mask to input video
  .. untile            V->V       Untile a frame into a sequence of frames.
  TS uspp              V->V       Apply Ultra Simple / Slow Post-processing filter.
  .S v360              V->V       Convert 360 projection of video.
+ .. v360_vulkan       N->V       Convert 360 projection of video.
  T. vaguedenoiser     V->V       Apply a Wavelet based Denoiser.
  TS varblur           VV->V      Apply Variable Blur filter.
  .. vectorscope       V->V       Video vectorscope.
  T. vflip             V->V       Flip the input video vertically.
+ .. vflip_vulkan      V->V       Vertically flip the input video in Vulkan
  .. vfrdet            V->V       Variable frame rate detect filter.
  TS vibrance          V->V       Boost or alter saturation.
  .. vidstabdetect     V->V       Extract relative transformations, pass 1 of 2 for stabilization (see vidstabtransform for pass 2).
@@ -475,10 +524,13 @@ Filters:
  .S xbr               V->V       Scale the input using xBR algorithm.
  TS xcorrelate        VV->V      Cross-correlate first video stream with second video stream.
  .S xfade             VV->V      Cross fade one video with another video.
+ .. xfade_opencl      VV->V      Cross fade one video with another video.
+ .. xfade_vulkan      VV->V      Cross fade one video with another video.
  TS xmedian           N->V       Pick median pixels from several video inputs.
  T. xpsnr             VV->V      Calculate the extended perceptually weighted peak signal-to-noise ratio (XPSNR) between two video streams.
  .S xstack            N->V       Stack video inputs into custom layout.
  TS yadif             V->V       Deinterlace the input image.
+ T. yadif_cuda        V->V       Deinterlace CUDA frames
  TS yaepblur          V->V       Yet another edge preserving blur filter.
  .. zmq               V->V       Receive commands through ZMQ and broker them to filters.
  .. zoompan           V->V       Apply Zoom & Pan effect.
@@ -491,11 +543,14 @@ Filters:
  .. xstack_qsv        N->V       "Quick Sync Video" xstack
  .. pad_vaapi         V->V       Pad the input video.
  .. drawbox_vaapi     V->V       Draw a colored box on the input video.
+ .S vca               V->V       Perform VCA analysis.
+ .. vca_cuda          V->V       Perform VCA analysis on CUDA (bit-exact with vca).
  .. allrgb            |->V       Generate all RGB colors.
  .. allyuv            |->V       Generate all yuv colors.
  .. vsrc_amf          |->V       AMD AMF screen capture
  .. cellauto          |->V       Create pattern generated by an elementary cellular automaton.
  .. color             |->V       Provide an uniformly colored input.
+ .. color_vulkan      |->V       Generate a constant color (Vulkan)
  .. colorchart        |->V       Generate color checker chart.
  .. colorspectrum     |->V       Generate colors spectrum.
  .. ddagrab           |->V       Grab Windows Desktop images using Desktop Duplication API
@@ -507,6 +562,8 @@ Filters:
  .. mandelbrot        |->V       Render a Mandelbrot fractal.
  .. mptestsrc         |->V       Generate various test pattern.
  .. nullsrc           |->V       Null video source, return unprocessed video frames.
+ .. openclsrc         |->V       Generate video using an OpenCL program
+ .. qrencodesrc       |->V       Generate a QR code.
  .. pal75bars         |->V       Generate PAL 75% color bars.
  .. pal100bars        |->V       Generate PAL 100% color bars.
  .. perlin            |->V       Generate Perlin noise

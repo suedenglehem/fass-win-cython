@@ -3,6 +3,7 @@ a64multi5
 alias_pix
 amv
 apng
+apv_vulkan
 asv1
 asv2
 libaom-av1
@@ -14,6 +15,7 @@ av1_qsv
 av1_amf
 av1_mf
 av1_vaapi
+av1_vulkan
 avrp
 bitpacked
 bmp
@@ -25,8 +27,10 @@ dnxhd
 dpx
 dvvideo
 dxv
+libxeve
 exr
 ffv1
+ffv1_vulkan
 ffvhuff
 fits
 flashsv
@@ -44,6 +48,7 @@ h264_mf
 h264_nvenc
 h264_qsv
 h264_vaapi
+h264_vulkan
 hap
 hdr
 libx265
@@ -53,6 +58,7 @@ hevc_mf
 hevc_nvenc
 hevc_qsv
 hevc_vaapi
+hevc_vulkan
 huffyuv
 jpeg2000
 libopenjpeg
@@ -86,6 +92,7 @@ ppm
 prores
 prores_aw
 prores_ks
+prores_ks_vulkan
 qoi
 qtrle
 r10k
@@ -155,6 +162,7 @@ libvo_amrwbenc
 anull
 aptx
 aptx_hd
+libcodec2
 comfortnoise
 dfpwm
 dsd_msbf
@@ -163,6 +171,7 @@ flac
 g723_1
 libgsm
 libgsm_ms
+libilbc
 liblc3
 mp2
 mp2fixed

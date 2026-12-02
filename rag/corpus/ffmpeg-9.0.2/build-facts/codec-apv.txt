@@ -1,1 +1,1 @@
- D.VIL. apv                  Advanced Professional Video
+ DEVIL. apv                  Advanced Professional Video (encoders: apv_vulkan)

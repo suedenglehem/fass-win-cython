@@ -7,70 +7,70 @@
     "base_url": "https://ffmpeg.org",
     "documentation_page": "https://ffmpeg.org/documentation.html",
     "note": "live HTML from ffmpeg.org (user directive) \u2014 not a pinned release artifact",
-    "fetched_at": "2026-11-13T19:22:13Z"
+    "fetched_at": "2026-12-02T22:57:27Z"
   },
-  "built_at": "2026-11-26T19:10:40Z",
+  "built_at": "2026-12-02T22:58:05Z",
   "parser_version": "1.3",
   "documents": [
     {
       "name": "ffmpeg-bitstream-filters.html",
-      "sha256": "3bd1f1d9b383a691d5b916d1ed3700c972c070db27d44334f7c84161618913c8",
-      "bytes": 79554
+      "sha256": "7c6c23730e6d688e1bb9fd46c3e81c9e849cc41bc01d7adc00b2097e4fb15fc7",
+      "bytes": 81275
     },
     {
       "name": "ffmpeg-codecs.html",
-      "sha256": "19716983c5b85fb88483fdf20fcb59b231f3523e5919eccda60aa7b00f5d305e",
-      "bytes": 410198
+      "sha256": "016cbbfaa121d781d964d796127acef2c4479c7e8c63bb5b2cd6203964b04fca",
+      "bytes": 419650
     },
     {
       "name": "ffmpeg-devices.html",
-      "sha256": "dcfe26e93d50746c172fde0a74f48fedb36334db6e8966195a9a0d9f57938910",
-      "bytes": 117124
+      "sha256": "3be842ff296da1e9491dbf210c6fcce18273af4648464a55f6158bf78840b642",
+      "bytes": 119651
     },
     {
       "name": "ffmpeg-filters.html",
-      "sha256": "ba789e8380f0fe5f30de1c57dbac09b1301f7eaadd585fee0d02ee2859c134e8",
-      "bytes": 1753011
+      "sha256": "ab66bfefa165904f73e3adfc06137ca9a65be26c5c72ddeedd19d0c614a1e2f2",
+      "bytes": 1794939
     },
     {
       "name": "ffmpeg-formats.html",
-      "sha256": "b071dcb355b83b31332a737caad958d64d09fab466a41a480c8ffc8121d764d4",
-      "bytes": 353869
+      "sha256": "40271818509eff18c3262bf5da9b4493550ea70d61c199c4564082af6889897a",
+      "bytes": 361032
     },
     {
       "name": "ffmpeg-nl-guide.html",
-      "sha256": "8a0cb6663f150ce0b772e1d54f753499cdddc210d213a34863735817c2105b2b",
-      "bytes": 12119
+      "sha256": "278318a9b82f6a390aebcab4f5ace6baf8e65c400a46410c3dc373187346e484",
+      "bytes": 12387
     },
     {
       "name": "ffmpeg-protocols.html",
-      "sha256": "548f338bcd93abf0a550095d50e8f22d26b8fe73797d65808b20d8168699fbd7",
-      "bytes": 140894
+      "sha256": "8d8da7d4306574d1f22dd6627085d8c8ec93808c3eb7b425e1ca87425876122d",
+      "bytes": 144117
     },
     {
       "name": "ffmpeg-resampler.html",
-      "sha256": "6a2b47e2d3cf7b81cc2d1afb52ab456188152408a4986b4b938d79a99ade44f0",
-      "bytes": 16925
+      "sha256": "f63122aeaec62b5609c255c25041c1d2f02e0433847b62c89e58b75bc0111c1b",
+      "bytes": 17346
     },
     {
       "name": "ffmpeg-scaler.html",
-      "sha256": "9f731d81f3057e4de97205517b0ff9a90974441673ffa515466829634a38acc0",
-      "bytes": 16090
+      "sha256": "7c66c13e89d11a6cb1cf19542a3628681d59bd318f2a5e1e30581e1fa4c1b5c9",
+      "bytes": 16522
     },
     {
       "name": "ffmpeg-utils.html",
-      "sha256": "b48461278b8b988681c0e54e4907bdd6371fec55f1fc93143eaedb3ddc766230",
-      "bytes": 58884
+      "sha256": "97c6372c6549bf414b037c177988eeb0f88434382b1a702fb28ccadf57d7243d",
+      "bytes": 60502
     },
     {
       "name": "ffmpeg.html",
-      "sha256": "da545596656090fff27d3aa2deb3e7a9465cacdb74ccedf01a2202f8cadd2fe3",
-      "bytes": 226186
+      "sha256": "763314e29061b97c83d6d7c390a6a4db6da010b7a4ec32bacd1c20a9868bbd53",
+      "bytes": 230493
     },
     {
       "name": "ffprobe.html",
-      "sha256": "8c1723ff8319440618100863aaf016e75d6cd306809fd85890097f32b41fefd3",
-      "bytes": 62189
+      "sha256": "647ed9870fd12f245ad2a09636ba69d691710e1e10e611b76d6ad01c41490322",
+      "bytes": 63548
     }
   ],
   "total_chunks": 1931,

@@ -1,1 +1,1 @@
- ..AIL. codec2               codec2 (very low bitrate speech codec)
+ DEAIL. codec2               codec2 (very low bitrate speech codec) (decoders: libcodec2) (encoders: libcodec2)

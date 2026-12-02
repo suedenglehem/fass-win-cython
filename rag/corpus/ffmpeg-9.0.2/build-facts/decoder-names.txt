@@ -61,6 +61,7 @@ dxtory
 dxv
 escape124
 escape130
+libxevd
 exr
 ffv1
 ffvhuff
@@ -392,6 +393,7 @@ binkaudio_rdft
 bmv_audio
 bonk
 cbd2_dpcm
+libcodec2
 comfortnoise
 cook
 derf_dpcm
@@ -423,6 +425,7 @@ hca
 hcom
 iac
 ilbc
+libilbc
 imc
 interplay_dpcm
 interplayacm

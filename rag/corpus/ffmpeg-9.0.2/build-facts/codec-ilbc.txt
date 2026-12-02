@@ -1,1 +1,1 @@
- D.AIL. ilbc                 iLBC (Internet Low Bitrate Codec)
+ DEAIL. ilbc                 iLBC (Internet Low Bitrate Codec) (decoders: ilbc libilbc) (encoders: libilbc)
