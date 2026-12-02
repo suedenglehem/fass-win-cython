@@ -110,11 +110,14 @@ if (Test-Path (Join-Path $Repo "windows\mediainfo\MediaInfo.exe")) {
 # Which bundled build the server — and every ffmpeg it spawns — runs
 # (Dede 2026-12-02: "switch to dynamic build on windows, it has libvmaf").
 # The *fdk* dynamic build is PRIMARY: it carries the libvmaf filter AND its
-# model/ library, which the vca-static build has no model dir for. The
-# VCA-FFmpeg build stays on PATH as the SECOND entry — the fork's
-# vca/vca_cuda filters live ONLY there, so the Files tab's "vca" item needs
-# it: launch with FASS_FFMPEG_PREFER=vca to put that build first (vmaf then
-# scores on whatever the vca build carries). FASS_FFMPEG_PREFER=vca|fdk.
+# model/ library, which the vca-static build has no model dir for. Since
+# 2026-12-02 the pinned dynamic-fdk-cuda75-ptx release ALSO carries the
+# fork's vca/vca_cuda filters (build/vca-parity.sh 12/12 vs the static
+# build), so on a current install vca, vmaf and libfdk_aac all come from
+# THIS one binary. The VCA-FFmpeg build stays on PATH as the SECOND entry
+# for installs that fetched an older (pre-VCA) fdk zip: FASS_FFMPEG_PREFER=vca
+# puts THAT build first (vmaf then scores on whatever the vca build carries).
+# FASS_FFMPEG_PREFER=vca|fdk.
 $vcas = @($wbin | Where-Object {
     $exe = Join-Path $_ "ffmpeg.exe"
     (Test-Path $exe) -and ((& $exe -hide_banner -filters 2>$null | Select-String " vca" -Quiet))
@@ -125,7 +128,7 @@ if (($wbin.Count -gt 1) -and $vcas) {
         $wbin = $vcas + @($wbin | Where-Object { $vcas -notcontains $_ })
         Write-Host "ffmpeg preference: vca build FIRST on PATH (FASS_FFMPEG_PREFER=vca)"
     } else {
-        Write-Host "ffmpeg preference: *fdk* build FIRST (libvmaf + its model library); the vca-carrying build stays second — the Files tab's vca item needs FASS_FFMPEG_PREFER=vca"
+        Write-Host "ffmpeg preference: *fdk* build FIRST (libvmaf + its model library + vca/vca_cuda since 2026-12-02 - the Files tab's vca item runs here); the vca-static build stays on PATH as the fallback for pre-VCA fdk zips"
     }
 }
 if ($wbin) { $env:PATH = ($wbin -join ";") + ";" + $env:PATH }
