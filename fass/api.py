@@ -125,7 +125,7 @@ class VvizRequest(BaseModel):
 
 
 class VmafRequest(BaseModel):
-    """POST /v1/vmaf body — the FFmpeg tab's "vmaf 1.0" button.
+    """POST /v1/vmaf body — the FFmpeg tab's "vmaf" button.
 
     Pointwise VMAF between two files: ``reference`` (the input) and
     ``distorted`` (the output) — bare basenames resolved against the
@@ -2475,7 +2475,7 @@ def create_app() -> FastAPI:
         finally:
             shutil.rmtree(workdir, ignore_errors=True)
 
-    # ------------------------------------------------ vmaf (the "vmaf 1.0" pointwise score)
+    # ------------------------------------------------ vmaf (the "vmaf" pointwise score)
 
     def _scores_dir() -> Path:
         """The scores volume — FASS_SCORES_DIR > the /scores mount > a
@@ -2731,24 +2731,37 @@ def create_app() -> FastAPI:
         except vmaf.VmafError as e:
             raise HTTPException(502, f"probe failed: {e}")
 
-        # >4K reference: without the 4K model there is nothing to confirm
-        # (plain 400 — no confirm loop); with it, 409 + confirm scores at
-        # the reference's 4K-fit dimensions with the 4K model.
+        # Config's vmaf section (model generation v0/v1 + category, NEG,
+        # 10-bit, the optional libvmaf features/pool/threading). A broken
+        # config file must never 500 a score: fall open to the built-in
+        # v0 defaults (vcfg=None in the vmaf layer means exactly that).
+        try:
+            vcfg = load_config().vmaf
+        except Exception:  # noqa: BLE001 - config read must not 500 a score
+            vcfg = None
+
+        # >4K reference: without a loadable 4K-calibrated model there is
+        # nothing to confirm (plain 400 — no confirm loop); with one, 409
+        # + confirm scores at the reference's 4K-fit dimensions (the
+        # model is the one the Config's vmaf section selects).
         fourk = False
-        adv4k = vmaf.fourk_advisory(ref_probe)
+        adv4k = vmaf.fourk_advisory(ref_probe, vcfg)
         if adv4k:
-            if vmaf.fourk_model_option() is None:
+            fit_h = vmaf.fit_4k(ref_probe.width, ref_probe.height)[1]
+            try:
+                vmaf.select_model(fit_h, vcfg)
+            except vmaf.VmafError as e:
                 raise HTTPException(
-                    400, f"{ref_name} is {ref_probe.width}×{ref_probe.height} — "
-                         f"above 4K, and this build has no 4K model "
-                         f"({vmaf.FOURK_MODEL}). Scale the input to 4K first, "
-                         "or add the 4K model to the image.")
+                    400, f"{ref_name} is {ref_probe.width}×{ref_probe.height} "
+                         f"— above 4K, and this build cannot load the model "
+                         f"it needs: {e}")
             if not req.confirm:
                 raise HTTPException(409, adv4k)
             fourk = True
 
         try:
-            plan = vmaf.make_plan(ref_probe, dist_probe, fourk=fourk)
+            plan = vmaf.make_plan(ref_probe, dist_probe, fourk=fourk,
+                                  vcfg=vcfg)
         except vmaf.VmafError as e:
             raise HTTPException(400, str(e))
 

@@ -170,6 +170,20 @@ if (-not (Get-Item -ErrorAction SilentlyContinue "Env:FASS_VMAF_MODEL")) {
     }
 }
 
+# VMAF v1.0.16 model library (the Config tab's "vmaf 1.0" categories):
+# v1 models are NOT in libvmaf's built-in registry and the ffmpeg builds
+# ship only v0.6.1 (+4k) — fass loads a v1 model by path from
+# FASS_VMAF_MODEL_DIR. The repo's docker/models/ carries the whole set
+# (v0.6.1/neg/4k + all four v1.0.16 category files); pointing the dir
+# there makes every model resolve from ONE place on the native deployment
+# too. Repo-relative, '/' separators (same model=-parser reason as above;
+# the server's cwd is $Repo). Existing env wins.
+if (-not (Get-Item -ErrorAction SilentlyContinue "Env:FASS_VMAF_MODEL_DIR")) {
+    if (Test-Path (Join-Path $Repo "docker\models\vmaf_v1.0.16_3d0h.json")) {
+        Set-Item "Env:FASS_VMAF_MODEL_DIR" "docker/models"
+    }
+}
+
 $p = Start-Process -FilePath $PY `
      -ArgumentList @("-m", "fass", "serve", "--host", $Host_, "--port", "$Port") `
      -WorkingDirectory $Repo `

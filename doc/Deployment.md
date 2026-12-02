@@ -42,11 +42,15 @@ The base also carries the **VCA** filter pair from
 DCT-energy + brightness analysis written to CSV — `vca` on CPU, `vca_cuda`
 on GPU (bit-exact CSVs): `-vf "hwupload_cuda,vca_cuda=blocksize=32:file=/output/vca.csv" -f null -`
 runnable straight from the FFmpeg tab. The base also builds **libvmaf with CUDA** — the `libvmaf_cuda` filter
-that the VMAF tab's `on gpu` path scores with. That rebuild matters:
-libvmaf 3.0.0's meson embeds each CUDA kernel as bare `nvcc --ptx` with
-no arch flag, so it defaults to **sm_52** PTX that modern drivers no
-longer JIT — the filter looks present, then `assert(0)`s in
-`init_fex_cuda` on first use. The base recompiles the kernels as a
+that the VMAF job's GPU-scoring chain uses, and since 2026-12-01
+**libvmaf 3.2.1**, which is what the Config tab's VMAF section needs to
+load the VMAF v1.0.16 model files (they are not built into the library
+and never were — `model=path=` loads them from `/opt/vmaf-models`, the
+`FASS_VMAF_MODEL_DIR`). The CUDA rebuild still matters: 3.2.1's meson
+fatbins each CUDA kernel by default, but its default gencode set ends
+in a **compute_50** PTX that CUDA 13.x drivers no longer JIT — the
+filter looks present, then `assert(0)`s in `init_fex_cuda` on first
+use. The base rewrites the gencodes to a
 sm_75-PTX + sm_86-SASS fatbin (JIT-able across the same sm_75…sm_120
 range) and hard-fails the build if any kernel module is not a fatbin;
 it also bundles the CUDA compat driver at the path the nvidia container

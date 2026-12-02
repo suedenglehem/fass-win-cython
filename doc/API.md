@@ -437,8 +437,9 @@ curl -s -X POST http://localhost:8000/v1/streams/play2 \
 ### `POST /v1/vmaf`  → **202**
 
 Pointwise VMAF of `distorted` against `reference` (bare filenames of the
-input/output volumes; streams and playlists are a 400). GPU-first routing
-with a CPU fallback, scored over the shorter file. Body:
+input/output volumes; streams and playlists are a 400) — this is the FFmpeg
+tab's **vmaf** button. GPU-first routing with a CPU fallback, scored over the
+shorter file. Body:
 
 | field | meaning |
 |---|---|
@@ -477,9 +478,15 @@ stats are `mean` / `min` / `max` / `harmonic_mean`.
 **`gpu_path`** — which stage produced the score: `"score"` (the whole chain
 on the GPU — decode, scaling and the VMAF computation itself via
 `libvmaf_cuda`; needs a build with that filter and no fps resample — by far
-the fastest on long files), `"full"` (GPU decode + scale/deinterlace, then
-`hwdownload` and libvmaf on the CPU), `"decode_accel"` (GPU decode only, all
-filters on the CPU) or `"none"` on a CPU run.
+the fastest on long files, and only ever for v0 models — see below),
+`"full"` (GPU decode + scale/deinterlace, then `hwdownload` and libvmaf on
+the CPU), `"decode_accel"` (GPU decode only, all filters on the CPU) or
+`"none"` on a CPU run. **v1 is always scored by the CPU `libvmaf` filter:**
+`libvmaf_cuda` cannot load a v1.0.16 model at all (each model bundles a
+`cambi` feature whose extractor fails to initialize in CUDA mode, so the
+CUDA attempt dies at filter configure), so a GPU-routed v1 job skips the
+CUDA scoring chain — the skip and its reason are recorded in the job's
+`errors` — and scores via `"full"` / `"decode_accel"`.
 
 **The GPU switches are a hard gate** — vmaf touches the GPU only when
 **both** Config-tab switches are on: *GPU and nvenc enabled* (`gpu.enabled`)
@@ -492,16 +499,29 @@ chain as if `"gpu"` had been sent; explicit `"cpu"` / `"gpu"` pass through;
 a build without `libvmaf_cuda` takes the previous GPU paths and says so in
 `steps`.
 
-**The model is picked automatically** — the reference's height chooses the
-scoring model: taller than 1440p → the 4K-calibrated `vmaf_4k_v0.6.1`, at
-or below 1440p → the 1080p-calibrated `vmaf_v0.6.1`; the choice is reported
-in `model` and in `steps`. The 4K model must be loadable in the build —
-`FASS_VMAF_MODEL_4K` (a full path), a `vmaf_4k_v0.6.1.pkl`/`.json` under
-`FASS_VMAF_MODEL_DIR`, or the libvmaf built-in registry — and the static
-image build does not bundle it, so a taller-than-1440p reference is a
-**400** until the model file is provided (the above-4K **409** above is the
-proposal to score at 4K-fit dimensions with it; without the model that same
-request is a plain 400, "scale the input to 4K first").
+**The model comes from the Config tab's VMAF section** — `model` (v0 / v1)
+and `category` decide which model scores; the effective one is reported in
+`model` and in `steps` (with its calibration note and, for v1, the
+evaluation-grid outcome). The section's shipped defaults are
+**v1 · auto · pool mean · ssim on** (the card's **defaults** button PATCHes
+them back; see `PUT /v1/config`). **v0** keeps the historical auto-pick: taller than
+1440p → the 4K-calibrated `vmaf_4k_v0.6.1`, at or below 1440p → the
+1080p-calibrated `vmaf_v0.6.1`; `neg` switches to the NEG file variants.
+The 4K model must be loadable in the build — `FASS_VMAF_MODEL_4K` (a full
+path), a `vmaf_4k_v0.6.1.pkl`/`.json` under `FASS_VMAF_MODEL_DIR`, or the
+libvmaf built-in registry — and an older static image build did not bundle
+it, so a taller-than-1440p reference was a **400** until the model file was
+provided (the above-4K **409** above is the proposal to score at 4K-fit
+dimensions with it; without the model that same request is a plain 400,
+"scale the input to 4K first"). **v1** (VMAF v1.0.16 — `hd` / `phone` /
+`4k` / `4k_tv`; `auto` = hd ≤1440p, 4k above) loads ONLY as an explicit
+`model=path=` to the staged Netflix model file — the v1.0.16 files are not
+in libvmaf's built-in registry — and the shipped image stages them under
+`FASS_VMAF_MODEL_DIR`; a missing file is an honest **400** refusal, never a
+silent fallback to v0. Each v1 model scores at its fixed 16:9 evaluation
+grid (`phone` 1920×1080, `4k`/`4k_tv` 3840×2160, `hd` native; `4k_tv`'s
+scale runs 0–110), non-16:9 media is never stretched — what happened is
+stated in the steps.
 
 ```sh
 # pinned to the GPU — gpu_path / steps / command show exactly where the
@@ -743,7 +763,9 @@ way; lists replace wholesale; `null` is an explicit set, e.g.
 rejected body (unknown key, bad shape) never writes anything. The next
 request uses it, no restart. 409 guards a changed volume dir. Changing the
 LLM endpoint (provider/host/port/scheme/model/key) triggers the
-thinking-capability probe.
+thinking-capability probe. The Config tab's **defaults** buttons are this
+merge's one-section use: the body is exactly `{"vmaf": {…defaults}}` /
+`{"vca": {…defaults}}` and every other section is kept.
 
 ```sh
 # one-field edit — everything else is untouched
