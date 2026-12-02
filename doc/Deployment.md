@@ -202,7 +202,11 @@ limit): the **main FFmpeg binary** — the custom **`fdk-cuda75-ptx`
 dynamic build** from `suedenglehem/ffmpeg-sm_75_120-win10`
 (libfdk_aac + xHE-AAC, NVENC h264/hevc/av1, and since 2026-11-26 all
 11 **CUDA filters** — compute_75 PTX, driver-JIT'd across the
-sm_75…sm_120 range — libvmaf; the release tag is pinned and the zip is
+sm_75…sm_120 range — libvmaf, and since 2026-12-02 the **VCA** filter
+pair `vca` + `vca_cuda` (the fork's block-analysis filters — the Files
+tab's **vca** item and `POST /v1/vca` run on the SAME binary that does
+vmaf and fdk; the pinned release is the VCA-carrying one, `build/vca-parity.sh`
+12/12 against the static build); the release tag is pinned and the zip is
 self-contained with its DLLs → `windows\ffmpeg-fdk-*\bin`) — with FFmpeg
 **9.1-full_build** from gyan.dev as the fallback (unpacked with your
 7-Zip, or a downloaded standalone `7zr.exe`), plus the latest **TSDuck

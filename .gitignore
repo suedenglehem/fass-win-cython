@@ -5,6 +5,7 @@ __pycache__/
 
 # fetched binaries (win-setup.ps1 pulls these; GitHub rejects >100 MB files)
 windows/ffmpeg-*/
+windows/old-ffmpeg-*/
 windows/tduck/
 windows/mediainfo/
 windows/tools/

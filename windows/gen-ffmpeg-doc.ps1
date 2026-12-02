@@ -25,20 +25,25 @@ $Repo = Split-Path -Parent $PSScriptRoot
 if ($Exe) {
     $ffmpeg = (Resolve-Path $Exe -ErrorAction Stop).Path
 } else {
-    # the exact serve.ps1 resolution: windows\ffmpeg-*\bin, *fdk* preferred,
-    # full_build second; a vca-carrying build then gets promoted to front
-    # (the Files-tab right-click VCA uses it, so it is what gets described).
-    $wbin = @(Get-ChildItem (Join-Path $Repo "windows\ffmpeg-*\bin") -ErrorAction SilentlyContinue |
+    # the exact serve.ps1 resolution (kept in lockstep with it): the *fdk*
+    # build first, full_build second — keyed on the BUILD DIR name (the old
+    # form keyed on $_.Name of windows\ffmpeg-*\bin, where every hit is
+    # named "bin", so nothing ever matched *fdk* and the order fell to
+    # filesystem enumeration). FASS_FFMPEG_PREFER=vca puts the vca-carrying
+    # build first, and the page then describes THAT build.
+    $wbin = @(Get-ChildItem (Join-Path $Repo "windows\ffmpeg-*") -Directory -ErrorAction SilentlyContinue |
+              Where-Object { Test-Path (Join-Path $_.FullName "bin\ffmpeg.exe") } |
               Sort-Object { if ($_.Name -like "*fdk*") { 0 }
                             elseif ($_.Name -like "*full_build*") { 1 }
                             else { 2 } } |
-              ForEach-Object { $_.FullName })
+              ForEach-Object { (Join-Path $_.FullName "bin") })
+    $prefer = if ($env:FASS_FFMPEG_PREFER) { $env:FASS_FFMPEG_PREFER.Trim().ToLower() } else { "fdk" }
     if ($wbin.Count -gt 1) {
         $vcas = @($wbin | Where-Object {
             $e = Join-Path $_ "ffmpeg.exe"
             (Test-Path $e) -and ((& $e -hide_banner -filters 2>$null | Select-String " vca" -Quiet))
         })
-        if ($vcas) { $wbin = $vcas + @($wbin | Where-Object { $vcas -notcontains $_ }) }
+        if ($vcas -and $prefer -eq "vca") { $wbin = $vcas + @($wbin | Where-Object { $vcas -notcontains $_ }) }
     }
     $ffmpeg = if ($wbin) { Join-Path $wbin[0] "ffmpeg.exe" } else { $null }
     if (-not $ffmpeg -or -not (Test-Path $ffmpeg)) {

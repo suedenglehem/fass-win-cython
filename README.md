@@ -453,7 +453,11 @@ activity). The FFmpeg fass ships is our own build (`…ffmpeg-sm_75_120:latest`)
 the two filters added by
 [VCA-FFmpeg](https://github.com/cd-athena/VCA-FFmpeg): **`vca`** (CPU)
 and **`vca_cuda`** (GPU, sm_75+) — **bit-exact** (the analysis CSVs are
-identical on both paths). The Files tab's **vca** right-click runs it;
+identical on both paths). The **native Windows** deployment carries the
+same pair in its bundled `fdk-cuda75-ptx` **dynamic** build (the pinned
+`dynamic-fdk-cuda75-ptx` release, VCA-carrying since 2026-11-29 and the
+build fass runs there by default since 2026-12-02), so vca, `vca_cuda`,
+libvmaf and libfdk_aac all come from ONE Windows binary. The Files tab's **vca** right-click runs it;
 the Info tab renders the **E**-over-**h** chart. The API is
 `POST /v1/vca` (202 + job id, then poll) — `doc/API.md` carries the
 routing rules and full response shape; the standing rule: a file at or
