@@ -89,11 +89,18 @@ if (-not (Test-Path $PY)) {
 Write-Host "`nlaunching fass serve on ${Host_}:$Port (log: $LOG)"
 # the bundled windows\ffmpeg / TSDuck dirs join this process' PATH and
 # are inherited by the server (and by every ffmpeg it spawns)
-$wbin = @(Get-ChildItem (Join-Path $Repo "windows\ffmpeg-*\bin") -ErrorAction SilentlyContinue |
+# NOTE the sort keys on the BUILD dir name (…-fdk-… / …-full_build…): the
+# old form globbed windows\ffmpeg-*\bin and keyed on $_.Name — every hit is
+# named "bin", so no build ever matched *fdk* and the order fell to
+# filesystem enumeration (found 2026-12-02: that put the vca-static build
+# FIRST, so the server ran the static build while printing the *fdk*
+# preference).
+$wbin = @(Get-ChildItem (Join-Path $Repo "windows\ffmpeg-*") -Directory -ErrorAction SilentlyContinue |
+          Where-Object { Test-Path (Join-Path $_.FullName "bin\ffmpeg.exe") } |
           Sort-Object { if ($_.Name -like "*fdk*") { 0 }
                         elseif ($_.Name -like "*full_build*") { 1 }
                         else { 2 } } |
-          ForEach-Object { $_.FullName })
+          ForEach-Object { (Join-Path $_.FullName "bin") })
 if (Test-Path (Join-Path $Repo "windows\tduck\TSDuck\bin")) {
     $wbin += (Join-Path $Repo "windows\tduck\TSDuck\bin")
 }
