@@ -100,17 +100,26 @@ if (Test-Path (Join-Path $Repo "windows\tduck\TSDuck\bin")) {
 if (Test-Path (Join-Path $Repo "windows\mediainfo\MediaInfo.exe")) {
     $wbin += (Join-Path $Repo "windows\mediainfo")
 }
-# VCA is a deployment feature (the Files tab's right-click "vca" item
-# runs the fork's vca/vca_cuda filters): when a bundled build carries
-# them and the *fdk*-preferred one does not, the vca build goes FIRST on
-# PATH (win-setup prints the same preference; a stale pre-VCA build of
-# the same name would otherwise shadow the fetched one forever).
-if ($wbin.Count -gt 1) {
-    $vcas = @($wbin | Where-Object {
-        $exe = Join-Path $_ "ffmpeg.exe"
-        (Test-Path $exe) -and ((& $exe -hide_banner -filters 2>$null | Select-String " vca" -Quiet))
-    })
-    if ($vcas) { $wbin = $vcas + @($wbin | Where-Object { $vcas -notcontains $_ }) }
+# Which bundled build the server — and every ffmpeg it spawns — runs
+# (Dede 2026-12-02: "switch to dynamic build on windows, it has libvmaf").
+# The *fdk* dynamic build is PRIMARY: it carries the libvmaf filter AND its
+# model/ library, which the vca-static build has no model dir for. The
+# VCA-FFmpeg build stays on PATH as the SECOND entry — the fork's
+# vca/vca_cuda filters live ONLY there, so the Files tab's "vca" item needs
+# it: launch with FASS_FFMPEG_PREFER=vca to put that build first (vmaf then
+# scores on whatever the vca build carries). FASS_FFMPEG_PREFER=vca|fdk.
+$vcas = @($wbin | Where-Object {
+    $exe = Join-Path $_ "ffmpeg.exe"
+    (Test-Path $exe) -and ((& $exe -hide_banner -filters 2>$null | Select-String " vca" -Quiet))
+})
+$prefer = if ($env:FASS_FFMPEG_PREFER) { $env:FASS_FFMPEG_PREFER.Trim().ToLower() } else { "fdk" }
+if (($wbin.Count -gt 1) -and $vcas) {
+    if ($prefer -eq "vca") {
+        $wbin = $vcas + @($wbin | Where-Object { $vcas -notcontains $_ })
+        Write-Host "ffmpeg preference: vca build FIRST on PATH (FASS_FFMPEG_PREFER=vca)"
+    } else {
+        Write-Host "ffmpeg preference: *fdk* build FIRST (libvmaf + its model library); the vca-carrying build stays second — the Files tab's vca item needs FASS_FFMPEG_PREFER=vca"
+    }
 }
 if ($wbin) { $env:PATH = ($wbin -join ";") + ";" + $env:PATH }
 
