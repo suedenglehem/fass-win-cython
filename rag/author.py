@@ -1,7 +1,7 @@
 """M11.3 authoring pipeline (PRD 7.1-7.2): docs <-> build diff, draft JSON.
 
     python -m rag.author --component filter:ebur128 \
-        --corpus ffmpeg-6.1.1 --corpus ffmpeg-9.0.2 \
+        --corpus ffmpeg-6.1.1 --corpus ffmpeg-9.1 \
         [--corpus-root rag/corpus] --out drafts/ebur128.json
 
 Per corpus, reads:

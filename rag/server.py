@@ -7,7 +7,7 @@ socket. Configuration via environment (PRD 5.6 surface, lexical subset):
     FASS_RAG_DATA              corpus root dir (default: rag/corpus)
     FASS_RAG_DATA_DIR          legacy alias for FASS_RAG_DATA; used only when
                                FASS_RAG_DATA is unset (backward compatible)
-    FASS_RAG_CORPUS            corpus to load (default: ffmpeg-9.0.2)
+    FASS_RAG_CORPUS            corpus to load (default: ffmpeg-9.1)
     FASS_RAG_BIND              listen address as "host:port" (default:
                                127.0.0.1:8100); malformed specs raise ValueError
     FASS_RAG_PORT              overrides ONLY the port part of FASS_RAG_BIND
@@ -52,7 +52,7 @@ DEFAULT_BIND = "127.0.0.1:8100"
 DATA_DIR = Path(os.environ.get("FASS_RAG_DATA")
                 or os.environ.get("FASS_RAG_DATA_DIR")
                 or DEFAULT_DATA_DIR)
-CORPUS = os.environ.get("FASS_RAG_CORPUS", "ffmpeg-9.0.2")
+CORPUS = os.environ.get("FASS_RAG_CORPUS", "ffmpeg-9.1")
 PORT = int(os.environ.get("FASS_RAG_PORT", "8100"))
 MAX_EVIDENCE_CHARS = int(os.environ.get("FASS_RAG_MAX_EVIDENCE_CHARS",
                                         str(DEFAULT_MAX_EVIDENCE_CHARS)))

@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
 # Build the pinned-release RAG corpus for one FFmpeg version (PRD 5.1-5.2).
 #
-# Usage: rag/tools/build_corpus.sh <6.1.1|9.0.1|9.0.2>
+# Usage: rag/tools/build_corpus.sh <6.1.1|9.0.1|9.0.2|9.1>
 #
-# 9.0.2 is the CURRENT fass build (user directive 2026-11-13): its manuals
-# come straight from the live https://ffmpeg.org/ HTML (the site's
+# 9.1 is the CURRENT live corpus (2026-11-26; 9.0.2 dropped 2026-12-04, user
+# directive "we dropped 9.0.2, everything is 9.1 now"): its manuals come
+# straight from the live https://ffmpeg.org/ HTML (the site's
 # documentation.html landing lists the same eleven pages) and its
 # build-facts are captured from the live fass image's ffmpeg. 6.1.1 and
-# 9.0.1 keep their pinned-release sources (legacy corpora).
+# 9.0.1 keep their pinned-release sources (legacy corpora); 9.0.2 stays
+# buildable for historical rebuilds.
 #
 # Produces under rag/corpus/ffmpeg-<v>/:
 #   docs/                    the 11 official manuals (HTML) — release-pinned
-#                            (6.1.1/9.0.1) or live ffmpeg.org (9.0.2)
+#                            (6.1.1/9.0.1) or live ffmpeg.org (9.0.2/9.1)
 #   build-facts/             build-help capture (source_kind: build_help)
 #   manifest.json            manual corpus manifest (PRD 5.2 fields)
 #   build-facts/manifest.json
@@ -26,10 +28,10 @@
 # file, so drift shows up as a manifest diff.
 set -euo pipefail
 
-VERSION="${1:?usage: build_corpus.sh <6.1.1|9.0.1|9.0.2>}"
+VERSION="${1:?usage: build_corpus.sh <6.1.1|9.0.1|9.0.2|9.1>}"
 case "$VERSION" in
-    6.1.1|9.0.1|9.0.2) ;;
-    *) echo "unsupported version: $VERSION (supported: 6.1.1, 9.0.1, 9.0.2)" >&2; exit 2 ;;
+    6.1.1|9.0.1|9.0.2|9.1) ;;
+    *) echo "unsupported version: $VERSION (supported: 6.1.1, 9.0.1, 9.0.2, 9.1)" >&2; exit 2 ;;
 esac
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -114,12 +116,13 @@ EOF
 }
 EOF
     ;;
-9.0.2)
+9.0.2|9.1)
     # Live site (user directive 2026-11-13: "we should have rag build on
     # html documentation on ffmpeg.org site"). The eleven manuals are the
     # pages ffmpeg.org/documentation.html links; the site serves the docs
-    # for the current development line, which is the 9.0.x line this build
-    # belongs to. NOT a pinned-release source — the manifest says so.
+    # for the current development line — 9.1 since 2026-11-26 (9.0.2 is
+    # dropped, 2026-12-04: the live corpus is ffmpeg-9.1). NOT a
+    # pinned-release source — the manifest says so.
     for m in "${MANUALS[@]}"; do
         curl -fsSL "https://ffmpeg.org/$m.html" -o "$DOCS/$m.html"
     done
@@ -135,13 +138,13 @@ EOF
     ;;
 esac
 
-if [ "$VERSION" != "9.0.2" ]; then
+if [ "$VERSION" != "9.0.2" ] && [ "$VERSION" != "9.1" ]; then
     for m in "${MANUALS[@]}"; do
         [ -s "$SRCDIR/$m.html" ] || { echo "missing or empty manual: $SRCDIR/$m.html" >&2; exit 1; }
         cp "$SRCDIR/$m.html" "$DOCS/"
     done
 fi
-# 9.0.2: the branch above fetched straight into $DOCS
+# 9.0.2/9.1: the branch above fetched straight into $DOCS
 for m in "${MANUALS[@]}"; do
     [ -s "$DOCS/$m.html" ] || { echo "missing or empty manual: $DOCS/$m.html" >&2; exit 1; }
 done
@@ -169,10 +172,11 @@ case "$VERSION" in
         -v "$BF":/out -v "$SCRIPT_DIR/build_facts.sh":/build_facts.sh:ro \
         "$IMG" -c 'sh /build_facts.sh'
     ;;
-9.0.2)
-    # The 9.0.2 binary IS the live fass image — the corpus must match the
-    # current fass build (user directive 2026-11-13).
-    IMG="${FASS_RAG_902_IMAGE:-boris271142/fass:latest}"
+9.1)
+    # The 9.1 binary IS the live fass image (git-2026-12-03-2c28a8c since
+    # 2026-12-04) — the corpus must match the build that answers probes.
+    # (9.0.2's branch is gone: the corpus is dropped, 2026-12-04.)
+    IMG="${FASS_RAG_FACTS_IMAGE:-boris271142/fass:latest}"
     docker run --entrypoint sh --rm \
         -e FF=ffmpeg -e OUTDIR=/out \
         -v "$BF":/out -v "$SCRIPT_DIR/build_facts.sh":/build_facts.sh:ro \
@@ -183,8 +187,8 @@ esac
 # --------------------------------------------------------------- manifests
 
 log "manifests"
-# The 9.0.2 corpus is live-site sourced, not a pinned release artifact.
-VSTATUS="$([ "$VERSION" = "9.0.2" ] && echo live-site || echo pinned-release)"
+# The live-site corpora (9.0.2/9.1) are not pinned release artifacts.
+VSTATUS="$([ "$VERSION" = "9.0.2" ] || [ "$VERSION" = "9.1" ] && echo live-site || echo pinned-release)"
 CORPUS="$CORPUS" VSTATUS="$VSTATUS" python3 - "$VERSION" <<'PYEOF'
 import datetime
 import hashlib

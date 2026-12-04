@@ -1,4 +1,4 @@
-"""Native-Windows RAG corpus builder — the 9.0.2 (live-site) corpus.
+"""Native-Windows RAG corpus builder — the live-site corpus (9.1 since 2026-12-04).
 
 This is the no-Docker, no-bash counterpart of rag/tools/build_corpus.sh
 (the Linux tool stays byte-identical; this port is Windows-only and lives
@@ -21,7 +21,7 @@ names, stderr merged into every capture (quirks included).
 Run (from the repo root):
     .venv\\Scripts\\python.exe windows\\rag_build_corpus.py [--ff path\\to\\ffmpeg.exe]
 then:
-    .venv\\Scripts\\python.exe -m rag.ingest --corpus-dir rag\\corpus\\ffmpeg-9.0.2
+    .venv\\Scripts\\python.exe -m rag.ingest --corpus-dir rag\\corpus\\ffmpeg-9.1
 """
 
 from __future__ import annotations
@@ -228,7 +228,7 @@ def main() -> int:
                          "(default: ffmpeg on PATH)")
     ap.add_argument("--corpus-dir",
                     default=str(pathlib.Path(__file__).resolve().parent.parent
-                                / "rag" / "corpus" / "ffmpeg-9.0.2"))
+                                / "rag" / "corpus" / "ffmpeg-9.1"))
     ap.add_argument("--skip-docs", action="store_true",
                     help="keep docs/ (and source.json), re-capture build-facts only")
     args = ap.parse_args()
@@ -263,9 +263,13 @@ def main() -> int:
 
     print(f"build-facts: capturing from {args.ff}")
     capture(args.ff, bf)
-    write_manifests(corpus, "9.0.2")
+    # The corpus version derives from the directory name (ffmpeg-9.1 ->
+    # "9.1"): one builder, every corpus — the live corpus is 9.1 (2026-12-04,
+    # 9.0.2 dropped).
+    version = corpus.name.split("ffmpeg-", 1)[1]
+    write_manifests(corpus, version)
     print(f"DONE: {corpus}")
-    print("next: python -m rag.ingest --corpus-dir rag/corpus/ffmpeg-9.0.2")
+    print(f"next: python -m rag.ingest --corpus-dir {corpus}")
     return 0
 
 

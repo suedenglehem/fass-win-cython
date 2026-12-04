@@ -4,7 +4,7 @@
 extension has none. This thin dispatcher (kept as source by
 setup_cython.py's KEEP_PY list) calls the compiled main():
 
-    python -m rag._cli_ingest --corpus-dir /data/ffmpeg-9.0.2
+    python -m rag._cli_ingest --corpus-dir /data/ffmpeg-9.1
 """
 from rag.ingest import main
 

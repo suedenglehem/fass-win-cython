@@ -14,7 +14,7 @@
 #
 # Corpus missing? Build it once:
 #   .venv\Scripts\python.exe windows\rag_build_corpus.py --ff windows\ffmpeg-fdk-cuda75-120\bin\ffmpeg.exe
-#   .venv\Scripts\python.exe -m rag.ingest --corpus-dir rag\corpus\ffmpeg-9.0.2
+#   .venv\Scripts\python.exe -m rag.ingest --corpus-dir rag\corpus\ffmpeg-9.1
 param(
     [int]$Port = 8100,
     [switch]$Stop
@@ -24,7 +24,7 @@ $Repo = Split-Path -Parent $PSScriptRoot
 $PY = Join-Path $Repo ".venv\Scripts\python.exe"
 $PIDFILE = Join-Path $env:TEMP "fass-rag-local.pid"
 $LOG = Join-Path $env:TEMP "fass-rag-local.log"
-$CORPUS = Join-Path $Repo "rag\corpus\ffmpeg-9.0.2"
+$CORPUS = Join-Path $Repo "rag\corpus\ffmpeg-9.1"
 
 function Test-Readyz {
     try {
@@ -99,7 +99,7 @@ if (-not (Test-Path (Join-Path $CORPUS "chunks\manual\generations.json"))) {
     Write-Error @"
 corpus not ingested: no index in $CORPUS\chunks - build it once:
   .venv\Scripts\python.exe windows\rag_build_corpus.py --ff windows\ffmpeg-fdk-cuda75-120\bin\ffmpeg.exe
-  .venv\Scripts\python.exe -m rag.ingest --corpus-dir rag\corpus\ffmpeg-9.0.2
+  .venv\Scripts\python.exe -m rag.ingest --corpus-dir rag\corpus\ffmpeg-9.1
 "@
     exit 1
 }
@@ -107,7 +107,7 @@ corpus not ingested: no index in $CORPUS\chunks - build it once:
 Write-Host "`nlaunching native fass-rag on 127.0.0.1:$Port (log: $LOG)"
 $env:FASS_RAG_DATA = Join-Path $Repo "rag\corpus"
 $env:FASS_RAG_BIND = "127.0.0.1:$Port"
-$env:FASS_RAG_CORPUS = "ffmpeg-9.0.2"
+$env:FASS_RAG_CORPUS = "ffmpeg-9.1"
 $p = Start-Process -FilePath $PY `
      -ArgumentList @("-m", "rag.server") `
      -WorkingDirectory $Repo `

@@ -7,10 +7,9 @@
     "base_url": "https://ffmpeg.org",
     "documentation_page": "https://ffmpeg.org/documentation.html",
     "note": "live HTML from ffmpeg.org (user directive) \u2014 not a pinned release artifact",
-    "fetched_at": "2026-12-04T13:45:46Z",
-    "site_version": "9.1"
+    "fetched_at": "2026-12-04T22:07:08Z"
   },
-  "built_at": "2026-12-04T13:45:46Z",
+  "built_at": "2026-12-04T22:07:54Z",
   "parser_version": "1.3",
   "documents": [
     {
@@ -20,8 +19,8 @@
     },
     {
       "name": "ffmpeg-codecs.html",
-      "sha256": "5a3b4a52c7e25da7b79e3da3324f1274ade3e8497d792a7de14471294386908a",
-      "bytes": 423217
+      "sha256": "3cd23d083ef8ad82c2a2472b48101d5caa6ca7a66ba43d8d72098992f25fc720",
+      "bytes": 423556
     },
     {
       "name": "ffmpeg-devices.html",
@@ -35,13 +34,13 @@
     },
     {
       "name": "ffmpeg-formats.html",
-      "sha256": "d7325e09e4c85d61028e0af7eb5923f5d6c9616a96892c0bbb8066fe1920bd10",
-      "bytes": 359732
+      "sha256": "21c4c7898584022fcbb1daacb59c95971c0c22ef9e24df8e1e8dc1b2211de0e1",
+      "bytes": 361516
     },
     {
       "name": "ffmpeg-nl-guide.html",
-      "sha256": "ae162193e39e308f92e0a6b2ef4b7d885a85ee1d873688399c3815f09c43c353",
-      "bytes": 16551
+      "sha256": "ce9bfb157c1ffb2a73abc4ca3fcb5c15bb82100272ebe32e16dcb8989b9d649b",
+      "bytes": 16833
     },
     {
       "name": "ffmpeg-protocols.html",

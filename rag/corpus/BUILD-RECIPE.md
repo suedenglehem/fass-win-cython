@@ -2,14 +2,16 @@
 
 `rag/corpus/` holds the FFmpeg corpora that the RAG service indexes
 (PRD §5.1–5.2): the pinned release **`ffmpeg-6.1.1`** and the live-site
-corpora — **`ffmpeg-9.1`** (the release the site documents since
-2026-11-26) and **`ffmpeg-9.0.2`** (the release the current fass build
-probes) (user directive 2026-11-13: the corpus must be built on the HTML
+corpus **`ffmpeg-9.1`** — the release the site documents since 2026-11-26
+(user directive 2026-11-13: the corpus must be built on the HTML
 documentation at ffmpeg.org, matching the build's own version). On a
 version-up the new corpus is baked alongside the old live one and the
 image loads whichever corpus the capturing build probes exactly — the
 previous live corpus is only dropped once the fass image carries the new
-binary (see `rag/update_rag.sh`). A corpus is a
+binary (see `rag/update_rag.sh`). That condition is met as of 2026-12-04
+(the fass image carries `git-2026-12-03-2c28a8c`, the 9.1 line), so
+**`ffmpeg-9.0.2` is DROPPED** (user directive 2026-12-04: "we dropped
+9.0.2, everything is 9.1 now"). A corpus is a
 version-pinned identity — built from one source, never mixed with a
 nightly snapshot, and never labeled as a release unless it is one.
 Per corpus directory:
@@ -39,32 +41,18 @@ Non-root assembly: `apt-get download ffmpeg-doc` + `dpkg -x` into the scratch
 dir. The 11 manuals are taken from
 `usr/share/doc/ffmpeg/manual/` inside the extracted deb.
 
-## ffmpeg-9.0.2 (live-site)
+## ffmpeg-9.0.2 — DROPPED (2026-12-04)
 
-Source: the **live HTML at `https://ffmpeg.org`** — the eleven manual pages
-fetched from the site (`https://ffmpeg.org/documentation.html` is the index
-page), per the user directive of 2026-11-13. This is NOT a pinned release
-artifact: the docs are whatever the site serves, and the manifest records
-`version_status: live-site` with the fetch timestamp
-(`fetched_at: 2026-11-13T19:22:13Z`). The build-facts side is captured from
-the fass image itself (below), so the docs match the build that answers.
-
-The corpus replaced `ffmpeg-9.0.1` (which was built from the 9.0.1 release
-source); it was deleted, not kept in parallel — the service serves the
-corpus whose version matches the probed build, and the build is 9.0.2.
-
-Current size: 11 manuals, 1898 manual chunks; build-facts with 48
-per-encoder captures + 510 per-filter captures (+ the two bare
-`*-names` lists, `version`, `h-full`, `filters`, `encoders`, `muxers`,
-`bsfs`), 979 build-help chunks. Active generation: gen-5.
-
-2026-12-04 — the long-open FACTS-MANIFEST COLLISION is fixed: the
-build-facts bytes on disk were a re-capture from the N-129186 git-snapshot
-binary the 9.0.2-era fass image actually shipped, while the manifest pinned
-the older "9.0.2" identity; the image ingest gate (`document hash drift`,
-rag/ingest.py) rejected a rebuild. All 2314 drifted docs re-pinned to the
-on-disk bytes, `build_identity` set to the true capture (N-129186-
-g47f7313e6a-fdk-cuda75-120). Bytes unchanged — chunks stay honest.
+The 9.0.2 live-site corpus (manuals fetched from ffmpeg.org per the
+2026-11-13 directive, build-facts captured from the live fass image) was
+the live corpus from 2026-11-13 to 2026-12-04, replacing 9.0.1 the same way
+9.0.2 now retires: the drop rule — the previous live corpus leaves once the
+fass image carries the new binary — fired on 2026-12-04 when the image moved
+to `git-2026-12-03-2c28a8c` (the 9.1 line), and the user directive made it
+explicit: "we dropped 9.0.2, everything is 9.1 now." The corpus directory
+and its baked copies are deleted; the manifests' history (including the
+2026-12-04 facts-manifest collision fix — all 2314 drifted docs re-pinned to
+the true N-129186-g47f7313e6a-fdk-cuda75-120 capture) lives in git.
 
 ## ffmpeg-9.1 (live-site, since 2026-11-26)
 
@@ -89,9 +77,11 @@ official page documents stay listed as missing).
 (git-2026-12-03-2c28a8c) and the updater re-ran: facts captured from it
 (+38 added, 1813 changed, 1 removed), docs 4/12 moved, ingest + report +
 image clean. `docker/Dockerfile.rag.pub` (auto-regenerated) AND the dev
-`docker/Dockerfile.rag` (updated by hand — it is not regenerated) now bake
-ffmpeg-9.1 and load it by default (`ENV FASS_RAG_CORPUS=ffmpeg-9.1`);
-9.0.2/6.1.1 stay baked for older probes. New companion tool:
+`docker/Dockerfile.rag` (updated by hand — it is not regenerated) bake
+ffmpeg-9.1 as the live corpus and load it by default
+(`ENV FASS_RAG_CORPUS=ffmpeg-9.1`); 6.1.1 stays baked for older probes,
+and 9.0.2 was dropped from the image the same day (the drop rule met —
+the image carries the 9.1-line binary). New companion tool:
 `rag/update_ffmpeg_rag.py` — ffmpeg.org news scrape + `ffmpeg -h full`
 diff of the latest STATIC build against the kept list
 (`rag/options_static.txt`) + LLM-authored guide sections for the new
@@ -106,13 +96,12 @@ Captured by `rag/tools/build_facts.sh` from the build that answers for each
 version:
 
 - **6.1.1** — from the **host `ffmpeg` binary** (`6.1.1-3ubuntu5`).
-- **9.0.2** — inside the **live fass image itself**
-  (`FASS_RAG_902_IMAGE`, default `boris271142/fass:latest`): the same
-  ffmpeg that serves the jobs, quirks included.
-- **9.1** — same route (`FASS_RAG_FACTS_IMAGE`, via `rag/update_rag.sh`);
-  the 2026-12-04 capture is the real thing:
-  `ffmpeg version git-2026-12-03-2c28a8c` from `boris271142/fass:latest`
-  — the manifest's `build_identity` always tells the truth.
+- **9.1** — inside the **live fass image itself** (`FASS_RAG_FACTS_IMAGE`,
+  default `boris271142/fass:latest`, via `rag/update_rag.sh`): the same
+  ffmpeg that serves the jobs, quirks included. The 2026-12-04 capture is
+  the real thing: `ffmpeg version git-2026-12-03-2c28a8c` — the manifest's
+  `build_identity` always tells the truth. (9.0.2's route —
+  `FASS_RAG_902_IMAGE` — is retired with the corpus, 2026-12-04.)
 
 Contents per corpus: `ffmpeg -version`, `ffmpeg -h full`, `-filters`,
 `-encoders`, `-muxers`, `-bsfs`, plus `-h filter=<name>` for every filter
@@ -122,7 +111,10 @@ discriminator) and — since the NVENC fix (2026-11-13) —
 option dumps (`preset`, `rc`, `aq-strength`, `tune`, …) are retrievable
 per encoder. Captures keep stderr too, so the corpus is authoritative for
 that build, quirks included. Current counts: 562 files for 6.1.1 (555
-filters), 566 for 9.0.2 (510 filters + 48 encoders + lists).
+filters); 9.1 carries the live capture of `git-2026-12-03-2c28a8c`
+(2502 files: 585 filters, 234 encoders, 558 decoders, 377 demuxers, 189
+muxers, 79 protocols, codec list — the Windows-side capture of the same
+identity, 2026-12-04).
 
 ## Authored companion (ffmpeg-nl-guide.html)
 
@@ -162,8 +154,8 @@ from-scratch route:
 
 ```
 bash rag/tools/build_corpus.sh 6.1.1
-bash rag/tools/build_corpus.sh 9.0.2
-python -m rag.ingest --corpus-dir rag/corpus/ffmpeg-9.0.2
+bash rag/tools/build_corpus.sh 9.1
+python -m rag.ingest --corpus-dir rag/corpus/ffmpeg-9.1
 python -m rag.ingest --corpus-dir rag/corpus/ffmpeg-6.1.1
 ```
 
@@ -195,7 +187,8 @@ must describe the build that answers.
 
 ## Native Windows (no Docker)
 
-`windows/rag_build_corpus.py` builds the 9.0.2 live-site corpus natively:
+`windows/rag_build_corpus.py` builds the live-site corpus natively (9.1
+since 2026-12-04):
 the eleven manuals via urllib (curl.exe fallback — Windows venv pythons can
 miss the machine root store), build-facts captured from the **local**
 ffmpeg — the build that answers on that machine, which is the recipe's own
@@ -204,10 +197,14 @@ and file names, and the manifests carry the identical fields (the local
 capture's `build_identity` line records the actual build). Ingest and serve:
 
 ```
-.venv\Scripts\python.exe windows\rag_build_corpus.py --ff windows\ffmpeg-fdk-cuda75-120\bin\ffmpeg.exe
-.venv\Scripts\python.exe -m rag.ingest --corpus-dir rag\corpus\ffmpeg-9.0.2
+.venv\Scripts\python.exe windows\rag_build_corpus.py --ff windows\FFmpeg-fdk-cuda75-ptx-dynamic-win64\bin\ffmpeg.exe
+.venv\Scripts\python.exe -m rag.ingest --corpus-dir rag\corpus\ffmpeg-9.1
 powershell -ExecutionPolicy Bypass -File windows\rag-local.ps1
 ```
+
+On the compiled distribution the ingest CLI is `python -m rag._cli_ingest`
+(a .pyd has no `__main__` code object; `_cli_ingest.py` is the KEEP_PY
+dispatcher).
 
 `rag-local.ps1` binds 127.0.0.1:8100 unless `-Port` says otherwise; it
 refuses to start when the port already answers /readyz (the dockerized
