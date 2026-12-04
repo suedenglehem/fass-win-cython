@@ -30,3 +30,4 @@ docker/.env
 docker/compose.local.cython.gpu.yaml
 docker-data-cython/
 rag/corpus/*/_build/
+bitrate.md

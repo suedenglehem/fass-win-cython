@@ -372,6 +372,13 @@ curl -s http://127.0.0.1:8000/v1/streams/play2 \
 
 Stop it with the ordinary `POST /v1/runs/{run_id}/stop`.
 
+## Bitrate tab — the true rate profile of one file
+
+This tab has outgrown a chapter: its full explanation — the settings line,
+linear/log scaling and the typed axis window, **From (s)**, what exactly is
+measured, and the **vmaf** / **vca** overlays with their ledger rules —
+lives on its own page → **[BITRATE.md](BITRATE.md)**.
+
 ## Info / Log tab — four views
 
 A radio switch picks the view:

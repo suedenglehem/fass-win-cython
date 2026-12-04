@@ -54,9 +54,11 @@ from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse,
                                PlainTextResponse, Response)
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from fass import __version__, dockerctl, execute, gpu, hls, remote, vca, vmaf
+from fass import (bitrate, dockerctl, execute, gpu, hls, remote, vca, vmaf,
+                  __version__)
 from fass.binaries import ffmpeg_bin, ffprobe_bin
 from fass.config import (
+    BitrateConfig,
     ConfigUnavailable,
     FassConfig,
     LLMConfig,
@@ -170,6 +172,43 @@ class VcaRequest(BaseModel):
     target: Literal["input", "output"] = "input"
     file: str = Field(min_length=1, max_length=1024)
     mode: Literal["auto", "cpu", "gpu", "config"] = "config"
+
+
+class BitrateRequest(BaseModel):
+    """POST /v1/bitrate body (the Bitrate tab, 2026-12-03).
+
+    Bitrate profile of ONE FILE: ffprobe reads every packet of its FIRST
+    VIDEO TRACK (presentation time + size) and the rate over each
+    ``interval_s`` window is the bytes of the packets PTS-ing into it,
+    times 8, over the window — the elementary-stream rate of that track,
+    the number every bitrate graph elsewhere shows. Reading the file
+    once is the whole cost (seconds, not real time), which is still why
+    it is a job (202 + poll) with a Stop, and why ``limit_s`` exists.
+    A window reports when it closes; the file's newest window closes at
+    EOF and reports too, over its true span (``partial: true`` on the
+    sample when that span is shorter than ``interval_s``) — the curve
+    ends where the content ends. Each sample is a window, not an
+    instant: ``t`` stamps its start and ``t_end`` its true end, so the
+    Bitrate tab draws the sample as a step across ``[t, t_end)`` and the
+    line reaches the file's end (a point at ``t`` alone made a 10 s
+    file's trace stop at 9 s). ``start_s`` starts the window grid that
+    many seconds into the file — EXACTLY (packet times are known), so
+    ``start_effective_s`` echoes it and the graph's x axis is the file's
+    own seconds."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    target: Literal["input", "output"] = "input"
+    file: str = Field(min_length=1, max_length=1024)
+    # unset = the config bitrate section
+    interval_s: float | None = Field(default=None, ge=0.2, le=10.0)
+    limit_s: int | None = Field(default=None, ge=0, le=21600)
+    start_s: float | None = Field(
+        default=None, ge=0, le=86400,
+        description="start measuring this many seconds into the file "
+                    "(exact — packet timestamps are read directly; the "
+                    "window grid starts here)",
+    )
 
 
 def _strip_i_prefix(path: str) -> str:
@@ -982,6 +1021,14 @@ async def _app_lifespan(app: FastAPI):
                     mod.bootstrap()
                 except Exception:  # noqa: BLE001 — fully fail-open
                     pass
+            # the scores ledger's startup reconcile (Dede, 2026-12-03):
+            # vanished outputs drop their rows (and score files), a
+            # vanished score file downgrades the flag back to not-done
+            # — per kind (vmaf and vca)
+            try:
+                _scores_reconcile()
+            except Exception:  # noqa: BLE001 — boot never cares
+                pass
         threading.Thread(target=_db_bootstrap, daemon=True).start()
     try:
         yield
@@ -1142,6 +1189,65 @@ def _vca_touch(job: dict) -> None:
     job["updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+# ------------------------------------------------- bitrate jobs (Bitrate tab)
+# Same lifecycle as the vmaf/vca jobs (202 + poll + cancel), with one
+# addition: the sample series grows WHILE the job runs, because the whole
+# point is a graph that draws itself in real time. The poll therefore takes
+# ?since=<n> and returns only the newer samples (a 10-minute run is 600
+# points; re-serving them every second would be absurd).
+
+_bitrate_jobs: dict[str, dict] = {}
+_bitrate_jobs_lock = threading.RLock()
+_BITRATE_JOBS_KEEP = 20
+
+
+def _bitrate_job_public(job: dict, since: int = 0) -> dict:
+    """The job as the UI sees it — underscore keys dropped, samples sliced
+    from ``since`` (the poll cursor)."""
+    out = {k: v for k, v in job.items() if not k.startswith("_")}
+    samples = job["samples"]
+    out["samples"] = samples[since:] if since else list(samples)
+    out["sent_from"] = min(max(int(since), 0), len(samples))
+    out["sample_count"] = len(samples)
+    return out
+
+
+def _bitrate_jobs_clear() -> None:
+    """Test helper: forget every job."""
+    with _bitrate_jobs_lock:
+        _bitrate_jobs.clear()
+
+
+def _bitrate_touch(job: dict) -> None:
+    job["updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+# What the UI shows when a bitrate run fails. Raw ffprobe/ffmpeg/tsp
+# output belongs in the log — Dede, 2026-12-03, after the .avi muxer
+# vomit landed in the pane: the user gets this ONE sentence and the
+# pointer; the log gets everything (the error text, the EXACT commands
+# that ran, and the tools' stderr tails).
+_BITRATE_GENERIC_ERROR = "processing error, check log tab"
+
+
+def _bitrate_log_write(lines: list[str]) -> None:
+    """Append to the Bitrate log — ``{output}/log/bitrate.log``, one of
+    the ``*.log`` files the Info/Log tab lists (kind ``verbose``).
+    Best-effort on purpose: a logging fault must never swallow the job
+    nor the error it is there to explain."""
+    try:
+        d = execute.verbose_log_dir()
+        if d is None:
+            return
+        d.mkdir(parents=True, exist_ok=True)
+        stamp = time.strftime("%Y-%m-%d %H:%M:%S")
+        with (d / "bitrate.log").open("a", encoding="utf-8") as fh:
+            for ln in lines:
+                fh.write(f"{stamp} {ln}\n")
+    except OSError:
+        pass
+
+
 # ------------------------------------------- multicast (host network mode)
 
 # The container's multicast capability, checked ONCE per process — at
@@ -1216,6 +1322,107 @@ def _major_version() -> str:
     is unavailable there, but fass.version has no dependencies."""
     from fass import version
     return version.__version__.lstrip("v").rsplit(".", 1)[0]
+
+
+# The score-file name the vmaf ledger stores: the job uuid plus the
+# _vmaf suffix so a scores folder entry reads as a VMAF score at a
+# glance (2026-12-03, Dede: "vmaf outpt file name, which will be
+# uuid_vmaf.json"). The strict regex is the path-traversal gate wherever
+# a stored name comes back off disk and meets the filesystem.
+_VMAF_SCORE_RE = re.compile(r"[0-9a-fA-F-]{36}_vmaf\.json")
+# …and the vca mirror (2026-12-03, Dede: "add vca there"): every stored
+# vca score is a UUID-named CSV in the scores volume; the strict regex is
+# the same traversal gate before a stored name meets the filesystem.
+_VCA_SCORE_RE = re.compile(r"[0-9a-fA-F-]{36}_vca\.csv")
+
+
+def _scores_dir_path() -> Path:
+    """The scores volume — FASS_SCORES_DIR > the /scores mount > a
+    `scores/` folder under the output volume (dev fallback). Module-level
+    so the startup reconcile reaches it too; called after the output
+    volume is verified, so the last resort always has a base."""
+    env = os.environ.get("FASS_SCORES_DIR")
+    if env:
+        p = Path(env)
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+    if Path("/scores").is_dir():
+        return Path("/scores")
+    p = Path(execute._output_dir()) / "scores"
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def _scores_reconcile() -> None:
+    """Startup hygiene of the scores ledger (2026-12-03, Dede): "for each
+    record if output file disappeared, remove record and if vmaf file
+    exists, remove it also. if output file exists but vmaf file
+    disappeared but flagged as existing, change flag from vmaf computed
+    to vmaf is not done yet" — and the SAME workflow for the vca kind
+    (round 7: "add button vca to Bitrate tab. same workflow. checking
+    existance of files, purging orphans"). A missing output is judged at
+    the ledger's recorded position under the output volume (fallback: the
+    bare name there); a vanished output deletes the row AND every score
+    file it names (vmaf and vca). Fail-open whole and per row — the
+    reconcile is bookkeeping; boot must not care whether it ran."""
+    mod = _dbmod()
+    if mod is None:
+        return
+    try:
+        rows = mod.list_score_rows()
+    except Exception:  # noqa: BLE001
+        return
+    if not rows:
+        return
+    base = None
+    try:
+        base = execute._output_dir()
+    except Exception:  # noqa: BLE001
+        pass
+    scores = None
+    try:
+        scores = _scores_dir_path()
+    except Exception:  # noqa: BLE001
+        pass
+    kinds = (("vmaf", "vmaf_file", mod.clear_vmaf_computed, _VMAF_SCORE_RE),
+             ("vca", "vca_file", mod.clear_vca_computed, _VCA_SCORE_RE))
+    for row in rows:
+        try:
+            name = row.get("output_name") or ""
+            if not name:
+                continue
+            rel = row.get("output_path") or name
+            exists = False
+            if base:
+                b = Path(base)
+                for cand in (b / rel, b / name):
+                    try:
+                        if cand.is_file():
+                            exists = True
+                            break
+                    except OSError:
+                        continue
+            if not exists:
+                mod.delete_score_row(name)
+                for _flag, col, _clear, rx in kinds:
+                    sf = row.get(col)
+                    if sf and rx.fullmatch(sf) and scores is not None:
+                        try:
+                            (scores / sf).unlink()
+                        except OSError:
+                            pass
+            else:
+                for flag, col, clear, rx in kinds:
+                    if not row.get(flag):
+                        continue
+                    sf = row.get(col)
+                    have = bool(sf and rx.fullmatch(sf)
+                                and scores is not None
+                                and (scores / sf).is_file())
+                    if not have:
+                        clear(name)
+        except Exception:  # noqa: BLE001 — one bad row never stops the pass
+            continue
 
 
 def _db_status() -> dict:
@@ -2478,20 +2685,9 @@ def create_app() -> FastAPI:
     # ------------------------------------------------ vmaf (the "vmaf" pointwise score)
 
     def _scores_dir() -> Path:
-        """The scores volume — FASS_SCORES_DIR > the /scores mount > a
-        `scores/` folder under the output volume (dev fallback). Called
-        only after the output volume is verified, so the last resort
-        always has a base."""
-        env = os.environ.get("FASS_SCORES_DIR")
-        if env:
-            p = Path(env)
-            p.mkdir(parents=True, exist_ok=True)
-            return p
-        if Path("/scores").is_dir():
-            return Path("/scores")
-        p = Path(execute._output_dir()) / "scores"
-        p.mkdir(parents=True, exist_ok=True)
-        return p
+        """The scores volume — the module-level helper (the startup
+        reconcile resolves the same folder)."""
+        return _scores_dir_path()
 
     def _vmaf_touch(job: dict) -> None:
         job["updated"] = datetime.now(
@@ -2501,9 +2697,12 @@ def create_app() -> FastAPI:
         """The finished job's result document — the score payload the UI
         renders and downloads: the libvmaf JSON as-is, the exact command,
         the human-readable steps (transparency is a hard requirement).
-        The score is kept in the scores volume as ``<uuid4>.json`` and
-        appended to ``master.txt``; the scores remote mapping gets both
-        files after every score, best-effort."""
+        The score is kept in the scores volume as ``<uuid4>_vmaf.json``
+        and appended to ``master.txt``; the scores remote mapping gets
+        both files after every score, best-effort. A kept score also
+        stamps the vmaf ledger (2026-12-03, Dede): the distorted file's
+        row goes to computed with this file name and the model version
+        it scored with — the Bitrate tab's "vmaf" button reads that."""
         sid = job["_sid"]
         ref_name, dist_name = job["reference"], job["distorted"]
         ref_probe, dist_probe = job["_ref_probe"], job["_dist_probe"]
@@ -2534,12 +2733,13 @@ def create_app() -> FastAPI:
         score_path = master = None
         try:
             scores_dir = _scores_dir()
-            score_path = scores_dir / f"{sid}.json"
+            score_name = f"{sid}_vmaf.json"
+            score_path = scores_dir / score_name
             shutil.move(str(log_path), score_path)
             master = scores_dir / "master.txt"
             with master.open("a", encoding="utf-8") as f:
                 f.write(f"{datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} "
-                        f"{sid} {ref_name} {dist_name}\n")
+                        f"{score_name} {ref_name} {dist_name}\n")
         except OSError as e:
             steps.append(f"warning: the score could not be saved to the "
                          f"scores folder ({e}) — it is in this response only")
@@ -2555,10 +2755,24 @@ def create_app() -> FastAPI:
                 try:
                     vol = remote.make_volume(rc)
                     if vol is not None:
-                        vol.upload(score_path, f"{sid}.json")
+                        vol.upload(score_path, score_name)
                         vol.upload(master, "master.txt")
                 except Exception as e:  # noqa: BLE001 - best-effort by design
                     steps.append(f"scores remote upload failed: {e}")
+        # The vmaf ledger (2026-12-03, Dede): "after vmaf is computed,
+        # update record with vmaf outpt file name ... aslo, store vmaf
+        # version into that table" — stamped only when the score file is
+        # really on disk (a failed save must not claim a kept score; the
+        # startup reconcile would undo the lie anyway).
+        if score_path is not None and score_path.is_file():
+            try:
+                vmod = _dbmod()
+                if vmod is not None:
+                    vmod.set_vmaf_computed(dist_name, input_name=ref_name,
+                                           vmaf_file=score_name,
+                                           vmaf_version=plan.model_name)
+            except Exception:  # noqa: BLE001 — a ledger fault never kills a score
+                pass
         if result.path.startswith("gpu"):
             mode_out = "gpu"
             gpu_path = {"gpu:score": "score", "gpu:full": "full"}.get(
@@ -2568,7 +2782,7 @@ def create_app() -> FastAPI:
         return {
             "status": "ok",
             "id": str(sid),
-            "score_file": f"{sid}.json",
+            "score_file": score_name if score_path is not None else f"{sid}_vmaf.json",
             "reference": ref_name,
             "distorted": dist_name,
             "mode": mode_out,
@@ -2686,8 +2900,11 @@ def create_app() -> FastAPI:
         steps). ``POST /v1/vmaf/{job_id}/cancel`` stops a running job
         (kills the attempt's process group, no further chain is
         started). The score is kept in the scores volume as
-        ``<uuid4>.json`` and appended to ``master.txt``; the scores
-        remote mapping gets both files after every score, best-effort."""
+        ``<uuid4>_vmaf.json`` and appended to ``master.txt``; the scores
+        remote mapping gets both files after every score, best-effort.
+        A kept score also stamps the vmaf ledger for ``distorted``:
+        computed, this file name, the model version (the Bitrate tab's
+        "vmaf" button reads that row)."""
         ref_name = _strip_i_prefix(req.reference.strip())
         dist_name = _strip_i_prefix(req.distorted.strip())
         for nm in (ref_name, dist_name):
@@ -2842,6 +3059,121 @@ def create_app() -> FastAPI:
             "model": plan.model_name,
         }
 
+    # The ledger lookups MUST be registered before the /{job_id} route —
+    # Starlette matches in registration order and would otherwise read
+    # "record"/"data" as job ids (2026-12-03).
+
+    @app.get("/v1/vmaf/record")
+    def vmaf_record(file: str):
+        """The scores-ledger row for one output file (the Bitrate tab's
+        "vmaf" button check, Dede 2026-12-03): ``found`` + the vmaf flag
+        + the score file name + the model version (the row carries the
+        vca trio too — round 7 renamed the table; both buttons read the
+        same row). A database that cannot
+        be read answers ``db: false`` — never dressed up as "run vmaf
+        first" (the UI says the database is unavailable instead). The
+        check is the SAME probe the UI's health poll uses (a down db —
+        e.g. the refused sqlite engine in a container — answers
+        found:false exactly like a missing row, so module presence is
+        NOT the question; reachability is)."""
+        name = (file or "").strip()
+        if not _db_status().get("ok"):
+            return {"found": False, "db": False}
+        mod = _dbmod()
+        if mod is None:
+            return {"found": False, "db": False}
+        try:
+            row = mod.get_score_row(name) if name else None
+        except Exception:  # noqa: BLE001 — fail-open like every ledger read
+            return {"found": False, "db": False}
+        if row is None:
+            return {"found": False, "db": True}
+        return {"found": True, "db": True, **row}
+
+    @app.get("/v1/vmaf/data")
+    def vmaf_data(file: str):
+        """The stored score for one output file, shaped for the Bitrate
+        tab's second axis: per-frame VMAF with time stamps derived from
+        the file's fps (the same x axis as the bitrate trace), pooled
+        mean, model version. Not computed (or the score file vanished —
+        then the ledger is downgraded to not-done, the same hygiene as
+        the startup reconcile) answers ``found: false``. Long scores are
+        stride-downsampled to keep the response and the plot sane; the
+        stride is reported. ``db: false`` follows the same reachability
+        probe as /v1/vmaf/record (never pretend to know)."""
+        name = (file or "").strip()
+        if not _db_status().get("ok"):
+            return {"found": False, "db": False}
+        mod = _dbmod()
+        if mod is None:
+            return {"found": False, "db": False}
+        try:
+            row = mod.get_score_row(name) if name else None
+        except Exception:  # noqa: BLE001
+            return {"found": False, "db": False}
+        if row is None:
+            return {"found": False, "db": True}
+        if not row.get("vmaf") or not row.get("vmaf_file"):
+            return {"found": False, "db": True, "vmaf": False}
+        vf = row["vmaf_file"]
+        path = None
+        if _VMAF_SCORE_RE.fullmatch(vf):
+            try:
+                path = _scores_dir() / vf
+            except Exception:  # noqa: BLE001 — no scores folder, no score
+                path = None
+        if path is None or not path.is_file():
+            try:
+                mod.clear_vmaf_computed(row.get("output_name") or name)
+            except Exception:  # noqa: BLE001
+                pass
+            return {"found": False, "db": True, "vmaf": False}
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            try:
+                mod.clear_vmaf_computed(row.get("output_name") or name)
+            except Exception:  # noqa: BLE001
+                pass
+            return {"found": False, "db": True, "vmaf": False}
+        scores = []
+        for fr in (doc.get("frames") or []):
+            try:
+                scores.append(float(fr["metrics"]["vmaf"]))
+            except (KeyError, TypeError, ValueError):
+                continue
+        n = len(scores)
+        stride = (n + 3999) // 4000 if n > 4000 else 1
+        fps = None
+        try:
+            base = execute._output_dir()
+            for cand in (Path(base) / (row.get("output_path") or name),
+                         Path(base) / name):
+                if cand.is_file():
+                    fps = bitrate.probe_fps(cand)
+                    break
+        except Exception:  # noqa: BLE001 — no fps just means a frames axis
+            fps = None
+        pts = []
+        for i in range(0, n, stride):
+            pts.append({"t": round(i / fps, 3) if fps else i,
+                        "v": round(scores[i], 3)})
+        if n and (n - 1) % stride and pts:
+            i = n - 1
+            pts.append({"t": round(i / fps, 3) if fps else i,
+                        "v": round(scores[i], 3)})
+        pooled = {}
+        try:
+            pooled = {k: doc["pooled_metrics"]["vmaf"].get(k)
+                      for k in ("mean", "min", "max", "harmonic_mean")}
+        except (KeyError, TypeError, AttributeError):
+            pass
+        return {"found": True, "db": True, "score_file": vf,
+                "vmaf_version": row.get("vmaf_version"),
+                "time_axis": "seconds" if fps else "frames",
+                "fps": fps, "frames_total": n, "stride": stride,
+                "pooled": pooled, "frames": pts}
+
     @app.get("/v1/vmaf/{job_id}")
     def vmaf_job(job_id: str):
         """Poll one vmaf job: status/stage/progress while it runs, the
@@ -2937,6 +3269,57 @@ def create_app() -> FastAPI:
                 if fps:
                     x = k / fps
                 samples.append((x, ev, hv))
+            # Keep the score (2026-12-03, Dede: "add vca there … same
+            # workflow. checking existance of files, purging orphans"):
+            # the CSV gets a UUID name in the scores volume (the vmaf
+            # JSON's pattern), a master.txt line, the best-effort scores
+            # remote upload, and — for output files — the scores-ledger
+            # stamp the Bitrate tab's "vca" button reads. The temp
+            # workdir (and with it the CSV) is wiped any moment now;
+            # a failed save is a warning, not a failure — the analysis
+            # is in this response either way.
+            score_name = warning = None
+            try:
+                scores_dir = _scores_dir()
+                score_name = f"{uuid.uuid4()}_vca.csv"
+                score_path = scores_dir / score_name
+                shutil.copyfile(job["_csv"], score_path)
+                master = scores_dir / "master.txt"
+                with master.open("a", encoding="utf-8") as f:
+                    f.write(
+                        f"{datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} "
+                        f"{score_name} {job['file']} {job['filter']}\n")
+                try:
+                    rc = load_config().volumes.scores_remote
+                except Exception:  # noqa: BLE001 — a config read never kills an analysis
+                    rc = None
+                if rc is not None and rc.type != "none":
+                    try:
+                        vol = remote.make_volume(rc)
+                        if vol is not None:
+                            vol.upload(score_path, score_name)
+                            vol.upload(master, "master.txt")
+                    except Exception as e:  # noqa: BLE001 — best-effort by design
+                        warning = f"scores remote upload failed: {e}"
+            except OSError as e:
+                score_name = None
+                warning = (f"the vca CSV could not be saved to the scores "
+                           f"folder ({e}) — the analysis is in this response "
+                           f"only")
+            if score_name is not None and job["target"] == "output":
+                # the ledger stamp ONLY when the CSV is really on disk
+                # (a failed save must not claim a kept score — the
+                # startup reconcile would undo the lie anyway), and only
+                # for OUTPUT files (the ledger is keyed by produced
+                # files; an input analysis is a one-off)
+                try:
+                    vmod = _dbmod()
+                    if vmod is not None:
+                        vmod.set_vca_computed(job["file"],
+                                              vca_file=score_name,
+                                              vca_version=job["filter"])
+                except Exception:  # noqa: BLE001 — a ledger fault never kills an analysis
+                    pass
             job["result"] = {
                 "target": job["target"],
                 "file": job["file"],
@@ -2948,6 +3331,8 @@ def create_app() -> FastAPI:
                 "elapsed": round(elapsed, 1),
                 "frames": st["frames"],
                 "stats": st,
+                "score_file": score_name,
+                "warning": warning,
                 "chart": vca.chart_html(
                     samples, st, name=job["file"], target=job["target"],
                     used_filter=job["filter"], mode=job["mode"],
@@ -3078,6 +3463,114 @@ def create_app() -> FastAPI:
             "duration": duration,
         }
 
+    # The ledger lookups MUST be registered before the /{job_id} route —
+    # Starlette matches in registration order and would otherwise read
+    # "record"/"data" as job ids (the vmaf routes learned this
+    # 2026-12-03; same trap, same fix).
+
+    @app.get("/v1/vca/record")
+    def vca_record(file: str):
+        """The scores-ledger row for one output file (the Bitrate tab's
+        "vca" button check, Dede 2026-12-03 round 7): ``found`` + the
+        vca flag + the CSV name + the filter that computed it. The SAME
+        contract as /v1/vmaf/record: a database that cannot be read
+        answers ``db: false`` — never dressed up as "run vca first"."""
+        name = (file or "").strip()
+        if not _db_status().get("ok"):
+            return {"found": False, "db": False}
+        mod = _dbmod()
+        if mod is None:
+            return {"found": False, "db": False}
+        try:
+            row = mod.get_score_row(name) if name else None
+        except Exception:  # noqa: BLE001 — fail-open like every ledger read
+            return {"found": False, "db": False}
+        if row is None:
+            return {"found": False, "db": True}
+        return {"found": True, "db": True, **row}
+
+    @app.get("/v1/vca/data")
+    def vca_data(file: str):
+        """The stored VCA analysis for one output file, shaped for the
+        Bitrate tab: per-frame ``{t, e, h}`` — E is the mean normalized
+        low-pass DCT energy (THE complexity curve: bitrate vs complexity
+        is the pairing this overlay draws), h the mean |dE| against the
+        previous frame (shipped so the chart may add it later without a
+        new round trip). ``t`` comes from the file's fps — the same
+        seconds axis as the bitrate trace, honest frames axis without
+        one. A vanished CSV answers ``found: false`` and downgrades the
+        ledger on the spot (the same orphan hygiene as the startup
+        reconcile). Long series stride downsample at >4000 points; the
+        stride is reported. ``db: false`` follows the reachability probe
+        like every ledger read."""
+        name = (file or "").strip()
+        if not _db_status().get("ok"):
+            return {"found": False, "db": False}
+        mod = _dbmod()
+        if mod is None:
+            return {"found": False, "db": False}
+        try:
+            row = mod.get_score_row(name) if name else None
+        except Exception:  # noqa: BLE001
+            return {"found": False, "db": False}
+        if row is None:
+            return {"found": False, "db": True}
+        if not row.get("vca") or not row.get("vca_file"):
+            return {"found": False, "db": True, "vca": False}
+        cf = row["vca_file"]
+        path = None
+        if _VCA_SCORE_RE.fullmatch(cf):
+            try:
+                path = _scores_dir() / cf
+            except Exception:  # noqa: BLE001 — no scores folder, no score
+                path = None
+        if path is None or not path.is_file():
+            try:
+                mod.clear_vca_computed(row.get("output_name") or name)
+            except Exception:  # noqa: BLE001
+                pass
+            return {"found": False, "db": True, "vca": False}
+        try:
+            e_list, h_list = vca.parse_vca_csv(path)
+        except vca.VcaError:
+            # unreadable CSV (truncated copy, hand-mangled file): the
+            # ledger promised a score that is not there — downgrade it
+            try:
+                mod.clear_vca_computed(row.get("output_name") or name)
+            except Exception:  # noqa: BLE001
+                pass
+            return {"found": False, "db": True, "vca": False}
+        n = min(len(e_list), len(h_list))
+        stride = (n + 3999) // 4000 if n > 4000 else 1
+        fps = None
+        try:
+            base = execute._output_dir()
+            for cand in (Path(base) / (row.get("output_path") or name),
+                         Path(base) / name):
+                if cand.is_file():
+                    fps = bitrate.probe_fps(cand)
+                    break
+        except Exception:  # noqa: BLE001 — no fps just means a frames axis
+            fps = None
+        pts = []
+        for i in range(0, n, stride):
+            pts.append({"t": round(i / fps, 3) if fps else i,
+                        "e": round(e_list[i], 4), "h": round(h_list[i], 4)})
+        if n and (n - 1) % stride and pts:
+            i = n - 1
+            pts.append({"t": round(i / fps, 3) if fps else i,
+                        "e": round(e_list[i], 4), "h": round(h_list[i], 4)})
+        stats = {}
+        try:
+            stats = vca.stats(e_list, h_list)
+        except Exception:  # noqa: BLE001 — stats are a bonus, never a gate
+            pass
+        return {"found": True, "db": True, "score_file": cf,
+                "vca_version": row.get("vca_version"),
+                "time_axis": "seconds" if fps else "frames",
+                "fps": fps, "frames_total": n, "stride": stride,
+                "stats": stats, "frames": pts}
+
     @app.get("/v1/vca/{job_id}")
     def vca_job(job_id: str):
         """Poll one vca job: status/stage/progress while it runs; when
@@ -3106,6 +3599,247 @@ def create_app() -> FastAPI:
             try:
                 vca.kill_proc(proc)
             except Exception:  # noqa: BLE001 — the flag is already set
+                pass
+        return {"cancelled": True}
+
+    # ------------------------------------------- bitrate (the Bitrate tab)
+
+    def _bitrate_worker(job: dict) -> None:
+        """The job's driver thread: measuring -> done / error / cancelled.
+        Samples are published the moment a window closes (the graph draws
+        itself while the file is read), and the live procs are handed to
+        the job so Cancel kills the reader immediately. Every run writes
+        a line to the Log tab's ``bitrate.log``; a failure writes the
+        error text, the EXACT command lines and the tool's stderr tail
+        there — and the job itself only ever carries the one generic
+        sentence for the UI."""
+        job["status"] = "measuring"
+        _bitrate_touch(job)
+
+        def emit(sample: dict) -> None:
+            with _bitrate_jobs_lock:
+                job["samples"].append(sample)
+                job["current_bps"] = sample["bps"]
+                _bitrate_touch(job)
+
+        cmds: list[list[str]] = []
+        label = f"{job['target']}/{job['file']}"
+        try:
+            stats = bitrate.monitor_file(
+                Path(job["_source"]["path"]), emit,
+                should_stop=job["_cancel"].is_set,
+                interval_s=job["interval_s"],
+                limit_s=job["limit_s"],
+                start_s=job.get("start_s") or 0.0,
+                procs=job["_procs"], cmds=cmds)
+            with _bitrate_jobs_lock:
+                job["stats"] = stats
+                job["status"] = ("cancelled" if job["_cancel"].is_set()
+                                 else "done")
+                _bitrate_touch(job)
+            _bitrate_log_write([
+                f"OK {label}: {stats['samples']} sample(s), mean "
+                f"{stats['mean_bps']} b/s, ended by {stats['ended_by']} "
+                f"({stats['elapsed_s']} s wall) — commands: "
+                + " ; ".join(bitrate.fmt_cmd(c) for c in cmds)])
+        except bitrate.BitrateError as e:
+            tail = str(getattr(e, "detail", "") or "").strip()
+            _bitrate_log_write([
+                f"ERROR {label}: {e}",
+                "  commands: " + (" ; ".join(bitrate.fmt_cmd(c)
+                                             for c in cmds) or "(none ran)"),
+                "  output tail: " + (tail.replace("\n", " | ")[:1500]
+                                     or "(none)")])
+            try:
+                from fass import systemlog
+                systemlog.log_failure("bitrate", f"{label}: {e}")
+            except Exception:  # noqa: BLE001 - never a double fault
+                pass
+            with _bitrate_jobs_lock:
+                job["error"] = _BITRATE_GENERIC_ERROR
+                job["status"] = ("cancelled" if job["_cancel"].is_set()
+                                 else "error")
+                _bitrate_touch(job)
+        except Exception as e:  # noqa: BLE001 - a crash must surface, not hang the poll
+            _bitrate_log_write([
+                f"CRASH {label}: {e!r}",
+                "  commands: " + (" ; ".join(bitrate.fmt_cmd(c)
+                                             for c in cmds) or "(none)")])
+            with _bitrate_jobs_lock:
+                job["error"] = _BITRATE_GENERIC_ERROR
+                job["status"] = "error"
+                _bitrate_touch(job)
+        finally:
+            with _bitrate_jobs_lock:
+                job["_procs"] = []
+
+    @app.post("/v1/bitrate", status_code=202)
+    def bitrate_start(req: BitrateRequest):
+        """Measure the bitrate profile of ONE FILE (the Bitrate tab).
+
+        ffprobe reads EVERY PACKET of the file's FIRST VIDEO TRACK
+        (presentation time + size); the rate for each ``interval_s``
+        window is the bytes of the packets that PTS into it ×8 over the
+        window — the elementary-stream rate of that track, the number
+        every bitrate graph elsewhere shows. No rewrap, no pacing: the
+        pipe design this replaced (ffmpeg→tsduck ``bitrate_monitor``)
+        could only measure ``-P regulate``'s smoothed average, i.e. one
+        flat line per file (measured 2026-12-03: tsp answered 2.2325
+        Mb/s for every interval of a file whose packets run 15 kb/s to
+        3.6 Mb/s). The cost is one sequential read of the file —
+        seconds, not real time. A window reports when it closes, and
+        the newest one closes at EOF: it reports over its true span,
+        flagged ``partial: true`` when shorter than the interval — so
+        the curve ends where the content ends (dropping it left the
+        trace a window short of a VMAF overlay measured on the same
+        file). Samples carry ``t`` (window start) and ``t_end`` (true
+        window end); the UI step-draws across that span, which is what
+        makes the line's last x the file's end rather than the newest
+        window's start.
+
+        ASYNC: 202 with a ``job_id``; the client polls
+        ``GET /v1/bitrate/{job_id}?since=<cursor>`` (status: queued ->
+        measuring -> done / error / cancelled; each poll carries the NEW
+        samples only, plus ``current_bps`` and the running ``stats``),
+        and ``POST /v1/bitrate/{job_id}/cancel`` ends it early (Stop —
+        the reader is killed now and the samples already measured are
+        kept). A file with no video track answers 400 honestly. Any
+        failure the tool itself reports answers with ONE generic
+        sentence for the UI and the full detail (error text + the exact
+        command lines + the stderr tail) in the Log tab's
+        ``bitrate.log``.
+
+        ``start_s`` starts the window grid this many seconds INTO the
+        file — exact, because the packet timestamps are read directly
+        (nothing "lands" on a keyframe). ``start_effective_s`` echoes
+        it. A start with nothing after it answers 400 first."""
+        name = _strip_i_prefix(req.file.strip())
+        if not name:
+            raise HTTPException(400, "file: give a bare filename")
+        if "/" in name or name.startswith(".."):
+            raise HTTPException(
+                400, "file must be a bare name in the input or output folder")
+        if "\n" in name or "\r" in name:
+            raise HTTPException(400, "file: filenames cannot contain newlines")
+
+        path = execute.volume_file(req.target, name)
+        if path is None:
+            raise HTTPException(404,
+                                f"{name} not found in the {req.target} folder")
+        try:
+            info = bitrate.probe_video(path)
+        except bitrate.BitrateError as e:
+            tail = str(getattr(e, "detail", "") or "").strip()
+            _bitrate_log_write([
+                f"ERROR {req.target}/{name}: probe failed: {e}",
+                "  command: " + bitrate.fmt_cmd(
+                    bitrate.probe_video_argv(path)),
+                "  output tail: " + (tail.replace("\n", " | ")[:1500]
+                                     or "(none)")])
+            raise HTTPException(500, _BITRATE_GENERIC_ERROR)
+        if not info["has_video"]:
+            raise HTTPException(
+                400, f"{name} has no video track — the Bitrate tab measures "
+                     "the first video track of a file")
+
+        # The config bitrate section bounds the run; a broken config file
+        # must never 500 a measurement (fail open to the built-in defaults,
+        # the vmaf route's stance).
+        try:
+            bcfg = load_config().bitrate
+        except Exception:  # noqa: BLE001 - config read must not 500 a job
+            bcfg = BitrateConfig()
+        interval_s = req.interval_s if req.interval_s is not None else bcfg.interval_s
+        limit_cfg = req.limit_s if req.limit_s is not None else bcfg.limit_s
+        start_cfg = float(req.start_s if req.start_s is not None
+                          else bcfg.start_s)
+        # The packet timeline reads every timestamp, so the window grid
+        # starts EXACTLY where asked — the only truth test left is the
+        # past-EOF one, which the file's own duration answers honestly
+        # (the reader itself cannot tell "past the end" from "silent").
+        start_real = start_cfg
+        if start_cfg > 0:
+            dur = info["duration_s"]
+            if dur and start_cfg >= dur:
+                raise HTTPException(
+                    400, f"nothing to measure from {start_cfg:g} s in {name}"
+                         f" — it is {dur:g} s long")
+
+        job_id = uuid.uuid4().hex[:12]
+        job: dict = {
+            "job_id": job_id,
+            "status": "queued",
+            "target": req.target,
+            "file": name,
+            "interval_s": float(interval_s),
+            "limit_s": int(limit_cfg) or None,
+            "start_s": start_cfg,
+            # echoes start_s EXACTLY (packet times are known — see
+            # bitrate.monitor_file); the field stays for API parity, the
+            # x axis is based on THIS
+            "start_effective_s": start_real,
+            "duration_s": info["duration_s"],
+            "codec": info["codec"],
+            "container": info["format_name"],
+            "samples": [],
+            "sample_count": 0,
+            "current_bps": None,
+            "stats": None,
+            "error": None,
+            "_cancel": threading.Event(),
+            "_procs": [],
+            "_source": {"kind": "file", "path": str(path)},
+        }
+        _bitrate_touch(job)
+        with _bitrate_jobs_lock:
+            _bitrate_jobs[job_id] = job
+            if len(_bitrate_jobs) > _BITRATE_JOBS_KEEP:
+                for jid, _ in sorted(
+                        _bitrate_jobs.items(),
+                        key=lambda kv: kv[1].get("updated", ""))[:len(
+                            _bitrate_jobs) - _BITRATE_JOBS_KEEP]:
+                    del _bitrate_jobs[jid]
+        threading.Thread(
+            target=_bitrate_worker, args=(job,), daemon=True,
+            name=f"bitrate-{job_id}",
+        ).start()
+        return {"job_id": job_id, "status": "queued",
+                "file": name, "target": req.target,
+                "duration_s": info["duration_s"],
+                "interval_s": job["interval_s"], "limit_s": job["limit_s"],
+                "start_s": job["start_s"],
+                "start_effective_s": job["start_effective_s"]}
+
+    @app.get("/v1/bitrate/{job_id}")
+    def bitrate_job(job_id: str, since: int = 0):
+        """Poll one bitrate job: the new samples since the cursor while it
+        monitors, then the final ``stats`` (min/max/mean/last, elapsed, how
+        it ended) or ``error``. ``since`` is the number of samples the
+        client already has — it comes back as ``sent_from``."""
+        with _bitrate_jobs_lock:
+            job = _bitrate_jobs.get(job_id)
+            if job is None:
+                raise HTTPException(404, "unknown bitrate job id")
+            return _bitrate_job_public(job, since)
+
+    @app.post("/v1/bitrate/{job_id}/cancel")
+    def bitrate_cancel(job_id: str):
+        """Stop a running bitrate job (the tab's Stop): the worker's flag is
+        set AND the live tsp/ffmpeg pair is killed now, so a stalled source
+        cannot hold the run open. A finished job is a no-op."""
+        with _bitrate_jobs_lock:
+            job = _bitrate_jobs.get(job_id)
+            if job is None:
+                raise HTTPException(404, "unknown bitrate job id")
+            if job["status"] in ("done", "error", "cancelled"):
+                return {"cancelled": False, "status": job["status"]}
+            job["_cancel"].set()
+            procs = list(job.get("_procs") or [])
+        for p in procs:
+            try:
+                if p.poll() is None:
+                    p.kill()
+            except (OSError, AttributeError):
                 pass
         return {"cancelled": True}
 
