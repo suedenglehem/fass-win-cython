@@ -31,8 +31,9 @@ release, sqlite — dropped entirely inside your user folder (Quick start
 below; full details under **Dockerless CLI installer**).
 
 There is also a **native Windows 10 deployment** — no Docker, no WSL — with bundled FFmpeg 9.1-full +
-TSDuck, set up by `windows\win-setup.ps1` and served by
-`windows\serve.ps1`; see [Windows deployment](doc/Deployment.md#windows-deployment).
+TSDuck, set up by `windows\win-setup.ps1` and started by **`fass.cmd start`**
+(one command: native RAG + the service; `stop`/`status`/`help` too); see
+[Windows deployment](doc/Deployment.md#windows-deployment).
 
 macOS is not supported (but if sponsor wants to buy me a mac, why not ;-).
 
@@ -129,8 +130,8 @@ audio with song.mp3" and "watermark it with a and b" work.
   scripts under `/opt/multistaged/` (`twopass_x265.sh`,
   `twopass_nvenc.sh`, `twopass_av1.sh`, and a `vidstab.sh` wrapper;
   VOD-only, exactly two stages, see `/opt/multistaged/README.md` for
-  usage). Note: 9.0.2's `hevc_nvenc` has no `-pass`, so the nvenc
-  script is a SINGLE invocation with `-multipass qres`
+  usage). Note: the `hevc_nvenc` here (base ≥9.1) has no `-pass`, so
+  the nvenc script is a SINGLE invocation with `-multipass qres`
   (quarter-resolution analysis) rather than two.
 - **Encrypted VOD output** — HLS **AES-128** and DASH **CENC AES-CTR**,
   keyed from the Config tab's "Shaka player" section (VOD only):
@@ -140,7 +141,7 @@ audio with song.mp3" and "watermark it with a and b" work.
     line 2 = the file path); the VOD HLS encode then uses
     `-hls_key_info_file /keys/keyinfo.txt`, so the playlist's
     `EXT-X-KEY` URI points at the app's own `/keys` route and a player
-    fetches and decrypts transparently — the 9.0.2 muxer writes ONE
+    fetches and decrypts transparently — the muxer writes ONE
     `EXT-X-KEY` with a constant all-zero IV for the whole playlist,
     which both ffmpeg and Shaka read back fine. **AES-128 with mpegts
     segments only** — SAMPLE-AES and fragmented-mp4 encryption are
@@ -161,7 +162,7 @@ audio with song.mp3" and "watermark it with a and b" work.
     fragmented mp4 (init segment + its chunk `.m4s` files concatenated)
     and read it with the BMFF demuxer's `-decryption_key <32 hex>`
     before `-i` (direct-command path; the old `-cenc_decryption_key`
-    no longer exists). Known 9.0.2 upstream limitation: the MPD
+    no longer exists). Still-true upstream limitation (audit 2026-12-04): the MPD
     carries no ContentProtection / `default_KID` / pssh box, so a
     player that needs them to pick the key will not find them in the
     manifest — the media still decrypts with the key.
@@ -290,7 +291,7 @@ page → [WEBUI.md](doc/WEBUI.md).** What is where, in one line each:
 
 | Tab | |
 |---|---|
-| **FFmpeg** | the workhorse: natural-language request in, validated command out; Execute / copy plus the **preflight**, **vmaf 1.0** and **play2** buttons |
+| **FFmpeg** | the workhorse: natural-language request in, validated command out; Execute / copy plus the **preflight**, **vmaf** and **play2** buttons |
 | **Files** | the `/input` + `/output` panes (name / size / date, disk free) and the right-click menu: as input, to input, clipboard, ffprobe, mediainfo, first frame, vca |
 | **Runs** | the executed-command table — status, exit, search, stop and the per-run actions |
 | **Player** | http-served HLS / DASH in the browser with the bundled shaka player: live / vod badges, play / stop, the play2 lane |
@@ -434,10 +435,20 @@ command order, as a standalone analysis:
   the NLU asks for a follow-up (apply the edit first, then compare the
   result against the reference)
 - **Pointwise VMAF** — for frame-by-frame VMAF with a kept score file,
-  use `POST /v1/vmaf` (the FFmpeg tab's "vmaf 1.0" button; see
+  use `POST /v1/vmaf` (the FFmpeg tab's "vmaf" button; see
   [API.md](doc/API.md)) instead: it deinterlaces/resizes to align the
   pair, scores over the shortest file and stores the JSON score in the
-  scores volume with the exact command + steps that produced it
+  scores volume with the exact command + steps that produced it.
+  Which VMAF model scores it is the Config tab's **VMAF** section:
+  **v0** (the classic v0.6.1 family, optionally NEG / 4K) or **v1**
+  (VMAF v1.0.16 — hd / phone / 4k / 4k_tv by viewing category, `auto`
+  picks hd ≤1440p and 4k above; each model scores at its fixed 16:9
+  evaluation grid, non-16:9 media is never stretched), plus 10-bit
+  evaluation, psnr/ssim features, pool method, threads and subsampling
+  — every spelling verified against the shipped libvmaf. v1 is scored
+  by the CPU filter (the CUDA scorer cannot load the v1 models — their
+  bundled cambi feature has no CUDA extractor); a missing model file
+  is an honest refusal, never a silent fallback to v0
 - **Timeline alignment** — `setpts=PTS-STARTPTS` re-bases each input's
   pad only when its probe shows the stream carries packet pts; a raw
   bitstream (a bare Annex-B `.hevc`) demuxes without any, so the filter
@@ -450,7 +461,7 @@ Where VMAF asks "how faithful is the output", **VCA** (Video Complexity
 Analysis — [ACM MM '26](https://dl.acm.org/doi/epdf/10.1145/3767308.3834752))
 asks "how hard is this material to encode": per-frame **E** (DCT energy —
 spatial detail) and **h** (mean |dL| over consecutive frames — temporal
-activity). The FFmpeg fass ships is our own build (`…ffmpeg-sm_75_120:latest`) with
+activity). The FFmpeg fass ships is our own build (`…:latest`) with
 the two filters added by
 [VCA-FFmpeg](https://github.com/cd-athena/VCA-FFmpeg): **`vca`** (CPU)
 and **`vca_cuda`** (GPU, sm_75+) — **bit-exact** (the analysis CSVs are
