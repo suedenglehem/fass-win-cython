@@ -1442,6 +1442,12 @@ Default is <code class="code">0</code>.
 <dd><p>Override the <code class="code">User-Agent</code> header. Defaults to <code class="code">Lavf/&lt;version&gt;</code>.
 </p>
 </dd>
+<dt><samp class="option">method</samp></dt>
+<dd><p>Override the HTTP method. <code class="code">HEAD</code> retrieves the response headers and
+the resource size without a response body. Any other method name is sent
+as supplied; method tokens are case-sensitive.
+</p>
+</dd>
 <dt><samp class="option">referer</samp></dt>
 <dd><p>Set the <code class="code">Referer</code> header.
 </p>
@@ -1457,7 +1463,8 @@ separated by newlines.
 </dd>
 <dt><samp class="option">cookies</samp></dt>
 <dd><p>Cookies to be sent in future requests, given as newline-delimited
-<code class="code">Set-Cookie</code>-style values.
+<code class="code">Set-Cookie</code>-style values. A cookie without a domain is only sent to the
+host of the URL.
 </p>
 </dd>
 <dt><samp class="option">location</samp></dt>

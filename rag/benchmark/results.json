@@ -31,7 +31,6 @@
    }
   },
   "exact_top1_misses": [
-   "exact-902-blackdetect_vulkan",
    "exact-902-ssim"
   ],
   "mismatch_leaks": [],
@@ -40,6 +39,7 @@
    "evidence_status 'supported' over-claiming on out-of-domain queries is recorded, not gated \u2014 no lexical threshold can separate (see dataset.json notes)"
   ],
   "recall8_misses": [
+   "option-9.0.2-libvmaf",
    "nl-018",
    "nl-034",
    "nl-035",
@@ -55,12 +55,12 @@
    "threshold": 1.0
   },
   "cold_first_ms_max": {
-   "actual": 16.65,
+   "actual": 14.68,
    "pass": true,
    "threshold": 1000
   },
   "exact_top1_min": {
-   "actual": 0.9835,
+   "actual": 0.9917,
    "pass": true,
    "threshold": 0.95
   },
@@ -80,7 +80,7 @@
    "threshold": "identical"
   },
   "recall8_min": {
-   "actual": 0.9868,
+   "actual": 0.9835,
    "pass": true,
    "threshold": 0.9
   },
@@ -90,28 +90,28 @@
    "threshold": 1.0
   },
   "warm_p95_ms_max": {
-   "actual": 25.92,
+   "actual": 25.15,
    "pass": true,
    "threshold": 300
   }
  },
  "generated_by": "rag/benchmark/run_benchmark.py",
  "index_build_ms": {
-  "ffmpeg-6.1.1": 89,
-  "ffmpeg-9.0.2": 191
+  "ffmpeg-6.1.1": 91,
+  "ffmpeg-9.0.2": 176
  },
  "latency_ms": {
   "ffmpeg-6.1.1": {
-   "cold_first_ms": 7.88,
-   "warm_max_ms": 18.55,
+   "cold_first_ms": 12.35,
+   "warm_max_ms": 20.13,
    "warm_n": 9,
-   "warm_p95_ms": 18.55
+   "warm_p95_ms": 20.13
   },
   "ffmpeg-9.0.2": {
-   "cold_first_ms": 16.65,
-   "warm_max_ms": 41.03,
+   "cold_first_ms": 14.68,
+   "warm_max_ms": 45.73,
    "warm_n": 303,
-   "warm_p95_ms": 25.92
+   "warm_p95_ms": 25.15
   }
  },
  "persistence": {
@@ -119,12 +119,12 @@
    "corpus_id": "ffmpeg-9.0.2",
    "kinds": {
     "build-help": {
-     "active_generation": 1,
-     "chunks": 3214
+     "active_generation": 3,
+     "chunks": 3177
     },
     "manual": {
-     "active_generation": 3,
-     "chunks": 1931
+     "active_generation": 5,
+     "chunks": 1951
     }
    },
    "version_status": "live-site"
@@ -133,12 +133,12 @@
    "corpus_id": "ffmpeg-9.0.2",
    "kinds": {
     "build-help": {
-     "active_generation": 1,
-     "chunks": 3214
+     "active_generation": 3,
+     "chunks": 3177
     },
     "manual": {
-     "active_generation": 3,
-     "chunks": 1931
+     "active_generation": 5,
+     "chunks": 1951
     }
    },
    "version_status": "live-site"

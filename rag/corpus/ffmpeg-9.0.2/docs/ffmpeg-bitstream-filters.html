@@ -466,7 +466,18 @@ It accepts the values:
 <dd><p>The initial value of the CDP&rsquo;s 16-bit unsigned integer <code class="code">cdp_hdr_sequence_cntr</code> and <code class="code">cdp_ftr_sequence_cntr</code> fields. Defaults to 0.
 </p></dd>
 <dt><samp class="option">cdp_frame_rate</samp></dt>
-<dd><p>Set the CDP&rsquo;s <code class="code">cdp_frame_rate</code> field. This doesn&rsquo;t actually change the timing of the data stream, it just changes the values inserted in that field in the generated CDP packets. Defaults to &lsquo;<samp class="samp">30000/1001</samp>&rsquo;.
+<dd><p>Set the CDP&rsquo;s <code class="code">cdp_frame_rate</code> field. When <samp class="option">split</samp> is enabled, it
+also sets the duration and the EIA-608 capacity of each output packet,
+otherwise the timing of the data stream is not changed. Defaults to
+&lsquo;<samp class="samp">30000/1001</samp>&rsquo;.
+</p></dd>
+<dt><samp class="option">split</samp></dt>
+<dd><p>Split the packets holding more EIA-608 byte pairs than one frame can carry,
+like the ones of an SCC file, into one packet per frame, and delay the
+following packets when needed. A frame lasts <code class="code">1/cdp_frame_rate</code> and carries
+<code class="code">30000/1001/cdp_frame_rate</code> byte pairs of each field on average. Packets
+holding CTA-708 data are not split. The timestamps are left untouched when
+disabled, which is the default.
 </p></dd>
 </dl>
 

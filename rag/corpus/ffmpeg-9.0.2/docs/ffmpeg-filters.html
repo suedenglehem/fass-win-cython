@@ -1547,9 +1547,10 @@
   </ul></li>
   <li><a id="toc-QSV-Video-Filters" href="#QSV-Video-Filters">17 QSV Video Filters</a>
   <ul class="toc-numbered-mark">
-    <li><a id="toc-hstack_005fqsv" href="#hstack_005fqsv">17.1 hstack_qsv</a></li>
-    <li><a id="toc-vstack_005fqsv" href="#vstack_005fqsv">17.2 vstack_qsv</a></li>
-    <li><a id="toc-xstack_005fqsv" href="#xstack_005fqsv">17.3 xstack_qsv</a></li>
+    <li><a id="toc-vpp_005fqsv" href="#vpp_005fqsv">17.1 vpp_qsv</a></li>
+    <li><a id="toc-hstack_005fqsv" href="#hstack_005fqsv">17.2 hstack_qsv</a></li>
+    <li><a id="toc-vstack_005fqsv" href="#vstack_005fqsv">17.3 vstack_qsv</a></li>
+    <li><a id="toc-xstack_005fqsv" href="#xstack_005fqsv">17.4 xstack_qsv</a></li>
   </ul></li>
   <li><a id="toc-Video-Sources" href="#Video-Sources">18 Video Sources</a>
   <ul class="toc-numbered-mark">
@@ -15863,6 +15864,18 @@ when the input format qualifies; no additional options are required.
 When the input format is not <code class="code">AV_PIX_FMT_CUDA</code>, the backend uses
 the standard CPU tensor path.
 </p>
+<p>The common <samp class="option">input_dtype</samp> option currently selects the LibTorch
+input tensor element type: <code class="code">auto</code> (default), <code class="code">float</code>, or
+<code class="code">uint8</code>. <code class="code">auto</code> tries to detect the type from the model graph
+and falls back to <code class="code">float</code> if that fails; set
+<code class="code">input_dtype=uint8</code> explicitly for a model requiring UINT8 input
+when auto-detection fails. Other backends do not currently use this
+option to override their input tensor type.
+</p>
+<p>For LibTorch software-frame processing, input and output tensors may
+be <code class="code">float</code> or <code class="code">uint8</code>. Processing CUDA-backed frames requires
+a model accepting <code class="code">float</code> input and returning <code class="code">float</code> output.
+</p>
 </dd>
 <dt>&lsquo;<samp class="samp">onnx</samp>&rsquo;</dt>
 <dd><p>ONNX Runtime backend. To enable this backend you need to install the
@@ -15870,12 +15883,12 @@ ONNX Runtime library (see <a class="url" href="https://onnxruntime.ai/">https://
 FFmpeg with <code class="code">--enable-libonnxruntime</code>.
 </p>
 <p>The current ONNX Runtime backend expects 4-D input and output tensors
-with NCHW layout and 32-bit floating-point element type (ONNX
-<code class="code">FLOAT</code>); models with integer or other element types (e.g.
-<code class="code">UINT8</code>) are not supported and will be rejected at load time.
-Models using NHWC layout or other ranks are not yet
-supported. Only single-input models are supported; the backend binds
-exactly one input tensor when running the model.
+with NCHW layout. For <code class="code">dnn_processing</code>, both 32-bit floating-point
+(ONNX <code class="code">FLOAT</code>) and 8-bit unsigned integer (ONNX <code class="code">UINT8</code>)
+element types are supported; other element types are not supported and
+will be rejected at load time. Models using NHWC layout or other ranks
+are not yet supported. Only single-input models are supported; the
+backend binds exactly one input tensor when running the model.
 </p>
 <p>The <samp class="option">input</samp> and <samp class="option">output</samp> options are optional for the
 ONNX Runtime backend; when they are omitted the backend resolves the
@@ -15906,6 +15919,15 @@ plane is copied or bilinearly upscaled on the GPU without going
 through the model. The output frames are D3D12 hardware frames, so they
 must either be consumed by a D3D12 encoder or downloaded explicitly with
 <code class="code">hwdownload,format=nv12</code>.
+</p>
+<p>The <code class="code">migraphx</code> device only accepts software frames: input and output
+tensors are passed to ONNX Runtime in host memory, and MIGraphX copies them
+to and from the GPU on every run. D3D12 hardware-frame input is not
+supported with <code class="code">migraphx</code> and fails during configuration; use
+<samp class="option">device=dml</samp> for the D3D12 zero-copy path. The <code class="code">migraphx</code>
+device requires either ONNX Runtime 1.23 or later built with the MIGraphX
+execution provider, or a MIGraphX plugin execution provider library set
+with <samp class="option">ep_library</samp>, such as the one Windows ML installs on Windows.
 </p>
 </dd>
 </dl>
@@ -15961,18 +15983,28 @@ and Torch backends.
 <dt><samp class="option">device</samp></dt>
 <dd><p>Set the device to run the model. For the ONNX Runtime backend this selects the
 execution provider: <code class="code">cpu</code> (default), <code class="code">cuda</code> (NVIDIA GPU),
-<code class="code">dml</code> (DirectML, Windows only) or <code class="code">vitisai</code> (AMD Ryzen AI NPU).
+<code class="code">dml</code> (DirectML, Windows only), <code class="code">vitisai</code> (AMD Ryzen AI NPU) or
+<code class="code">migraphx</code> (AMD GPU via MIGraphX).
 </p>
 </dd>
 <dt><samp class="option">device_id</samp></dt>
-<dd><p>Set the device index used by GPU execution providers (e.g. <code class="code">cuda</code> or
-<code class="code">dml</code>) for the ONNX Runtime backend. Default is 0.
+<dd><p>Set the device index used by GPU execution providers (e.g. <code class="code">cuda</code>,
+<code class="code">dml</code> or <code class="code">migraphx</code>) for the ONNX Runtime backend. Default is 0.
 </p>
 </dd>
 <dt><samp class="option">threads_per_operation</samp></dt>
 <dd><p>ONNX Runtime backend only. Set the number of CPU threads used per ONNX
 Runtime operator when running with <code class="code">device=cpu</code>. Default is 0 (let
 ONNX Runtime choose automatically). Has no effect for GPU/NPU providers.
+</p>
+</dd>
+<dt><samp class="option">ep_library</samp></dt>
+<dd><p>ONNX Runtime backend only, used with <code class="code">device=migraphx</code>. Set the path of
+a plugin execution provider library to register with ONNX Runtime, for
+example the <samp class="file">amdgpu-ep.dll</samp> that Windows ML installs for AMD GPUs.
+Requires FFmpeg to be built against ONNX Runtime 1.22 or later. Native
+plugin execution requires ONNX Runtime 1.23 or later at run time; the
+selected plugin may require a newer runtime still.
 </p>
 </dd>
 </dl>
@@ -16027,6 +16059,15 @@ inference so that a software encoder can be used:
 <pre class="example-preformatted">./ffmpeg -hwaccel d3d12va -hwaccel_output_format d3d12 -i input.mp4 \
   -vf dnn_processing=dnn_backend=onnx:model=sr_model.onnx:device=dml,hwdownload,format=nv12 \
   -y output.mp4
+</pre></div>
+
+</li><li>Run the same model on an AMD GPU with the MIGraphX execution provider
+that Windows ML installs. The package folder name depends on the installed
+version, and the &lsquo;<samp class="samp">:</samp>&rsquo; of the drive letter has to be escaped:
+<div class="example">
+<pre class="example-preformatted">./ffmpeg -i input.mp4 -vf &quot;format=grayf32,dnn_processing=dnn_backend=onnx:model=sr_model.onnx:device=migraphx\
+:ep_library='C\:/Program Files/WindowsApps/MicrosoftCorporationII.WinML.AMD.GPU.EP.1.8_1.8.65.0_x64__8wekyb3d8bbwe/ExecutionProvider/amdgpu-ep.dll'&quot; \
+  -f null -
 </pre></div>
 
 </li><li>Process rgb24 frames with a TorchScript model using the Libtorch backend:
@@ -23638,7 +23679,11 @@ number of previous sequentially similar frames.
 <p>Values for <samp class="option">hi</samp> and <samp class="option">lo</samp> are for 8x8 pixel blocks and
 represent actual pixel value differences, so a threshold of 64
 corresponds to 1 unit of difference for each pixel, or the same spread
-out differently over the block.
+out differently over the block. They are expressed for 8-bit samples
+and are scaled by 2^(depth-8) for higher bit depth formats. For otherwise
+identical input, this preserves keep/drop decisions when the high bit
+depth samples are the corresponding 8-bit samples shifted left by
+depth-8.
 </p>
 <p>A frame is a candidate for dropping if no 8x8 blocks differ by more
 than a threshold of <samp class="option">hi</samp>, and if no more than <samp class="option">frac</samp> blocks (1
@@ -36408,8 +36453,39 @@ GoPro Max2 uses yuv420p10le pixel format.
 </p>
 <p>To use QSV filters, you need to setup the QSV device correctly. For more information, please read <a class="url" href="https://trac.ffmpeg.org/wiki/Hardware/QuickSync">https://trac.ffmpeg.org/wiki/Hardware/QuickSync</a>
 </p>
+<a name="vpp_005fqsv"></a>
+<h3 class="section">17.1 vpp_qsv<span class="pull-right"><a class="anchor hidden-xs" href="#vpp_005fqsv" aria-hidden="true">#</a> <a class="anchor hidden-xs"href="#toc-vpp_005fqsv" aria-hidden="true">TOC</a></span></h3>
+<p>Apply Quick Sync Video VPP filters.
+</p>
+<p>The following options are relevant to AI super resolution:
+</p>
+<dl class="table">
+<dt><samp class="option">ai_sr</samp></dt>
+<dd><p>Enable AI super resolution. The default is disabled. The option is available
+in builds compiled with oneVPL 2.13 or later headers. It requires a runtime
+supporting API 2.13 or later and a QSV device that supports AI super
+resolution. Set <samp class="option">w</samp> and <samp class="option">h</samp> to the desired output dimensions.
+Supported scale factors, pixel formats and combinations with other VPP filters
+depend on the implementation.
+When <samp class="option">ai_sr</samp> is enabled, <samp class="option">scale_mode</samp> is ignored.
+</p>
+</dd>
+<dt><samp class="option">w</samp></dt>
+<dt><samp class="option">h</samp></dt>
+<dd><p>Set the output width and height expressions. <samp class="option">w</samp> defaults to <code class="code">cw</code>,
+the width of the input crop area, and <samp class="option">h</samp> defaults to <code class="code">w*ch/cw</code>,
+which keeps the aspect ratio of the crop area. Setting only <samp class="option">w</samp>
+therefore also changes <samp class="option">h</samp>.
+</p></dd>
+</dl>
+
+<p>For example, to upscale a 960x540 NV12 input to 1920x1080:
+</p><div class="example">
+<pre class="example-preformatted">vpp_qsv=ai_sr=1:w=1920:h=1080
+</pre></div>
+
 <a name="hstack_005fqsv"></a>
-<h3 class="section">17.1 hstack_qsv<span class="pull-right"><a class="anchor hidden-xs" href="#hstack_005fqsv" aria-hidden="true">#</a> <a class="anchor hidden-xs"href="#toc-hstack_005fqsv" aria-hidden="true">TOC</a></span></h3>
+<h3 class="section">17.2 hstack_qsv<span class="pull-right"><a class="anchor hidden-xs" href="#hstack_005fqsv" aria-hidden="true">#</a> <a class="anchor hidden-xs"href="#toc-hstack_005fqsv" aria-hidden="true">TOC</a></span></h3>
 <p>Stack input videos horizontally.
 </p>
 <p>This is the QSV variant of the <a class="ref" href="#hstack">hstack</a> filter, each input stream may
@@ -36434,7 +36510,7 @@ height of the first input stream. Default value is 0.
 </dl>
 
 <a name="vstack_005fqsv"></a>
-<h3 class="section">17.2 vstack_qsv<span class="pull-right"><a class="anchor hidden-xs" href="#vstack_005fqsv" aria-hidden="true">#</a> <a class="anchor hidden-xs"href="#toc-vstack_005fqsv" aria-hidden="true">TOC</a></span></h3>
+<h3 class="section">17.3 vstack_qsv<span class="pull-right"><a class="anchor hidden-xs" href="#vstack_005fqsv" aria-hidden="true">#</a> <a class="anchor hidden-xs"href="#toc-vstack_005fqsv" aria-hidden="true">TOC</a></span></h3>
 <p>Stack input videos vertically.
 </p>
 <p>This is the QSV variant of the <a class="ref" href="#vstack">vstack</a> filter, each input stream may
@@ -36459,7 +36535,7 @@ width of the first input stream. Default value is 0.
 </dl>
 
 <a name="xstack_005fqsv"></a>
-<h3 class="section">17.3 xstack_qsv<span class="pull-right"><a class="anchor hidden-xs" href="#xstack_005fqsv" aria-hidden="true">#</a> <a class="anchor hidden-xs"href="#toc-xstack_005fqsv" aria-hidden="true">TOC</a></span></h3>
+<h3 class="section">17.4 xstack_qsv<span class="pull-right"><a class="anchor hidden-xs" href="#xstack_005fqsv" aria-hidden="true">#</a> <a class="anchor hidden-xs"href="#toc-xstack_005fqsv" aria-hidden="true">TOC</a></span></h3>
 <p>Stack video inputs into custom layout.
 </p>
 <p>This is the QSV variant of the <a class="ref" href="#xstack">xstack</a> filter.
@@ -41621,9 +41697,12 @@ headers and configure FFmpeg with <code class="code">--enable-libzmq</code>.
 <p>The <code class="code">zmq</code> and <code class="code">azmq</code> filters work as a libzmq server, which
 receives messages sent through a network interface defined by the
 <samp class="option">bind_address</samp> (or the abbreviation &quot;<samp class="option">b</samp>&quot;) option.
-Default value of this option is <samp class="file">tcp://localhost:5555</samp>. You may
+Default value of this option is <samp class="file">tcp://127.0.0.1:5555</samp>. You may
 want to alter this value to your needs, but do not forget to escape any
 &rsquo;:&rsquo; signs (see <a class="ref" href="#filtergraph-escaping">filtergraph escaping</a>).
+</p>
+<p>Commands are not authenticated, protect a non-loopback
+<samp class="option">bind_address</samp> with a firewall.
 </p>
 <p>The received message must be in the form:
 </p><div class="example">

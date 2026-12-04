@@ -58,6 +58,14 @@ per-encoder captures + 510 per-filter captures (+ the two bare
 `*-names` lists, `version`, `h-full`, `filters`, `encoders`, `muxers`,
 `bsfs`), 979 build-help chunks. Active generation: gen-5.
 
+2026-12-04 — the long-open FACTS-MANIFEST COLLISION is fixed: the
+build-facts bytes on disk were a re-capture from the N-129186 git-snapshot
+binary the 9.0.2-era fass image actually shipped, while the manifest pinned
+the older "9.0.2" identity; the image ingest gate (`document hash drift`,
+rag/ingest.py) rejected a rebuild. All 2314 drifted docs re-pinned to the
+on-disk bytes, `build_identity` set to the true capture (N-129186-
+g47f7313e6a-fdk-cuda75-120). Bytes unchanged — chunks stay honest.
+
 ## ffmpeg-9.1 (live-site, since 2026-11-26)
 
 Built by the private corpus updater — `bash rag/update_rag.sh` (thorn;
@@ -75,12 +83,22 @@ First run 2026-11-26: 11 manuals fetched (site version 9.1), 5 options
 documented that 9.0.2 did not document (`best_fit_ts`, `ep_library`,
 `qpfile`, `seq_end`, `timestamp_scale`), 0 removed; coverage of
 options.txt 2412/4658 = 51.8% (the docs-bounded maximum — entries no
-official page documents stay listed as missing). The facts capture is
-still the 9.0.2 build (`build_identity` recorded in the manifest) — the
-fass image has not moved to 9.1 yet; re-running the updater after it does
-refreshes the facts while the docs skip. Until then the public image
-loads `ffmpeg-9.0.2` (the corpus the probing build answers with exactly)
-and 9.1 is baked alongside it.
+official page documents stay listed as missing).
+
+2026-12-04 — the fass image moved to the 9.1-line binary
+(git-2026-12-03-2c28a8c) and the updater re-ran: facts captured from it
+(+38 added, 1813 changed, 1 removed), docs 4/12 moved, ingest + report +
+image clean. `docker/Dockerfile.rag.pub` (auto-regenerated) AND the dev
+`docker/Dockerfile.rag` (updated by hand — it is not regenerated) now bake
+ffmpeg-9.1 and load it by default (`ENV FASS_RAG_CORPUS=ffmpeg-9.1`);
+9.0.2/6.1.1 stay baked for older probes. New companion tool:
+`rag/update_ffmpeg_rag.py` — ffmpeg.org news scrape + `ffmpeg -h full`
+diff of the latest STATIC build against the kept list
+(`rag/options_static.txt`) + LLM-authored guide sections for the new
+options; then it runs this updater. First run authored the
+"New in git-2026-12-03-2c28a8c" block (25 new options: libfdk_xhe_aac
+xHE-AAC controls, libsvtjpegxs JPEG-XS, vvenc-params, libzvbi txt_*
+teletext, DVD-Audio areas).
 
 ## build-facts
 
@@ -92,8 +110,9 @@ version:
   (`FASS_RAG_902_IMAGE`, default `boris271142/fass:latest`): the same
   ffmpeg that serves the jobs, quirks included.
 - **9.1** — same route (`FASS_RAG_FACTS_IMAGE`, via `rag/update_rag.sh`);
-  the 2026-11-26 capture records the 9.0.2 build until the fass image
-  moves to 9.1 — the manifest's `build_identity` always tells the truth.
+  the 2026-12-04 capture is the real thing:
+  `ffmpeg version git-2026-12-03-2c28a8c` from `boris271142/fass:latest`
+  — the manifest's `build_identity` always tells the truth.
 
 Contents per corpus: `ffmpeg -version`, `ffmpeg -h full`, `-filters`,
 `-encoders`, `-muxers`, `-bsfs`, plus `-h filter=<name>` for every filter
@@ -108,8 +127,8 @@ filters), 566 for 9.0.2 (510 filters + 48 encoders + lists).
 ## Authored companion (ffmpeg-nl-guide.html)
 
 `rag/corpus/authored/ffmpeg-nl-guide.html` (committed; sha256
-`278318a9b82f6a390aebcab4f5ace6baf8e65c400a46410c3dc373187346e484`,
-12387 bytes) is a makeinfo-shaped **authored** section set — plain-
+`ae162193e39e308f92e0a6b2ef4b7d885a85ee1d873688399c3815f09c43c353`,
+16551 bytes, "New in git-2026-12-03-2c28a8c" block added 2026-12-04) is a makeinfo-shaped **authored** section set — plain-
 language requests mapped to the filters/options that implement them
 (scale/resize, crop/cropdetect, setpts speed, loudnorm LUFS, silence
 handling, stream selection `-map`, streamcopy `-c copy`, QSV, CUDA
@@ -124,9 +143,9 @@ after the manual checks; rag_build_corpus.py after fetch_docs,
 `rag/update_rag.sh`, which stages it into EVERY corpus the public image
 bakes and re-pins those manifests — its option report counts it like any
 manual page). Each pins it in the manifest as the 12th document — from
-the bytes on disk (the canonical copy currently hashes `8a0cb666…`/12119;
-older manifest pins citing `278318a9…`/12387 predate the current file and
-converge on the next rebuild). Its citations use `local://authored/ffmpeg-nl-guide.html`
+the bytes on disk (the canonical copy hashes `ae162193…`/16551 since
+2026-12-04; every corpus manifest is pinned to exactly that — the older
+`8a0cb666…`/`278318a9…` pins are retired). Its citations use `local://authored/ffmpeg-nl-guide.html`
 (chunker `MANUAL_URLS`) — deliberately NOT an ffmpeg.org URL, since
 the page does not exist there. Same bytes for both corpora, so
 mismatch_no_leak stays green.
