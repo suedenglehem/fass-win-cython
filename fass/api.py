@@ -55,7 +55,7 @@ from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse,
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from fass import (bitrate, dockerctl, execute, gpu, hls, remote, vca, vmaf,
-                  __version__)
+                  winproc, __version__)
 from fass.binaries import ffmpeg_bin, ffprobe_bin
 from fass.config import (
     BitrateConfig,
@@ -496,6 +496,21 @@ class RunRequest(BaseModel):
                     "arguments must be the final step's argv "
                     "(steps[-1] == arguments)")
         return self
+
+
+class NohupRequest(BaseModel):
+    """POST /v1/runs/nohup body (2026-12-04, Dede): the COMMAND field's
+    text, run as a detached nohup SCRIPT (<run-id>.sh whose output
+    appends to <run-id>.log, the log opened with the script itself first).
+    NOT an argv array and never ffmpeg-validated — it is the user's own
+    command line; the execution gate (FASS_ALLOW_EXECUTE) still rules."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    command: str = Field(
+        ..., min_length=1, max_length=65536,
+        description="the command-line text to run (multi-line allowed — "
+                    "it becomes the script body)")
 
 
 class HlsPlayRequest(BaseModel):
@@ -1879,6 +1894,7 @@ def create_app() -> FastAPI:
             # build probe, so those keys are present here too
             return {"available": False, "note": "ffmpeg not found on PATH",
                     "execution": execute.execution_enabled(),
+                    "nohup": not winproc.IS_WINDOWS,
                     "gpu": load_config().gpu.model_dump(),
                     "multicast": multicast_status()}
         ff = probe_ffmpeg()
@@ -1915,6 +1931,9 @@ def create_app() -> FastAPI:
                         for n in sorted(all_filter_names())},
             "bsfs": bsfs,
             "execution": execute.execution_enabled(),
+            # nohup is POSIX-only — the command card hides the button on
+            # native Windows (Dede 2026-12-05)
+            "nohup": not winproc.IS_WINDOWS,
             "gpu": load_config().gpu.model_dump(),
             # the multicast startup check (host network mode) — the
             # Config tab's Streaming section renders it green/red
@@ -2401,6 +2420,26 @@ def create_app() -> FastAPI:
             raise HTTPException(422, str(e))
         return {"run": run.to_dict()}
 
+    @app.post("/v1/runs/nohup")
+    def start_nohup_run(body: NohupRequest):
+        """Run the command-line text as a detached nohup script (the
+        command card's "nohup" button, 2026-12-04, Dede): the text is
+        written to <run-id>.sh in the runs dir, the log is opened with
+        the script itself ("cat <id>.sh > <id>.log" before the fire, so
+        the log states what it is about), and the script runs
+        'nohup <id>.sh >> <id>.log 2>&1 &'. The record lands in the Runs
+        tab (kind nohup): "running" while the process lives, "ended"
+        after; the row's stop and the "Stop processes" button end it.
+        The execution gate applies; the text itself is NOT
+        ffmpeg-validated — it is the user's own script."""
+        try:
+            run = execute.start_nohup_run(body.command)
+        except PermissionError as e:
+            raise HTTPException(403, str(e))
+        except ValueError as e:
+            raise HTTPException(422, str(e))
+        return {"run": run.to_dict()}
+
     @app.get("/v1/runs")
     def list_runs(limit: int = 0, offset: int = 0, q: str | None = None):
         """The executed commands, newest first. 'limit' > 0 serves one
@@ -2722,7 +2761,12 @@ def create_app() -> FastAPI:
                 ref_probe.duration * (ref_probe.fps or 0),
                 dist_probe.duration * (d_fps or 0))
             if (expected_frames > 0 and result.frames > 0
-                    and result.frames < 0.97 * expected_frames):
+                    and result.frames < 0.97 * expected_frames
+                    # the pairing-drop note (run_vmaf's coverage gate) owns
+                    # a short score it detected — this attribution (M21) is
+                    # a different cause and must not claim the same frames
+                    and not any("pairing drop" in e
+                                for e in result.errors)):
                 steps.append(
                     f"note: scored {result.frames} of ~{round(expected_frames)} "
                     f"expected frames — the distorted file changes its color "
@@ -2847,6 +2891,7 @@ def create_app() -> FastAPI:
                     job["_plan"], job["_dist_path"], job["_ref_path"],
                     job["_log_path"], mode=job["mode"],
                     job_id=job_id,
+                    expected_frames=vmaf.expected_score_frames(job["_plan"]),
                     on_attempt=on_attempt, on_progress=on_progress,
                     timeout=cap, stop_check=cancel.is_set)
             except vmaf.VmafCancelled:
