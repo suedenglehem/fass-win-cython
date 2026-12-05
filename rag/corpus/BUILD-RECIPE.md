@@ -9,9 +9,8 @@ version-up the new corpus is baked alongside the old live one and the
 image loads whichever corpus the capturing build probes exactly — the
 previous live corpus is only dropped once the fass image carries the new
 binary (see `rag/update_rag.sh`). That condition is met as of 2026-12-04
-(the fass image carries `git-2026-12-03-2c28a8c`, the 9.1 line), so
-**`ffmpeg-9.0.2` is DROPPED** (user directive 2026-12-04: "we dropped
-9.0.2, everything is 9.1 now"). A corpus is a
+(the fass image carries `git-2026-12-03-2c28a8c`, the 9.1 line): the live
+corpus is **ffmpeg-9.1**. A corpus is a
 version-pinned identity — built from one source, never mixed with a
 nightly snapshot, and never labeled as a release unless it is one.
 Per corpus directory:
@@ -41,19 +40,6 @@ Non-root assembly: `apt-get download ffmpeg-doc` + `dpkg -x` into the scratch
 dir. The 11 manuals are taken from
 `usr/share/doc/ffmpeg/manual/` inside the extracted deb.
 
-## ffmpeg-9.0.2 — DROPPED (2026-12-04)
-
-The 9.0.2 live-site corpus (manuals fetched from ffmpeg.org per the
-2026-11-13 directive, build-facts captured from the live fass image) was
-the live corpus from 2026-11-13 to 2026-12-04, replacing 9.0.1 the same way
-9.0.2 now retires: the drop rule — the previous live corpus leaves once the
-fass image carries the new binary — fired on 2026-12-04 when the image moved
-to `git-2026-12-03-2c28a8c` (the 9.1 line), and the user directive made it
-explicit: "we dropped 9.0.2, everything is 9.1 now." The corpus directory
-and its baked copies are deleted; the manifests' history (including the
-2026-12-04 facts-manifest collision fix — all 2314 drifted docs re-pinned to
-the true N-129186-g47f7313e6a-fdk-cuda75-120 capture) lives in git.
-
 ## ffmpeg-9.1 (live-site, since 2026-11-26)
 
 Built by the private corpus updater — `bash rag/update_rag.sh` (thorn;
@@ -68,7 +54,7 @@ option-level ADDED/REMOVED diff and coverage against `rag/options.txt`
 `rag/corpus/_update/` (gitignored).
 
 First run 2026-11-26: 11 manuals fetched (site version 9.1), 5 options
-documented that 9.0.2 did not document (`best_fit_ts`, `ep_library`,
+newly documented (`best_fit_ts`, `ep_library`,
 `qpfile`, `seq_end`, `timestamp_scale`), 0 removed; coverage of
 options.txt 2412/4658 = 51.8% (the docs-bounded maximum — entries no
 official page documents stay listed as missing).
@@ -79,9 +65,8 @@ official page documents stay listed as missing).
 image clean. `docker/Dockerfile.rag.pub` (auto-regenerated) AND the dev
 `docker/Dockerfile.rag` (updated by hand — it is not regenerated) bake
 ffmpeg-9.1 as the live corpus and load it by default
-(`ENV FASS_RAG_CORPUS=ffmpeg-9.1`); 6.1.1 stays baked for older probes,
-and 9.0.2 was dropped from the image the same day (the drop rule met —
-the image carries the 9.1-line binary). New companion tool:
+(`ENV FASS_RAG_CORPUS=ffmpeg-9.1`); 6.1.1 stays baked for older probes.
+New companion tool:
 `rag/update_ffmpeg_rag.py` — ffmpeg.org news scrape + `ffmpeg -h full`
 diff of the latest STATIC build against the kept list
 (`rag/options_static.txt`) + LLM-authored guide sections for the new
@@ -100,8 +85,7 @@ version:
   default `boris271142/fass:latest`, via `rag/update_rag.sh`): the same
   ffmpeg that serves the jobs, quirks included. The 2026-12-04 capture is
   the real thing: `ffmpeg version git-2026-12-03-2c28a8c` — the manifest's
-  `build_identity` always tells the truth. (9.0.2's route —
-  `FASS_RAG_902_IMAGE` — is retired with the corpus, 2026-12-04.)
+  `build_identity` always tells the truth.
 
 Contents per corpus: `ffmpeg -version`, `ffmpeg -h full`, `-filters`,
 `-encoders`, `-muxers`, `-bsfs`, plus `-h filter=<name>` for every filter
@@ -180,8 +164,8 @@ cd rag/corpus && unzip fass-rag-corpus-2026-11-23.zip
 
 That is the complete source for a `docker build -f docker/Dockerfile.rag`
 (the image bakes the corpus at build time) and enough for the native
-`rag-local` service to serve immediately. The snapshot's 9.0.2
-build-facts describe the Linux build on tr4; a native Windows deployment
+`rag-local` service to serve immediately. The snapshot's build-facts
+describe the Linux build on tr4; a native Windows deployment
 must re-capture them from the local ffmpeg (next section) — build-facts
 must describe the build that answers.
 
@@ -211,7 +195,7 @@ refuses to start when the port already answers /readyz (the dockerized
 `rag-serve.ps1` publishes 8100 too — run the native one with `-Port 8101`
 alongside it and point the Config tab's RAG url there). The 6.1.1/9.0.1
 pinned corpora stay on the Linux tooling (apt/dpkg/make doc); native
-deployments serve 9.0.2 only.
+deployments serve 9.1 only.
 
 Re-running wipes and rebuilds the corpus from scratch. For the pinned
 corpus the same source artifact must yield the same document bytes, so

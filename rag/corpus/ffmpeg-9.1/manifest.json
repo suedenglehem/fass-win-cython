@@ -7,9 +7,9 @@
     "base_url": "https://ffmpeg.org",
     "documentation_page": "https://ffmpeg.org/documentation.html",
     "note": "live HTML from ffmpeg.org (user directive) \u2014 not a pinned release artifact",
-    "fetched_at": "2026-12-04T22:07:08Z"
+    "fetched_at": "2026-12-05T05:24:42Z"
   },
-  "built_at": "2026-12-04T22:07:54Z",
+  "built_at": "2026-12-05T05:25:33Z",
   "parser_version": "1.3",
   "documents": [
     {

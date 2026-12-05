@@ -7,10 +7,10 @@
     "base_url": "https://ffmpeg.org",
     "documentation_page": "https://ffmpeg.org/documentation.html",
     "note": "live HTML from ffmpeg.org (user directive) \u2014 not a pinned release artifact",
-    "fetched_at": "2026-12-04T22:07:08Z",
+    "fetched_at": "2026-12-05T05:24:42Z",
     "build_identity": "ffmpeg version N-129186-g47f7313e6a-fdk-cuda75-ptx-dynamic Copyright (c) 2000-2026 the FFmpeg developers"
   },
-  "built_at": "2026-12-04T22:07:54Z",
+  "built_at": "2026-12-05T05:25:33Z",
   "parser_version": "1.3",
   "documents": [
     {

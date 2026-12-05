@@ -3,8 +3,8 @@
 # binary into $OUTDIR. Used by build_corpus.sh for all three corpora:
 #   - 6.1.1: host binary (FF=ffmpeg)
 #   - 9.0.1: inside the verification docker image (FF=ffmpeg in-container)
-#   - 9.0.2: inside the live fass image itself (the corpus must match the
-#            current fass build — user directive 2026-11-13)
+#   - 9.1: inside the live fass image itself (the corpus must match the
+#          current fass build — user directive 2026-11-13)
 #
 # Env: OUTDIR (required), FF (ffmpeg command prefix, default "ffmpeg").
 # Every capture is `cmd 2>&1 > file` so stderr diagnostics are kept too —
@@ -74,7 +74,7 @@ while IFS= read -r c; do
 done < "$OUTDIR/codec-names.txt"
 
 # One help capture per DEMUXER and per MUXER the build itself reports.
-# FFmpeg 9.0.2 list format ("-formats"/"-demuxers"/"-muxers" share the
+# FFmpeg 9.x list format ("-formats"/"-demuxers"/"-muxers" share the
 # "Formats:" header): "<flags> <name>" where <flags> is a 3-char D/E/d
 # column (" D  ", "  E", "..d") — D=demuxing, E=muxing, d=device. This is
 # NOT the V/A/S flags column of -encoders/-decoders; an awk keyed on V/A/S

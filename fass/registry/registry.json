@@ -5656,8 +5656,7 @@
      "option_source": "both",
      "verified_builds": [
       "6.1.1",
-      "9.0.1",
-      "n9.0.2"
+      "9.0.1"
      ],
      "reviewed": true
     }
@@ -8790,8 +8789,7 @@
      "option_source": "both",
      "verified_builds": [
       "6.1.1",
-      "9.0.1",
-      "n9.0.2"
+      "9.0.1"
      ],
      "reviewed": true
     }
@@ -11764,7 +11762,7 @@
   ]
  },
  "profile_pix_fmt": {
-  "description": "Deterministic encoder-profile x output-pixel-format acceptance table (every cell empirically verified on ffmpeg n9.0.2; NVENC rows from the encoder -h contract plus profile semantics). An entry is the COMPLETE set of -pix_fmt values that encoder accepts under that profile. An encoder or profile ABSENT from the table is unchecked (fail-open) \u2014 e.g. mpeg2video profiles 0/1/2-named 'high'/'422'/auto are permissive and deliberately omitted. An EMPTY list means the profile rejects every pixel format (libsvtav1 1/2: svt has no 4:4:4, so those profiles can never encode). The argv gate and the plan schema check this table; when it fires, the error names both the allowed pix_fmts for the profile and the profiles that accept the requested pix_fmt, so the LLM self-corrects.",
+  "description": "Deterministic encoder-profile x output-pixel-format acceptance table (every cell empirically verified on the ffmpeg 9.x line; NVENC rows from the encoder -h contract plus profile semantics). An entry is the COMPLETE set of -pix_fmt values that encoder accepts under that profile. An encoder or profile ABSENT from the table is unchecked (fail-open) \u2014 e.g. mpeg2video profiles 0/1/2-named 'high'/'422'/auto are permissive and deliberately omitted. An EMPTY list means the profile rejects every pixel format (libsvtav1 1/2: svt has no 4:4:4, so those profiles can never encode). The argv gate and the plan schema check this table; when it fires, the error names both the allowed pix_fmts for the profile and the profiles that accept the requested pix_fmt, so the LLM self-corrects.",
   "libx264": {
    "baseline": [
     "yuv420p"
