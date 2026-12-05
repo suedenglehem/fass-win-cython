@@ -158,7 +158,7 @@ audio with song.mp3" and "watermark it with a and b" work.
     is fully encrypted (the init segment carries the `sinf` → `tenc`
     protection boxes with `default_isProtected=1`) and round-trips with
     the key. Decoding: this build's `dash` format is MUX-ONLY (no DASH
-    demuxer) and 9.0.2 renamed the key option — reassemble the
+    demuxer) and ffmpeg 9 renamed the key option — reassemble the
     fragmented mp4 (init segment + its chunk `.m4s` files concatenated)
     and read it with the BMFF demuxer's `-decryption_key <32 hex>`
     before `-i` (direct-command path; the old `-cenc_decryption_key`

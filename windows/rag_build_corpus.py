@@ -264,8 +264,7 @@ def main() -> int:
     print(f"build-facts: capturing from {args.ff}")
     capture(args.ff, bf)
     # The corpus version derives from the directory name (ffmpeg-9.1 ->
-    # "9.1"): one builder, every corpus — the live corpus is 9.1 (2026-12-04,
-    # 9.0.2 dropped).
+    # "9.1"): one builder, every corpus — the live corpus is 9.1 (2026-12-04).
     version = corpus.name.split("ffmpeg-", 1)[1]
     write_manifests(corpus, version)
     print(f"DONE: {corpus}")
